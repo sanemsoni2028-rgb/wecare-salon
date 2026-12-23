@@ -1,0 +1,195 @@
+/**
+ * We Care Salon: free booking system (Google Sheet + Apps Script)
+ *
+ * SETUP (computer par sabse aasaan):
+ * 1. sheets.google.com par nayi khali sheet banayein. Naam: We Care Bookings
+ * 2. Menu: Extensions > Apps Script
+ * 3. Wahan jo likha hai sab mita kar yeh POORA code paste karein.
+ * 4. Neeche ADMIN_PASSWORD mein apna password likhein: kam se kam 8 akshar, sirf number
+ *    nahi (salon ka phone number to bilkul nahi). Yeh password kisi ko na bhejein.
+ *    Password sirf Apps Script mein likhein, GitHub wali file mein kabhi nahi (woh public hai).
+ * 5. Save karein. Upar function list mein "setup" chunein > Run > permission Allow karein.
+ *    "Google hasn't verified this app" aaye to: Advanced > Go to (project name) > Allow.
+ *    Yeh warning isliye aati hai ki script aapki apni hai, Google se review nahi hui.
+ * 6. Deploy > New deployment > gear icon > Web app
+ *    Execute as: Me    Who has access: Anyone    > Deploy
+ * 7. Jo "Web app URL" mile (/exec par khatam hota hai) use copy karke app mein jodne ko bhejein.
+ *
+ * Baad mein code badlein to: Deploy > Manage deployments > pencil > Version: New version > Deploy
+ */
+const ADMIN_PASSWORD = 'CHANGE-THIS-PASSWORD';
+const EMAIL_ON_BOOKING = true; // nayi booking par aapko email aayega (free)
+
+const TZ = 'Asia/Kolkata';
+const HEAD = ['ID', 'Token', 'Created', 'Status', 'Name', 'Phone', 'Mode', 'Address', 'Date', 'Time', 'Services', 'Total', 'Note'];
+const OFFER_HEAD = ['ID', 'Title', 'Details', 'Price', 'Valid till'];
+const STATUSES = ['New', 'Confirmed', 'Completed', 'Cancelled'];
+
+function setup() {
+  sheet_('Bookings', HEAD);
+  sheet_('Offers', OFFER_HEAD);
+}
+
+function doGet() {
+  return json_({ok: true, offers: offers_()});
+}
+
+function doPost(e) {
+  let d;
+  try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ok: false, error: 'Bad request'}); }
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return json_({ok: false, error: 'Busy right now. Please try again.'});
+  try {
+    if (d.action === 'book') return json_(book_(d, false));
+    if (d.action === 'status') return json_(status_(d));
+    if (d.action === 'cancel') return json_(cancel_(d));
+    if (d.action === 'admin') return json_(admin_(d));
+    return json_({ok: false, error: 'Unknown request'});
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function sheet_(name, head) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    write_(sh, 1, head);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+// Cells are saved as plain text, so dates and phone numbers stay exactly as typed.
+function write_(sh, row, values) {
+  if (row > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 500);
+  sh.getRange(row, 1, 1, values.length).setNumberFormat('@').setValues([values]);
+}
+
+function rows_(sh) {
+  const n = sh.getLastRow() - 1;
+  return n < 1 ? [] : sh.getRange(2, 1, n, sh.getLastColumn()).getDisplayValues();
+}
+
+// Stops text typed by the public from being run as a spreadsheet formula.
+function clean_(v, max) {
+  const s = String(v === undefined || v === null ? '' : v).trim().slice(0, max || 100);
+  return /^[=+\-@]/.test(s) ? "'" + s : s;
+}
+
+function book_(d, byOwner) {
+  const phone = String(d.phone || '').replace(/\D/g, '').slice(-10);
+  const name = clean_(d.name, 60);
+  const services = clean_(d.services, 2000);
+  if (!name || !services || !/^[6-9]\d{9}$/.test(phone) || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) {
+    return {ok: false, error: 'Please check your name, mobile number, date and services.'};
+  }
+  const sh = sheet_('Bookings', HEAD);
+  const cache = CacheService.getScriptCache();
+  const hourKey = 'bookings-' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHH');
+  const thisHour = Number(cache.get(hourKey) || 0);
+  if (!byOwner) {
+    const pending = rows_(sh).filter(r => r[5] === phone && r[3] === 'New').length;
+    if (pending >= 5 || thisHour >= 40) return {ok: false, error: 'Too many pending requests. Please call the salon.'};
+    cache.put(hourKey, String(thisHour + 1), 3600);
+  }
+  const id = 'WC' + Utilities.getUuid().replace(/-/g, '').slice(0, 6).toUpperCase();
+  const token = Utilities.getUuid();
+  const total = Math.max(0, Math.min(Number(d.total) || 0, 1000000));
+  const mode = d.mode === 'Home' ? 'Home' : 'Salon';
+  const time = /^\d{2}:\d{2}$/.test(d.time) ? d.time : '';
+  const row = sh.getLastRow() + 1;
+  write_(sh, row, [id, token, Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), byOwner ? 'Completed' : 'New',
+    name, phone, mode, clean_(d.address, 200), d.date, time, services, String(total), clean_(d.note, 200)]);
+  sh.getRange(row, HEAD.indexOf('Total') + 1).setNumberFormat('0').setValue(total);
+  if (!byOwner) {
+    notify_('New booking ' + id, [name + ' (' + phone + ')', d.date + ' ' + time, 'At ' + mode, services, 'Total: Rs ' + total].join('\n'));
+  }
+  return {ok: true, id: id, token: token};
+}
+
+function status_(d) {
+  const want = {};
+  (d.list || []).slice(0, 30).forEach(x => { want[x.id] = x.token; });
+  const statuses = {};
+  rows_(sheet_('Bookings', HEAD)).forEach(r => { if (want[r[0]] === r[1]) statuses[r[0]] = r[3]; });
+  return {ok: true, statuses: statuses};
+}
+
+function cancel_(d) {
+  const sh = sheet_('Bookings', HEAD);
+  const all = rows_(sh);
+  const i = all.findIndex(r => r[0] === d.id && r[1] === d.token);
+  if (i < 0) return {ok: false, error: 'Booking not found'};
+  if (all[i][3] !== 'New' && all[i][3] !== 'Confirmed') return {ok: false, error: 'This booking can no longer be cancelled.'};
+  sh.getRange(i + 2, 4).setValue('Cancelled');
+  notify_('Booking cancelled ' + d.id, all[i][4] + ' (' + all[i][5] + ') cancelled ' + all[i][8] + ' ' + all[i][9]);
+  return {ok: true};
+}
+
+function admin_(d) {
+  const cache = CacheService.getScriptCache();
+  const fails = Number(cache.get('fails') || 0);
+  if (ADMIN_PASSWORD === 'CHANGE-THIS-PASSWORD' || ADMIN_PASSWORD.length < 8 || /^\d+$/.test(ADMIN_PASSWORD)) {
+    return {ok: false, error: 'First set ADMIN_PASSWORD in the script: 8 or more characters, not only numbers.'};
+  }
+  if (fails >= 10) return {ok: false, error: 'Too many wrong attempts. Try again after 15 minutes.'};
+  if (d.password !== ADMIN_PASSWORD) {
+    cache.put('fails', String(fails + 1), 900);
+    return {ok: false, error: 'Wrong password'};
+  }
+  cache.remove('fails');
+
+  if (d.op === 'list') {
+    const bookings = rows_(sheet_('Bookings', HEAD)).map(r => ({
+      id: r[0], status: r[3], name: r[4], phone: r[5], mode: r[6], address: r[7],
+      date: r[8], time: r[9], services: r[10], total: Number(r[11]) || 0, note: r[12]
+    }));
+    return {ok: true, bookings: bookings, offers: offers_()};
+  }
+  if (d.op === 'status') {
+    const sh = sheet_('Bookings', HEAD);
+    const i = rows_(sh).findIndex(r => r[0] === d.id);
+    if (i < 0 || STATUSES.indexOf(d.status) < 0) return {ok: false, error: 'Booking not found'};
+    sh.getRange(i + 2, 4).setValue(d.status);
+    return {ok: true};
+  }
+  if (d.op === 'walkin') return book_(d.booking || {}, true);
+  if (d.op === 'addOffer') {
+    const o = d.offer || {};
+    if (!clean_(o.title, 60)) return {ok: false, error: 'Enter the offer name'};
+    const sh = sheet_('Offers', OFFER_HEAD);
+    write_(sh, sh.getLastRow() + 1, ['OF' + Utilities.getUuid().slice(0, 8), clean_(o.title, 60), clean_(o.details, 200),
+      clean_(o.price, 10), /^\d{4}-\d{2}-\d{2}$/.test(o.till) ? o.till : '']);
+    return {ok: true};
+  }
+  if (d.op === 'delOffer') {
+    const sh = sheet_('Offers', OFFER_HEAD);
+    const i = rows_(sh).findIndex(r => r[0] === d.id);
+    if (i >= 0) sh.deleteRow(i + 2);
+    return {ok: true};
+  }
+  return {ok: false, error: 'Unknown request'};
+}
+
+function offers_() {
+  const today = Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+  return rows_(sheet_('Offers', OFFER_HEAD))
+    .filter(r => r[1] && (!r[4] || r[4] >= today))
+    .map(r => ({id: r[0], title: r[1], details: r[2], price: r[3], till: r[4]}))
+    .reverse();
+}
+
+function notify_(subject, body) {
+  if (!EMAIL_ON_BOOKING) return;
+  try {
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'We Care Salon: ' + subject, body);
+  } catch (err) {
+    console.error(err);
+  }
+}
