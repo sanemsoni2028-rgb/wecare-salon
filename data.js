@@ -12,7 +12,8 @@ const SALON = {
   close: '20:30',
   homeService: true, // false karein agar ghar par service nahi dete
   offer: {off: 0, min: 1500}, // app booking offer: off rupaye kam, jab bill min ya zyada ho. off: 0 = band
-  apiUrl: ''         // Google Apps Script web app ka /exec link
+  apiUrl: '',        // Google Apps Script web app ka /exec link
+  reviewUrl: ''      // Google par review dene ka link (Google Business Profile ho to)
 };
 
 // ---- Rates: edit here. [name, price, price, ...] ----

@@ -36,16 +36,32 @@ const makePacks = (list, type) => list.map(([name, price, old, includes]) => {
 const BRIDALS = makePacks(BRIDAL, 'Bridal');
 const COMBOPACKS = makePacks(COMBOS, 'Combo');
 const findItem = (cat, label) => Object.values(ITEMS).find(i => i.cat === cat && i.label === label);
-const MEMBERSHIP = findItem('Threading', '1 Year Membership: Full Face Threading (one-time)');
-// "was" is the real regular price (booklet), so every saving shown to a client is true
-const setWas = (id, was) => { if (ITEMS[id] && was > ITEMS[id].price) ITEMS[id].was = was; };
-for (const p of [...BRIDALS, ...COMBOPACKS]) setWas(p.id, p.old);
-// e.g. "Full Hand + Full Leg (Rica)" costs less than Full Hand (Rica) and Full Leg (Rica) taken separately
-for (const i of Object.values(ITEMS)) {
-  const m = /^(?:Combo: )?([^(]+ \+ [^(]+?)( \(.+\))?$/.exec(i.label);
-  const parts = m ? m[1].split(' + ').map(n => findItem(i.cat, n + (m[2] || ''))) : [];
-  if (parts.length && parts.every(Boolean)) setWas(i.id, parts.reduce((s, x) => s + x.price, 0));
+// "was" is the real regular price, so every saving shown to a client is true
+function workOutSavings() {
+  const setWas = (i, was) => { if (i && was > i.price) i.was = was; };
+  for (const i of Object.values(ITEMS)) delete i.was;
+  for (const p of [...BRIDALS, ...COMBOPACKS]) { p.price = ITEMS[p.id].price; setWas(ITEMS[p.id], p.old); }
+  // e.g. "Full Hand + Full Leg (Rica)" costs less than Full Hand (Rica) and Full Leg (Rica) taken separately
+  for (const i of Object.values(ITEMS)) {
+    const m = /^(?:Combo: )?([^(]+ \+ [^(]+?)( \(.+\))?$/.exec(i.label);
+    const parts = m ? m[1].split(' + ').map(n => findItem(i.cat, n + (m[2] || ''))) : [];
+    if (parts.length && parts.every(Boolean)) setWas(i, parts.reduce((s, x) => s + x.price, 0));
+  }
 }
+// the salon can change prices in its Google Sheet ("Rates" tab): {id: price} replaces the price in data.js
+const BASE_PRICE = Object.fromEntries(Object.values(ITEMS).map(i => [i.id, i.price]));
+function applyRates(rates) {
+  let changed = false;
+  for (const i of Object.values(ITEMS)) {
+    const price = Number(rates?.[i.id]) || BASE_PRICE[i.id];
+    if (price !== i.price) { i.price = price; changed = true; }
+  }
+  if (changed) workOutSavings();
+  return changed;
+}
+const rateList = () => Object.values(ITEMS).map(i => ({id:i.id, cat:i.cat, name:i.title && !i.label.includes(i.title) ? `${i.label} · ${i.title}` : i.label, price:BASE_PRICE[i.id]}));
+workOutSavings();
+if (SALON.apiUrl) applyRates(store.get('rates', {}));
 const save = i => Math.max(0, (i.was || i.price) - i.price);
 const OFFER = SALON.offer || {off:0, min:0};   // extra app discount set in data.js
 const SHORT = {'Face Waxing':'Face Wax','Body Waxing':'Body Wax','D-Tan Pack':'D-Tan','Facials & Masks':'Facials','Advanced Skin Treatments':'Skin Care','Hair Treatments':'Treatments','Manicure & Pedicure':'Mani Pedi','Body Massage & Polishing':'Massage'};
@@ -124,7 +140,7 @@ const ctl = id => cart[id]
   ? `<span class="step" data-ctl="${id}"><button type="button" data-qty="${id}" data-d="-1" aria-label="Remove one">−</button><b>${cart[id]}</b><button type="button" data-qty="${id}" data-d="1" aria-label="Add one">+</button></span>`
   : `<button type="button" class="add" data-ctl="${id}" data-qty="${id}" data-d="1">Add +</button>`;
 const row = (i, showCat) => `<div class="row"><div><b>${esc(showCat ? i.label : i.short || i.label)}</b><small>${showCat ? esc(i.cat) + ' · ' : ''}${i.was ? `<span class="was">${inr(i.was)}</span>` : ''}${i.from ? 'from ' : ''}${inr(i.price)}</small>${save(i) ? `<span class="savetag">Save ${inr(save(i))}</span>` : ''}</div>${ctl(i.id)}</div>`;
-const packCard = (p, img) => `<article class="pack">${img ? `<img src="img/${img}.jpg" alt="" loading="lazy">` : ''}<div>${save(ITEMS[p.id]) ? `<span class="savetag">Save ${inr(save(ITEMS[p.id]))}</span>` : ''}<h3>${esc(p.name)}</h3><span class="price">${p.old ? `<s>${inr(p.old)}</s>` : ''}${inr(p.price)}</span><p class="inc">${esc(p.includes)}</p>${ctl(p.id)}</div></article>`;
+const packCard = (p, img) => `<article class="pack">${img ? `<img src="img/${img}.jpg" alt="" loading="lazy">` : ''}<div>${save(ITEMS[p.id]) ? `<span class="savetag">Save ${inr(save(ITEMS[p.id]))}</span>` : ''}<h3>${esc(p.name)}</h3><span class="price">${p.old > p.price ? `<s>${inr(p.old)}</s>` : ''}${inr(p.price)}</span><p class="inc">${esc(p.includes)}</p>${ctl(p.id)}</div></article>`;
 const tabStrip = on => `<nav class="tabs" aria-label="Service categories">${TABS.map(t => `<a href="#${t.hash}" class="${t.hash === on ? 'on' : ''}">${st(t.sk)}${esc(t.label)}</a>`).join('')}</nav>`;
 const tabHead = (title, on) => `<div class="stick">${bar(title, '#home', TABS.find(t => t.hash === on)?.sk)}${tabStrip(on)}</div>`;
 const field = (name, label, value, attrs = '') => `<label class="field">${label}<input name="${name}" value="${esc(value)}" ${attrs}></label>`;
@@ -153,19 +169,40 @@ async function api(body) {
   return res.json();
 }
 
+/* ---------- Install and share ---------- */
+const APP_URL = location.href.split(/[#?]/)[0];
+const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// shown on Home only where installing can really work, and never again after "not now"
+function installCard() {
+  if (isInstalled() || store.get('noinstall', false) || !(installEvent || isIOS)) return '';
+  return `<section><div class="getapp"><img src="icon-192.png" alt=""><span><b>We Care app phone mein rakhein</b><small>${installEvent ? 'Free hai, ek tap mein lag jayega' : 'Safari mein Share dabayein, phir “Add to Home Screen”'}</small></span>${installEvent ? '<button type="button" class="pill" data-install>Install</button>' : ''}<button type="button" class="shut" data-noinstall aria-label="Not now">✕</button></div></section>`;
+}
+function showInstall() {
+  const box = $('#install');
+  if (box) box.innerHTML = installCard();
+  $('#view .card [data-install]')?.toggleAttribute('hidden', !installEvent);
+}
+function shareApp() {
+  const text = 'We Care Salon, Ashiyana: rate dekhein aur appointment book karein 💚';
+  const viaWhatsApp = () => window.open('https://wa.me/?text=' + encodeURIComponent(text + '\n' + APP_URL), '_blank', 'noopener');
+  if (!navigator.share) return viaWhatsApp();
+  navigator.share({title:'We Care Salon', text, url:APP_URL}).catch(e => { if (e.name !== 'AbortError') viaWhatsApp(); });
+}
+
 /* ---------- Home ---------- */
 const lowest = cat => Math.min(...Object.values(ITEMS).filter(i => i.cat === cat).map(i => i.price));
 function promos() {
   const classic = COMBOPACKS.find(p => p.old > p.price);
   return [
     ...offers.map(o => ({tag:'Special offer', sk:'party', img:'g3', title:o.title, line:esc(o.details + (o.till ? ` · till ${niceDate(o.till)}` : '')), cta:`<a class="pill" href="${wa(SALON.whatsapp, 'Hello, I want to know about the offer: ' + o.title)}" ${ext}>Ask on WhatsApp</a>`})),
-    {tag:'Bridal packages', sk:'crown', img:'g2', title:'Your big day glow', line:`Save up to ${inr(Math.max(...BRIDALS.map(p => save(ITEMS[p.id]))))}`, cta:'<a class="pill" href="#bridal">See packages →</a>'},
+    {tag:'Bridal packages', sk:'crown', img:'g2', title:'Your big day glow', line:Math.max(...BRIDALS.map(p => save(ITEMS[p.id]))) ? `Save up to ${inr(Math.max(...BRIDALS.map(p => save(ITEMS[p.id]))))}` : `From ${inr(Math.min(...BRIDALS.map(p => p.price)))}`, cta:'<a class="pill" href="#bridal">See packages →</a>'},
     classic && {tag:'Combo deal', sk:'gift', img:'g7', title:classic.name, line:`<s>${inr(classic.old)}</s> ${inr(classic.price)} · Save ${inr(classic.old - classic.price)}`, cta:ctl(classic.id)},
     {tag:'Facials', sk:'sparkles', img:'g1', title:'Fresh, glowing skin', line:`Starting ${inr(lowest('Facials & Masks'))}`, cta:'<a class="pill" href="#cat-facials-masks">Book facial →</a>'},
     {tag:'Makeup', sk:'lipstick', img:'g5', title:'Party & wedding looks', line:`Starting ${inr(lowest('Makeup'))}`, cta:'<a class="pill" href="#cat-makeup">See rates →</a>'}
   ].filter(Boolean);
 }
-const promoCard = p => `<article class="promo"><div class="ptext"><small>${p.tag}</small><h3>${esc(p.title)}</h3><p>${p.line}</p>${p.cta}</div><div class="pimg" style="background-image:url(img/${p.img}.jpg)"></div><button type="button" class="bsk" data-sticker="${p.sk}" aria-label="Sticker, tap to pop">${st(p.sk)}</button></article>`;
+const promoCard = p => `<article class="promo"><div class="ptext"><small>${p.tag}</small><h2>${esc(p.title)}</h2><p>${p.line}</p>${p.cta}</div><div class="pimg" style="background-image:url(img/${p.img}.jpg)"></div><button type="button" class="bsk" data-sticker="${p.sk}" aria-label="Sticker, tap to pop">${st(p.sk)}</button></article>`;
 const dealCard = i => `<article class="deal"><span class="savetag">Save ${inr(save(i))}</span><h3>${esc(i.label.replace(/^Combo: /, ''))}</h3><small>${esc(i.cat === 'Combo' ? 'Combo package' : i.cat + ' combo')}</small><div class="foot"><span class="price"><s>${inr(i.was)}</s>${inr(i.price)}</span>${ctl(i.id)}</div></article>`;
 const popCard = i => `<article class="pop"><img src="img/${CATS.find(c => c.name === i.cat)?.img}.jpg" alt="" loading="lazy"><b>${esc(i.label)}</b><small>${esc(SHORT[i.cat] || i.cat)}</small><div class="foot"><span>${inr(i.price)}</span>${ctl(i.id)}</div></article>`;
 function nextVisit() {
@@ -183,6 +220,7 @@ function homeBody() {
   return `${nextVisit()}
   <section class="edge"><div class="promos">${slides.map(promoCard).join('')}</div><div class="dots">${slides.map((_, n) => `<i class="${n ? '' : 'on'}"></i>`).join('')}</div></section>
   <section><div class="trust">${[['house','Home service'],['calendar','Open all 7 days'],['heart','Pay after service'],['pin','Near Astha Hospital']].map(([k, t]) => `<div>${st(k)}${t}</div>`).join('')}</div></section>
+  <div id="install">${installCard()}</div>
   <section><a class="askcard" href="#help">${st('sparkles')}<span><b>Koi sawal? We Care Helper se puchein</b><small>Rate, timing, booking · 24 ghante turant jawab</small></span><em>›</em></a></section>
   <section><h2>Categories ${st('blossom')}</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"><i>${st(t.sk)}</i></span>${esc(t.label)}</a>`).join('')}</div></section>
   <section><div class="head"><h2>Save with combos ${st('gift')}</h2><a href="#offers">See all</a></div><div class="hscroll">${savers.map(dealCard).join('')}</div></section>
@@ -192,11 +230,15 @@ function homeBody() {
   <section><h2>Our work ${st('camera')}</h2><div class="shots">${['g2','g3','g5','g7','g1','g6'].map(g => `<button type="button" class="shot" data-zoom="${g}" aria-label="Open photo"><img src="img/${g}.jpg" alt="Work at We Care Salon" loading="lazy"></button>`).join('')}</div></section>
   <section><a class="insta" href="https://www.instagram.com/${SALON.instagram}" ${ext}>${st('instagram')}<span><b>Follow us on Instagram</b><small>@${SALON.instagram} · new looks and offers</small></span><em>›</em></a></section>
   <section><h2>Visit us ${st('pin')}</h2>${visitCard()}</section>
-  <footer class="brandfoot"><b>We Care Salon</b>Ashiyana, Lucknow · @${SALON.instagram}</footer>`;
+  <footer class="brandfoot"><b>We Care Salon</b>Ashiyana, Lucknow · @${SALON.instagram}<div class="footlinks"><button type="button" data-share>Share the app</button><a href="#privacy">Privacy &amp; booking rules</a></div></footer>`;
 }
+const fold = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 function results() {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const found = Object.values(ITEMS).filter(i => words.every(w => `${i.label} ${i.cat}`.toLowerCase().includes(w))).slice(0, 40);
+  const all = helpTokens(fold(query)), words = all.some(w => !HELP_SKIP.has(w)) ? all.filter(w => !HELP_SKIP.has(w)) : all;
+  const found = Object.values(ITEMS).filter(i => {
+    const hay = fold(`${i.label} ${i.cat} ${i.title || ''}`), tight = hay.replace(/[^a-z0-9]+/g, '');   // "haircut" finds "Hair Cut"
+    return words.every(w => hay.includes(w) || tight.includes(w));
+  }).slice(0, 40);
   return found.length ? `<section>${found.map(i => row(i, true)).join('')}</section>`
     : '<p class="empty">No service found. Try another word, or call the salon.</p>';
 }
@@ -342,7 +384,8 @@ function calendarLink(b) {
     `&dates=${stamp(toMin(b.time))}/${stamp(toMin(b.time) + 60)}&ctz=Asia/Kolkata&location=` + encodeURIComponent(SALON.address);
 }
 const badge = (status, label) => `<span class="badge ${String(status).toLowerCase()}">${esc(label || status)}</span>`;
-const customerBadge = b => badge(b.status, b.status === 'New' ? (b.synced ? 'Slot pending' : 'Via WhatsApp') : b.status === 'Confirmed' ? 'Slot confirmed' : b.status);
+const customerBadge = b => ['New','Confirmed'].includes(b.status) && b.date < nowIST().date ? badge('Past')
+  : badge(b.status, b.status === 'New' ? (b.synced ? 'Slot pending' : 'Via WhatsApp') : b.status === 'Confirmed' ? 'Slot confirmed' : b.status);
 const bookingCard = (b, actions = '') => `<article class="card"><div class="top"><b>${esc(when(b))}</b>${customerBadge(b)}</div><small>${b.status === 'New' ? 'Preferred time · ' : ''}${esc(b.id)} · ${b.mode === 'Home' ? 'At home' : 'At salon'}</small><p class="pre">${esc(b.services)}</p><div class="top"><span>Total</span><b>${inr(b.total)}</b></div>${b.saved ? `<p class="yousaved">You saved ${inr(b.saved)} 🎉</p>` : ''}${actions}</article>`;
 function done() {
   const b = bookings[0];
@@ -352,16 +395,30 @@ function done() {
     <ol class="timeline"><li class="ok">Request ${b.synced ? 'sent to the salon' : 'ready to send'}</li><li>Salon checks and confirms your free slot</li><li>Visit and enjoy your glow</li></ol>
     ${bookingCard(b)}<a class="btn line" href="#bookings">My bookings</a></section>`;
 }
+const isLive = b => ['New','Confirmed'].includes(b.status) && b.date >= nowIST().date;
+function bookingActions(b) {
+  const link = (href, label, cls = '') => `<a class="${cls}" href="${href}" ${ext}>${label}</a>`;
+  const again = `<button type="button" data-again="${esc(b.id)}">Book again</button>`;
+  if (!isLive(b)) {
+    if (b.status === 'Cancelled') return again;
+    const feedback = `Feedback for my visit (booking ${b.id}, ${when(b)}):\nRating out of 5: \nComment: `;
+    return again + link(wa(SALON.whatsapp, feedback), 'Give feedback') + (SALON.reviewUrl ? link(esc(SALON.reviewUrl), 'Rate us on Google ⭐') : '');
+  }
+  const cancel = b.synced
+    ? `<button type="button" data-cancel="${esc(b.id)}">Cancel</button>`
+    : `<a data-cancel="${esc(b.id)}" href="${wa(SALON.whatsapp, `Hello, please cancel my booking ${b.id} on ${when(b)}.`)}" ${ext}>Cancel on WhatsApp</a>`;
+  // if the client never pressed Send, the salon has not received the request yet
+  return (b.synced ? '' : link(wa(SALON.whatsapp, bookingText(b)), 'Send to salon', 'go'))
+    + link(calendarLink(b), 'Add reminder')
+    + link(wa(SALON.whatsapp, `Hello, I want to change the time of my booking ${b.id} (${when(b)}).`), 'Change time')
+    + cancel + again;
+}
 function myBookings() {
-  const today = nowIST().date;
-  view.innerHTML = bar('My Bookings', '#home', 'calendar') + (bookings.length ? `<section>${bookings.map(b => {
-    const live = ['New','Confirmed'].includes(b.status) && b.date >= today;
-    const cancel = !live ? '' : b.synced
-      ? `<button type="button" data-cancel="${esc(b.id)}">Cancel</button>`
-      : `<a data-cancel="${esc(b.id)}" href="${wa(SALON.whatsapp, `Hello, please cancel my booking ${b.id} on ${when(b)}.`)}" ${ext}>Cancel on WhatsApp</a>`;
-    const calendar = live && b.status === 'Confirmed' ? `<a href="${calendarLink(b)}" ${ext}>Add to calendar</a>` : '';
-    return bookingCard(b, `<div class="acts">${calendar}${cancel}<button type="button" data-again="${esc(b.id)}">Book again</button><a href="${wa(SALON.whatsapp, 'Hello, about my booking ' + b.id)}" ${ext}>WhatsApp</a></div>`);
-  }).join('')}</section>` : '<div class="empty">' + floaters(['haircut']) + '<p>No bookings yet.</p><a class="btn" href="#home">Book a service</a></div>');
+  const upcoming = bookings.filter(isLive).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time));
+  const past = bookings.filter(b => !isLive(b));
+  const group = (title, list) => list.length ? `<section><h2>${title}</h2>${list.map(b => bookingCard(b, `<div class="acts">${bookingActions(b)}</div>`)).join('')}</section>` : '';
+  view.innerHTML = bar('My Bookings', '#home', 'calendar') + (bookings.length ? group('Upcoming', upcoming) + group('Past', past)
+    : '<div class="empty">' + floaters(['haircut']) + '<p>No bookings yet.</p><a class="btn" href="#home">Book a service</a></div>');
 }
 // asks the sheet whether the salon has confirmed the slot (and for which time)
 async function refreshStatus() {
@@ -435,8 +492,39 @@ function account() {
       <button class="btn" type="submit">Save details</button></form>
     <section><h2>Sound ${st('party')}</h2><div class="card"><button type="button" class="btn line" data-sound="long">${soundLabel(true)}</button></div></section>
     <section><h2>Salon ${st('pin')}</h2>${visitCard()}</section>
-    <section><h2>Install the app</h2><div class="card"><p>Android: open in Chrome, tap ⋮, then “Add to Home screen”.<br>iPhone: open in Safari, tap Share, then “Add to Home Screen”.</p><button type="button" class="btn line" data-install ${installEvent ? '' : 'hidden'}>Install now</button></div></section>
+    ${isInstalled() ? '' : `<section><h2>Install the app</h2><div class="card"><p>Android: open in Chrome, tap ⋮, then “Add to Home screen”.<br>iPhone: open in Safari, tap Share, then “Add to Home Screen”.</p><button type="button" class="btn line" data-install ${installEvent ? '' : 'hidden'}>Install now</button></div></section>`}
+    <section><h2>Share</h2><div class="card"><p>Saheliyon ko We Care app bhejein.</p><button type="button" class="btn line" data-share>Share the app</button></div></section>
+    <p class="center"><a href="#privacy">Privacy &amp; booking rules</a></p>
     <p class="center"><a href="#admin">Owner login</a></p>`;
+}
+
+/* ---------- Privacy and booking rules ---------- */
+function privacy() {
+  const card = (title, points) => `<div class="card doc"><h3>${title}</h3><ul>${points.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
+  view.innerHTML = bar('Privacy & rules', '#account') + `<section>${card('Booking ke niyam', [
+    'App mein aap apni pasand ka din aur time bhejte hain. Salon khali slot dekh kar time pakka karta hai.',
+    'Payment service ke baad, cash ya UPI se. App mein koi online payment nahi hota.',
+    'Plan badle to kam se kam 2 ghante pehle cancel karein.',
+    'Home service mein area aur travel charge salon confirm karta hai.',
+    '“From” ya “starting” wale rate shuruaati hain. Final rate salon batayega.'
+  ])}${card('Aapki jaankari', [
+    'App sirf naam, mobile number, booking ki details aur note leta hai. Home service ke liye address bhi.',
+    'Yeh aapke phone mein save hota hai. Salon ko WhatsApp se milta hai, jab aap Send dabate hain.',
+    ...(SALON.apiUrl ? ['Booking salon ki private Google Sheet mein bhi save hoti hai.'] : []),
+    'App mein koi ads ya tracking nahi, aur aapki jaankari bechi nahi jaati.',
+    'App GitHub Pages par chalta hai, jo security ke liye visitor ka IP address record kar sakta hai.',
+    'WhatsApp, Instagram, Google Maps aur Calendar apni privacy policy par chalte hain.'
+  ])}<div class="card doc"><h3>Apna data hatayein</h3><p>Is phone se naam, number, booking history aur cart hat jayenge. Salon ko bheji hui booking isse cancel nahi hoti; salon ke record se hatwane ke liye call karein.</p>
+  <button type="button" class="btn line" data-wipe>Is phone se data hatayein</button></div></section>`;
+}
+function wipeData(button) {
+  if (!button.dataset.sure) { button.dataset.sure = '1'; button.textContent = 'Pakka? Dobara dabayein'; return; }
+  try { Object.keys(localStorage).filter(k => k.startsWith('wc_')).forEach(k => localStorage.removeItem(k)); } catch { /* private mode */ }
+  signOut();
+  cart = {}; bookings = []; profile = {name:'', phone:'', address:''}; chat = []; query = '';
+  draft = {mode:'Salon', date:'', time:'', note:''};
+  location.hash = 'account';
+  toast('Is phone se aapka data hata diya');
 }
 
 /* ---------- Owner panel ---------- */
@@ -552,6 +640,9 @@ function ownerView() {
     body = chips(['New','Today','Upcoming','All'], owner.filter, 'filter') + (list.map(ownerCard).join('') || '<p class="empty">Nothing here.</p>');
   } else if (owner.tab === 'Clients') {
     body = `<div class="card">${field('cq', 'Search by name or number', owner.q, 'id="cq"')}</div><div id="clients">${clientCards()}</div>`;
+  } else if (owner.tab === 'Rates') {
+    body = `<div class="card doc"><h3>Rate badalna, bina code ke</h3><ol><li>Neeche ka button ek baar dabayein. Saari services Google Sheet ke <b>Rates</b> tab mein aa jayengi.</li><li>Sheet mein sirf <b>Price</b> wala column badlein.</li><li>Clients ko app agli baar kholne par naya rate dikhega.</li></ol>
+      <button type="button" class="btn" data-syncrates>Rate list sheet mein bhejein</button></div>`;
   } else if (owner.tab === 'Offers') {
     body = `<form id="of" class="card">${field('title', 'Offer name', '', 'maxlength="60"')}${field('details', 'Details', '', 'maxlength="200"')}${field('price', 'Price (₹)', '', 'inputmode="numeric" maxlength="10"')}${field('till', 'Valid till', '', 'type="date"')}<button class="btn" type="submit">Publish offer</button></form>` +
       offers.map(o => `<article class="card"><div class="top"><b>${esc(o.title)}</b><span>${esc(o.price)}</span></div><p>${esc(o.details)}</p>${o.till ? `<small>Till ${esc(niceDate(o.till))}</small>` : ''}<div class="acts"><button type="button" data-deloffer="${esc(o.id)}">Remove</button></div></article>`).join('');
@@ -561,7 +652,7 @@ function ownerView() {
   const given = all.find(b => b.id === owner.done);
   const okbox = given ? `<div class="card okbox"><b>✓ ${esc(given.name)}: ${esc(when(given))}</b><p class="note">Slot save ho gaya. Ab client ko batayein.</p><a class="btn" href="${wa('91' + String(given.phone).replace(/\D/g, ''), ownerText(given))}" ${ext}>Send confirmation on WhatsApp</a></div>` : '';
   view.innerHTML = head + `<section><div class="stats">${stats.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div></section>
-    <section>${chips(['Bookings','Clients','Offers','Walk-in'], owner.tab, 'tab')}${okbox}${body}<div class="acts"><button type="button" data-refresh>Refresh</button><button type="button" data-logout>Log out</button></div></section>`;
+    <section>${chips(['Bookings','Clients','Offers','Rates','Walk-in'], owner.tab, 'tab')}${okbox}${body}<div class="acts"><button type="button" data-refresh>Refresh</button><button type="button" data-logout>Log out</button></div></section>`;
 }
 
 /* ---------- Welcome card, shown once on each phone ---------- */
@@ -584,13 +675,13 @@ function closeWelcome(button) {
 
 /* ---------- Routing and events ---------- */
 const route = () => location.hash.slice(1) || 'home';
-const VIEWS = {home, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView};
+const VIEWS = {home, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy};
 function chrome() {
   const h = route();
-  const section = h.startsWith('cat-') || ['bridal','combos'].includes(h) ? 'home' : h === 'admin' ? 'account' : h;
+  const section = h.startsWith('cat-') || ['bridal','combos'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + section));
   const cartbar = $('#cartbar'), n = count();
-  cartbar.hidden = !n || ['cart','book','done','admin','account'].includes(h);
+  cartbar.hidden = !n || ['cart','book','done','admin','account','privacy'].includes(h);
   document.body.classList.toggle('has-cart', !cartbar.hidden);
   const B = bill();
   cartbar.innerHTML = `<span class="sum">${st('bags')}<span><span><b>${inr(B.pay)}</b>${B.saved ? `<s>${inr(B.regular)}</s>` : ''}</span><small>${n} service${n === 1 ? '' : 's'}${B.saved ? ` · You save ${inr(B.saved)}` : ''}</small></span></span><span class="go">View cart →</span>`;
@@ -598,6 +689,7 @@ function chrome() {
 let enterTimer;
 function render() {
   const h = route(), was = $('.tabs')?.scrollLeft || 0;
+  $('#zoom')?.remove();   // the phone's Back button must not leave a photo covering the page
   if (h.startsWith('cat-')) category(h.slice(4)); else (VIEWS[h] || home)();
   chrome();
   const strip = $('.tabs'), on = strip?.querySelector('.on');
@@ -666,7 +758,16 @@ document.addEventListener('click', e => {
     cart = Object.fromEntries(Object.entries(b?.items || {}).filter(([id]) => ITEMS[id]));
     store.set('cart', cart);
     location.hash = 'cart';
-  } else if (d.install !== undefined) { installEvent?.prompt(); }
+  } else if (d.install !== undefined) {
+    const ask = installEvent;
+    installEvent = null;   // a browser lets each prompt be used once
+    ask?.prompt();
+    ask?.userChoice.then(showInstall);
+  }
+  else if (d.noinstall !== undefined) { store.set('noinstall', true); showInstall(); }
+  else if (d.share !== undefined) shareApp();
+  else if (d.wipe !== undefined) wipeData(el);
+  else if (d.syncrates !== undefined) { el.disabled = true; ownerAction('rates', {list:rateList()}, 'Rate list sheet ke Rates tab mein hai').then(() => { el.disabled = false; }); }
   else if (d.pick) {
     const b = owner.data.bookings.find(x => x.id === d.pick), today = nowIST().date;
     owner.pick = owner.pick?.id === d.pick ? null : {id:d.pick, date:b.date >= today ? b.date : today, time:b.date >= today ? b.time : ''};
@@ -731,15 +832,26 @@ document.addEventListener('touchstart', () => {}, {passive:true});
 addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   installEvent = e;
-  $('[data-install]')?.removeAttribute('hidden');
+  showInstall();
 });
+addEventListener('appinstalled', () => { installEvent = null; store.set('noinstall', true); showInstall(); toast('App install ho gaya 🎉'); });
+
+const showNet = () => { const note = $('#offline'); if (note) note.hidden = navigator.onLine; };
+addEventListener('online', showNet);
+addEventListener('offline', showNet);
+showNet();
 
 render();
 welcome();
 refreshStatus();
 if (SALON.apiUrl) api().then(r => {
   offers = r.offers || [];
-  if (['home','offers'].includes(route()) && !query) { const y = window.scrollY; render(); window.scrollTo(0, y); }
+  let repriced = false;
+  if (r.rates) { store.set('rates', r.rates); repriced = applyRates(r.rates); }
+  const h = route();
+  // pages with typed text (search, booking form) are left alone; they use the new price when sent
+  if ((['home','offers'].includes(h) && !query) || (repriced && (['bridal','combos','cart'].includes(h) || h.startsWith('cat-')))) { const y = window.scrollY; render(); window.scrollTo(0, y); }
+  else if (repriced) chrome();
 }).catch(() => {});
 if ('serviceWorker' in navigator && window.top === window.self && location.protocol === 'https:')
   navigator.serviceWorker.register('sw.js').catch(() => {});

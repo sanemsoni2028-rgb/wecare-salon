@@ -31,5 +31,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+FONTS
+  Plus Jakarta Sans, Playfair Display and Pinyon Script, SIL Open Font License 1.1 (see fonts/OFL.txt).
+
 Sounds and effects are made by code on the phone (no audio files).
 Salon photos come from the We Care Salon price booklet.

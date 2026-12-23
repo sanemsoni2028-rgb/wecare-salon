@@ -6,9 +6,99 @@
   "display": "standalone",
   "background_color": "#f6f8f4",
   "theme_color": "#4f6b50",
+  "id": "./",
+  "description": "Rates dekhein aur appointment book karein. Sector H, Ashiyana, Lucknow.",
+  "lang": "en-IN",
+  "categories": [
+    "beauty",
+    "lifestyle"
+  ],
+  "orientation": "portrait",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "My bookings",
+      "url": "./#bookings",
+      "icons": [
+        {
+          "src": "img/sc/bookings.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Offers",
+      "url": "./#offers",
+      "icons": [
+        {
+          "src": "img/sc/offers.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Bridal packages",
+      "url": "./#bridal",
+      "icons": [
+        {
+          "src": "img/sc/bridal.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Ask We Care Helper",
+      "url": "./#help",
+      "icons": [
+        {
+          "src": "img/sc/help.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screens/home.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Home"
+    },
+    {
+      "src": "screens/services.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Services and rates"
+    },
+    {
+      "src": "screens/book.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Book a time"
+    }
   ]
 }

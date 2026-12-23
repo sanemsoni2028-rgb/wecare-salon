@@ -6,7 +6,19 @@ Booking app of We Care Salon & Cosmetology Centre, Ashiyana, Lucknow.
 
 ## Change rates or details
 
-Edit `data.js` (salon details and all rates) and commit. The app updates by itself in a few minutes.
+- **Rates, without code** (needs the Google Sheet below): Account > Owner login > Rates >
+  "Rate list sheet mein bhejein", then edit only the Price column of the "Rates" tab.
+- **Salon details, new services or packages:** edit `data.js` and commit. The app updates by itself
+  in a few minutes.
+- **Google review button:** put your review link in `reviewUrl` in `data.js`.
+- When you add a photo or other file, add it to the list in `sw.js` and raise the number in `CACHE`,
+  so it also works offline.
+
+## App features
+
+Install on the home screen (Android and iPhone), works offline, share button, reminders,
+change or cancel a booking, and a privacy page with a button that deletes the client's data from
+the phone.
 
 ## Help chat
 
@@ -29,4 +41,4 @@ owner password only in Google Apps Script, never in this file.
 
 ## Credits
 
-3D stickers: Microsoft Fluent Emoji (MIT). See `CREDITS.txt`.
+3D stickers: Microsoft Fluent Emoji (MIT). Fonts: SIL Open Font License. See `CREDITS.txt`.

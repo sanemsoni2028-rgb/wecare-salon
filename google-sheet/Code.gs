@@ -16,6 +16,9 @@
  * 7. Jo "Web app URL" mile (/exec par khatam hota hai) use copy karke app mein jodne ko bhejein.
  *
  * Baad mein code badlein to: Deploy > Manage deployments > pencil > Version: New version > Deploy
+ *
+ * RATE BADALNA: app mein Account > Owner login > Rates > "Rate list sheet mein bhejein".
+ * Phir sheet ke "Rates" tab mein sirf Price wala column badlein. App apne aap naya rate dikhata hai.
  */
 const ADMIN_PASSWORD = 'CHANGE-THIS-PASSWORD';
 
@@ -23,6 +26,7 @@ const TZ = 'Asia/Kolkata';
 const HEAD = ['ID', 'Token', 'Created', 'Status', 'Name', 'Phone', 'Mode', 'Address', 'Date', 'Time', 'Services', 'Total', 'Note'];
 const OFFER_HEAD = ['ID', 'Title', 'Details', 'Price', 'Valid till'];
 const STATUSES = ['New', 'Confirmed', 'Completed', 'Cancelled'];
+const RATE_HEAD = ['ID (mat badlein)', 'Category', 'Service', 'Price (yahan badlein)'];
 
 function setup() {
   sheet_('Bookings', HEAD);
@@ -30,7 +34,7 @@ function setup() {
 }
 
 function doGet() {
-  return json_({ok: true, offers: offers_()});
+  return json_({ok: true, offers: offers_(), rates: rates_()});
 }
 
 function doPost(e) {
@@ -174,6 +178,7 @@ function admin_(d) {
       clean_(o.price, 10), /^\d{4}-\d{2}-\d{2}$/.test(o.till) ? o.till : '']);
     return {ok: true};
   }
+  if (d.op === 'rates') return addRates_(d.list);
   if (d.op === 'delOffer') {
     const sh = sheet_('Offers', OFFER_HEAD);
     const i = rows_(sh).findIndex(r => r[0] === d.id);
@@ -181,6 +186,33 @@ function admin_(d) {
     return {ok: true};
   }
   return {ok: false, error: 'Unknown request'};
+}
+
+// The owner's prices from the "Rates" tab, as {id: price}. A blank or odd cell keeps the app's price.
+function rates_() {
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Rates');
+  const out = {};
+  if (!sh) return out;
+  rows_(sh).forEach(r => {
+    const price = Number(String(r[3]).replace(/[₹,\s]/g, ''));
+    if (r[0] && price % 1 === 0 && price >= 1 && price <= 200000) out[r[0]] = price;
+  });
+  return out;
+}
+
+// Adds the services the "Rates" tab does not have yet. Prices already typed there stay as they are.
+function addRates_(list) {
+  const sh = sheet_('Rates', RATE_HEAD);
+  const have = {};
+  rows_(sh).forEach(r => { have[r[0]] = true; });
+  const add = (list || []).slice(0, 500).filter(x => x && x.id && !have[x.id])
+    .map(x => [clean_(x.id, 150), clean_(x.cat, 60), clean_(x.name, 150), String(Number(x.price) || '')]);
+  if (add.length) {
+    const row = sh.getLastRow() + 1, short = row + add.length - 1 - sh.getMaxRows();
+    if (short > 0) sh.insertRowsAfter(sh.getMaxRows(), short);
+    sh.getRange(row, 1, add.length, RATE_HEAD.length).setNumberFormat('@').setValues(add);
+  }
+  return {ok: true, added: add.length};
 }
 
 function offers_() {
