@@ -1,0 +1,49 @@
+// ---- Salon details: yahan badlein ----
+const SALON = {
+  name: 'We Care Salon & Cosmetology Centre',
+  owner: 'Shraddha Soni',
+  phones: ['8188812032', '8299624669'],
+  whatsapp: '918188812032',
+  address: 'Sector H, Ashiyana, Kanpur Road, Lucknow',
+  landmark: 'Near Astha Maternity Hospital',
+  mapUrl: 'https://www.google.com/maps/search/?api=1&query=Astha+Maternity+Hospital+Sector+H+Ashiyana+Kanpur+Road+Lucknow',
+  instagram: 'wecaresalon1',
+  open: '10:30',
+  close: '20:30',
+  homeService: true, // false karein agar ghar par service nahi dete
+  apiUrl: ''         // Google Apps Script web app ka /exec link
+};
+
+// ---- Rates: edit here. [name, price, price, ...] ----
+const CATS = [
+ {name:'Threading', img:'threading', tables:[{rows:[['Eyebrows',30],['Forehead',20],['Upper Lip',20],['Chin',20],['Jawline',50],['Side Lock',50],['Combo: Eyebrows + Forehead + Upper Lip',50],['Combo: Eyebrows + Forehead + Upper Lip + Chin',70],['1 Year Membership: Full Face Threading (one-time)',500]]}]},
+ {name:'Face Waxing', img:'facewax', tables:[{rows:[['Eyebrows',100],['Forehead',70],['Upper Lip',50],['Chin',50],['Jawline',100],['Side Lock',100]]},{title:'Full Face Wax',rows:[['Honey',250],['Chocolate',350],['Rica',550]]}]},
+ {name:'Body Waxing', img:'bodywax', tables:[{cols:['Honey','Choco','Rica'],rows:[['Full Hand',250,350,550],['Full Leg',500,700,1000],['Half Leg',300,400,550],['Under Arm',100,120,150],['Front',200,250,350],['Back',250,350,500],['Tummy',250,350,500],['Bikini',1000,1500,2500],['Full Hand + Full Leg',600,800,1200],['Full Body Wax',1000,1500,2000]]}]},
+ {name:'Bleach', img:'bleach', tables:[{rows:[['Face Bleach',100],['Face & Neck Bleach',200],['Hand Bleach',300],['Full Leg Bleach',500],['Half Leg Bleach',300],['Full Front Bleach',500],['Full Back Bleach',500],['Half Front Bleach',300],['Half Back Bleach',300]]}]},
+ {name:'D-Tan Pack', img:'mask', tables:[{cols:['Sara','Raga','Ozone','O3'],rows:[['Face',200,300,400,550],['Face & Neck',300,400,500,650],['Hand',500,600,700,1000],['Full Leg',700,800,900,1200],['Half Leg',500,600,700,1000],['Full Front',700,800,900,1000],['Full Back',700,800,900,1000],['Half Front',350,450,450,550],['Half Back',350,400,450,550]]}]},
+ {name:'Clean-up', img:'cleanup', tables:[{rows:[['Regular',350],['VLCC',550],['Aroma',450],['Herbal Tree',650],['Lotus Radiant Gold',850],['Lotus Hydra-Pura',1000],['L’Oréal Cheryl’s',800],['O3',1500],['Fusion',1200],['Fusion Diamond',1800]]}]},
+ {name:'Facials & Masks', img:'facial', tables:[{title:'Facials',rows:[['Fruits Regular',500],['VLCC Insta Glow',1000],['Aroma Mix Fruit',800],['Herbal Tree',1000],['Lotus Whitening',1800],['Lotus Hydra-Pura',1500],['L’Oréal',1500],['O3 Youthful',1500],['O3 Shine & Glow',1800],['Bridal Glow',2000],['Lotus O3',2500]]},{title:'Facial Masks',rows:[['Sheet Mask',250],['Mud Mask',500],['Mold Mask',700],['Thermo Mask',1000],['LED Mask',1200]]}]},
+ {name:'Advanced Skin Treatments', img:'skin', note:'Results vary by skin type. Multiple sessions may be required.', tables:[{rows:[['Hydra Facial – Basic',1500],['Hydra Facial – Advance',3000],['Vampire Facial',5000],['Face PRP Treatment',5000],['Meso Therapy',3500],['8 in 1 Medicated Facial',5000],['Carbon Laser',2500],['Dermaplaning',550],['Glow Peel',1500],['Acne Peel',1500],['Blemishes Peel',2500],['Dark Underarms Peel',1500],['Dark Lip Treatment',1000],['Hand Pigmentation Peel',2500],['Dark Neck Pigmentation',2000]]}]},
+ {name:'Hair Cut & Spa', img:'hair', tables:[{title:'Wash & Cut',rows:[['Hair Wash',100],['Hair Cut (starting)',150],['Hair Cut with Wash',250],['Hair Wash with Deep Conditioning',300]]},{title:'Hair Spa',rows:[['Regular',500],['L’Oréal',800],['Matrix',1000],['Wella',1200],['Hair Spa Treatment',1500]]}]},
+ {name:'Hair Colour', img:'color', tables:[{rows:[['Root Touch-up · Godrej',500],['Root Touch-up · Matrix',800],['Root Touch-up · L’Oréal',800],['Root Touch-up · L’Oréal Inova',1000],['Global Hair Color',3000],['Global Color + 10 Streak Highlights (from)',3999],['Global Color + Full Head Highlights',4999]]}]},
+ {name:'Hair Treatments', img:'treat', tables:[{rows:[['Glass Treatment',3999],['Olaplex Treatment',4999],['Keratin Treatment',4999],['Rebonding',3999],['Oil Therapy',5999],['Nanoplastia',4999],['High Frequency Dandruff Treatment',1500]]}]},
+ {name:'Manicure & Pedicure', img:'mani', note:'Regular is nail cleaning only. D-Tan add-on: Manicure +₹300, Pedicure +₹500.', tables:[{cols:['Mani','Pedi'],rows:[['Regular',250,350],['VLCC',500,500],['Raga',700,1000],['Chocolate',800,1200],['Elysian',1000,1400],['O3',1200,1500]]}]},
+ {name:'Body Massage & Polishing', img:'massage', tables:[{rows:[['Oil Body Massage',1500],['Oil with Steam Body Massage',1800],['Full Body Scrubbing with Cream Massage',2500],['Body Polishing · Regular',2500],['Body Polishing · Glow',3500],['Body Polishing · Herbal',5000]]}]},
+ {name:'Makeup', img:'makeup', tables:[{title:'Bridal Makeup',rows:[['Crylon',10000],['MAC',12000],['HD',15000],['Airbrush Nars',18000]]},{title:'Engagement Makeup',rows:[['Crylon',5000],['MAC',7500],['Forever HD',10000],['Airbrush',12000]]},{title:'Party Makeup',rows:[['Junior Artist',1500],['Senior Makeup Artist',2500],['HD Makeup',3500]]}]}
+];
+// [name, price, old price or 0, what is included]
+const BRIDAL = [
+ ['MAC Bridal Package',11999,16000,'Mac Bridal Makeup, Aroma Blossom Kochar Bridal Glow Facial, O3+ Facial, Face Bleach, Face D-Tan, Regular Manicure, Regular Pedicure, Full Hand, Full Leg, Full Front and Full Back Waxing, Body Massage'],
+ ['Airbrush Bridal Package',15999,21000,'Air Brush Makeup, Vitamin C Facial, O3+ Facial, Full Body Wax, Regular Manicure & Pedicure, D-Tan Manicure & Pedicure, Hair Spa (L’Oréal / Matrix), Full Body Bleach / D-Tan'],
+ ['Nars Bridal Package',25000,40000,'Nars Bridal Makeup, Luxury Hydra Facial, O3+ Facial, Face D-Tan, Face Bleach, Rica / Gel Body Wax, Crystal Manicure & Pedicure, D-Tan Manicure & Pedicure, Matrix & L’Oréal Hair Spa, Full Body Bleach / D-Tan, Ozone Body Polishing']
+];
+const COMBOS = [
+ ['Package 1',399,0,'Threading, Clean-up, Face Bleach'],
+ ['Package 2',699,0,'Threading (Upper Lip & Forehead), Bleach, Clean-up, Hand Wax, Basic Hair Cut'],
+ ['Package 3',999,0,'Threading, Whitening Facial, Bleach / D-Tan, Full Hand Wax, Half Leg Wax, Basic Hair Cut'],
+ ['Classic Package',2500,5000,'D-Tan, Facial, Basic Hair Cut, Hair Spa, Manicure, Pedicure, Hand Wax, Leg Wax, Threading, Forehead, Upper Lip'],
+ ['Premium Package',3500,0,'Threading, Face D-Tan, O3 Facial, O3 Manicure, O3 Pedicure, Matrix Hair Spa'],
+ ['Luxury Package',5000,0,'Face D-Tan, Hydra Facial, Body Massage, O3 Bubble Gum Manicure & Pedicure']
+];
+
+CATS.find(c => c.name === 'Manicure & Pedicure').tables.push({title:'D-Tan Add-on', rows:[['D-Tan add-on for Manicure',300],['D-Tan add-on for Pedicure',500]]});
