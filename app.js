@@ -260,7 +260,7 @@ async function submitBooking(form) {
   draft = {mode:draft.mode, date:'', time:'', note:''};
   location.hash = 'done';
   setTimeout(() => {
-    FX.ribbon(b.synced ? 'REQUEST SENT' : 'ALMOST DONE', b.synced ? 'The salon will confirm soon' : 'Send it on WhatsApp');
+    FX.ribbon(b.synced ? 'BOOKING SAVED' : 'ALMOST DONE', b.synced ? 'Ab WhatsApp par Send dabayein' : 'Send it on WhatsApp');
     FX.confetti();
     play('party');
   }, 200);
@@ -278,8 +278,8 @@ const bookingCard = (b, actions = '') => `<article class="card"><div class="top"
 function done() {
   const b = bookings[0];
   if (!b) return home();
-  view.innerHTML = `<div class="done"><div class="tickrow">${floaters(['party'])}<div class="tick">✓</div>${floaters(['gift'])}</div><h1>${b.synced ? 'Request sent! 🎉' : 'One last step ✨'}</h1><p>${b.synced ? 'The salon will confirm your appointment on call or WhatsApp.' : 'Send your booking on WhatsApp so that the salon receives it.'}</p></div>
-    <section>${bookingCard(b)}<a class="btn" href="${wa(SALON.whatsapp, bookingText(b))}" ${ext}>${b.synced ? 'Message us on WhatsApp' : 'Send booking on WhatsApp'}</a><a class="btn line" href="${calendarLink(b)}" ${ext}>Add to calendar</a><a class="btn line" href="#bookings">My bookings</a></section>`;
+  view.innerHTML = `<div class="done"><div class="tickrow">${floaters(['party'])}<div class="tick">✓</div>${floaters(['gift'])}</div><h1>${b.synced ? 'Booking saved! 🎉' : 'One last step ✨'}</h1><p>${b.synced ? 'Now send the details to the salon on WhatsApp.' : 'Send your booking on WhatsApp so that the salon receives it.'}</p><p class="note">Neeche wala button dabayein, phir WhatsApp mein <b>Send</b> karein.</p></div>
+    <section><a class="btn pulse" href="${wa(SALON.whatsapp, bookingText(b))}" ${ext}>${b.synced ? 'Send details on WhatsApp' : 'Send booking on WhatsApp'}</a><br>${bookingCard(b)}<a class="btn line" href="${calendarLink(b)}" ${ext}>Add to calendar</a><a class="btn line" href="#bookings">My bookings</a></section>`;
 }
 function myBookings() {
   const today = nowIST().date;
@@ -366,6 +366,26 @@ async function ownerAction(op, extra, message) {
   if (route() === 'admin') ownerView();
   return true;
 }
+// new bookings appear on their own, with a sound, while the owner panel is open
+async function refreshOwner() {
+  const before = owner.data;
+  if (route() !== 'admin' || !pw || !before || owner.polling || document.hidden) return;
+  owner.polling = true;
+  try {
+    const r = await ownerCall('list');
+    if (owner.data !== before) return;   // already reloaded by a button meanwhile
+    const known = new Set(before.bookings.map(b => b.id));
+    const fresh = r.bookings.filter(b => b.status === 'New' && !known.has(b.id));
+    const changed = JSON.stringify(r) !== JSON.stringify(before);
+    owner.data = r; offers = r.offers;
+    if (changed && route() === 'admin' && ['Bookings','Clients'].includes(owner.tab) && document.activeElement?.tagName !== 'INPUT') ownerView();
+    if (fresh.length) { play('party'); toast(`New booking: ${fresh[0].name}`); try { navigator.vibrate?.(200); } catch { /* not supported */ } }
+  } catch (e) {
+    if (e.message === 'Wrong password') { signOut(); if (route() === 'admin') ownerView(); }
+  } finally { owner.polling = false; }
+}
+setInterval(refreshOwner, 45000);
+document.addEventListener('visibilitychange', refreshOwner);
 const ownerText = b => ({
   New:`Hello ${b.name}, we have received your booking request for ${when(b)} at We Care Salon.`,
   Confirmed:`Hello ${b.name}, your appointment at We Care Salon is confirmed for ${when(b)}. See you!`,
@@ -471,6 +491,7 @@ function render() {
   enterTimer = setTimeout(() => view.classList.remove('enter'), 700);
   window.scrollTo(0, 0);
   if (h === 'bookings') refreshStatus();
+  if (h === 'admin') refreshOwner();
 }
 addEventListener('hashchange', render);
 

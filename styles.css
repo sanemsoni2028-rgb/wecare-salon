@@ -141,6 +141,9 @@ a:active,button:active:not(:disabled){scale:.9;transition-duration:.06s}
 #cartbar.boing{animation-name:boing-soft}
 @keyframes boing-soft{0%{scale:1}25%{scale:.95}50%{scale:1.03}75%{scale:.99}100%{scale:1}}
 .tick{animation:boing .8s ease}
+.done .note{margin-top:6px}
+.btn.pulse{animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{50%{scale:1.04}}
 
 /* pages slide up and category pictures pop in */
 .enter>section,.enter>form,.enter>.done,.enter>.empty,.enter #body>section{animation:rise .45s cubic-bezier(.25,1.5,.5,1) both}
@@ -210,4 +213,4 @@ h2 .st{width:25px;height:25px;margin-left:2px}
 .ribbon.out{animation:ribout .5s forwards}
 @keyframes rib{from{scale:.3;opacity:0;translate:-50% -40px}to{scale:1;opacity:1;translate:-50% 0}}
 @keyframes ribout{to{translate:-50% -30px;opacity:0;scale:.9}}
-@media (prefers-reduced-motion:reduce){.fsk,.wel{animation:none}}
+@media (prefers-reduced-motion:reduce){.fsk,.wel,.btn.pulse{animation:none}}

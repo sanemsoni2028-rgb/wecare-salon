@@ -18,7 +18,6 @@
  * Baad mein code badlein to: Deploy > Manage deployments > pencil > Version: New version > Deploy
  */
 const ADMIN_PASSWORD = 'CHANGE-THIS-PASSWORD';
-const EMAIL_ON_BOOKING = true; // nayi booking par aapko email aayega (free)
 
 const TZ = 'Asia/Kolkata';
 const HEAD = ['ID', 'Token', 'Created', 'Status', 'Name', 'Phone', 'Mode', 'Address', 'Date', 'Time', 'Services', 'Total', 'Note'];
@@ -107,9 +106,6 @@ function book_(d, byOwner) {
   write_(sh, row, [id, token, Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), byOwner ? 'Completed' : 'New',
     name, phone, mode, clean_(d.address, 200), d.date, time, services, String(total), clean_(d.note, 200)]);
   sh.getRange(row, HEAD.indexOf('Total') + 1).setNumberFormat('0').setValue(total);
-  if (!byOwner) {
-    notify_('New booking ' + id, [name + ' (' + phone + ')', d.date + ' ' + time, 'At ' + mode, services, 'Total: Rs ' + total].join('\n'));
-  }
   return {ok: true, id: id, token: token};
 }
 
@@ -128,7 +124,6 @@ function cancel_(d) {
   if (i < 0) return {ok: false, error: 'Booking not found'};
   if (all[i][3] !== 'New' && all[i][3] !== 'Confirmed') return {ok: false, error: 'This booking can no longer be cancelled.'};
   sh.getRange(i + 2, 4).setValue('Cancelled');
-  notify_('Booking cancelled ' + d.id, all[i][4] + ' (' + all[i][5] + ') cancelled ' + all[i][8] + ' ' + all[i][9]);
   return {ok: true};
 }
 
@@ -183,13 +178,4 @@ function offers_() {
     .filter(r => r[1] && (!r[4] || r[4] >= today))
     .map(r => ({id: r[0], title: r[1], details: r[2], price: r[3], till: r[4]}))
     .reverse();
-}
-
-function notify_(subject, body) {
-  if (!EMAIL_ON_BOOKING) return;
-  try {
-    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'We Care Salon: ' + subject, body);
-  } catch (err) {
-    console.error(err);
-  }
 }
