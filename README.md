@@ -8,6 +8,14 @@ Booking app of We Care Salon & Cosmetology Centre, Ashiyana, Lucknow.
 
 Edit `data.js` (salon details and all rates) and commit. The app updates by itself in a few minutes.
 
+## Slots and savings
+
+- A client sends a preferred time. The salon confirms a free slot: in Account > Owner login
+  (needs the Google Sheet below), or by replying on WhatsApp.
+- Savings shown in the app are real package and combo savings from the rate list.
+- For an extra app discount, set `offer` in `data.js`. It takes `off` rupees from bills of `min`
+  or more. `off: 0` turns it off.
+
 ## Bookings in your own Google Sheet (free)
 
 Steps are written at the top of `google-sheet/Code.gs`. This repository is public: type your

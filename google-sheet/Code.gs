@@ -112,9 +112,11 @@ function book_(d, byOwner) {
 function status_(d) {
   const want = {};
   (d.list || []).slice(0, 30).forEach(x => { want[x.id] = x.token; });
-  const statuses = {};
-  rows_(sheet_('Bookings', HEAD)).forEach(r => { if (want[r[0]] === r[1]) statuses[r[0]] = r[3]; });
-  return {ok: true, statuses: statuses};
+  const statuses = {}, slots = {};
+  rows_(sheet_('Bookings', HEAD)).forEach(r => {
+    if (want[r[0]] === r[1]) { statuses[r[0]] = r[3]; slots[r[0]] = {date: r[8], time: r[9]}; }
+  });
+  return {ok: true, statuses: statuses, slots: slots};
 }
 
 function cancel_(d) {
@@ -152,6 +154,15 @@ function admin_(d) {
     const i = rows_(sh).findIndex(r => r[0] === d.id);
     if (i < 0 || STATUSES.indexOf(d.status) < 0) return {ok: false, error: 'Booking not found'};
     sh.getRange(i + 2, 4).setValue(d.status);
+    return {ok: true};
+  }
+  // the salon gives the client a free slot
+  if (d.op === 'confirm') {
+    const sh = sheet_('Bookings', HEAD);
+    const i = rows_(sh).findIndex(r => r[0] === d.id);
+    if (i < 0 || !/^\d{4}-\d{2}-\d{2}$/.test(d.date) || !/^\d{2}:\d{2}$/.test(d.time)) return {ok: false, error: 'Booking not found'};
+    sh.getRange(i + 2, 4).setValue('Confirmed');
+    sh.getRange(i + 2, 9, 1, 2).setNumberFormat('@').setValues([[d.date, d.time]]);
     return {ok: true};
   }
   if (d.op === 'walkin') return book_(d.booking || {}, true);
