@@ -273,7 +273,7 @@ h2 .st{width:25px;height:25px;margin-left:2px}
 #zoom img{max-width:100%;max-height:100%;border-radius:16px;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
 #zoom button{position:absolute;top:calc(14px + env(safe-area-inset-top));right:16px;width:38px;height:38px;border-radius:50%;border:0;background:#ffffff33;color:#fff;font-size:17px}
 .insta{display:flex;align-items:center;gap:12px;border-radius:18px;padding:14px;color:#fff;background:linear-gradient(115deg,#5b3f9e,#b83a70 55%,#d9822f)}
-.insta .st{width:40px;height:40px}
+.insta .st{width:40px;height:40px;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
 .insta span{flex:1;display:flex;flex-direction:column}
 .insta small{font-size:11.5px;font-weight:600}
 .insta em{font-style:normal;font-size:24px}

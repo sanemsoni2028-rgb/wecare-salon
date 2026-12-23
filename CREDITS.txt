@@ -4,6 +4,11 @@ WE CARE SALON APP - CREDITS
   Microsoft Fluent Emoji (3D), from github.com/microsoft/fluentui-emoji. MIT licence.
   The pictures were resized and softened in colour.
 
+APP ICONS
+  WhatsApp and Instagram glyphs from Simple Icons (simpleicons.org), CC0 1.0. WhatsApp and Instagram
+  are trademarks of Meta, used here only to link to the salon's own chat and page.
+  The map with a location pin was drawn for this app.
+
 MIT License
 
 Copyright (c) Microsoft Corporation.

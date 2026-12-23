@@ -86,7 +86,8 @@ const FX = (() => {
     blossom:['spin', 'leaf', 'bubbles'], sparkles:['shine', 'sparkle', 'sparkle'], star:['spin', 'star', 'sparkle'], ring:['shine', 'sparkle', 'clink'],
     camera:['hop', 'sparkle', 'shutter'], pin:['hop', 'heart', 'boop'], phone:['jingle', 'sparkle', 'jingle'], map:['wob', 'sparkle', 'boop'],
     party:['hop', 'star', 'cheer'], haircut:['happy', 'sparkle', 'snip'], mirror:['flip', 'sparkle', 'shine'], heart:['beat', 'heart', 'kiss'],
-    bouquet:['sway', 'leaf', 'bubbles']
+    bouquet:['sway', 'leaf', 'bubbles'], whatsapp:['hop', 'heart', 'bubbles'], instagram:['happy', 'sparkle', 'shutter'],
+    maps:['wob', 'sparkle', 'boop']
   };
 
   /* ---------- sparkles, floating text, ribbon, confetti ---------- */

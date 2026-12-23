@@ -133,7 +133,7 @@ function openChip() {
   return `<span class="chip">${open ? 'Open now · till ' + t12(SALON.close) : 'Opens ' + t12(SALON.open)}</span>`;
 }
 const visitCard = () => `<div class="card"><h3>${esc(SALON.name)}</h3><p>${esc(SALON.address)}<br>${esc(SALON.landmark)}</p><p class="note">Open all 7 days · ${t12(SALON.open)} – ${t12(SALON.close)}</p>
-<div class="quick"><a href="tel:+91${SALON.phones[0]}">${st('phone')}Call</a><a href="${wa(SALON.whatsapp)}" ${ext}>${st('heart')}WhatsApp</a><a href="${SALON.mapUrl}" ${ext}>${st('map')}Map</a><a href="https://www.instagram.com/${SALON.instagram}" ${ext}>${st('camera')}Instagram</a></div>
+<div class="quick"><a href="tel:+91${SALON.phones[0]}">${st('phone')}Call</a><a href="${wa(SALON.whatsapp)}" ${ext}>${st('whatsapp')}WhatsApp</a><a href="${SALON.mapUrl}" ${ext}>${st('maps')}Map</a><a href="https://www.instagram.com/${SALON.instagram}" ${ext}>${st('instagram')}Instagram</a></div>
 <p class="note">${SALON.phones.map(p => `<a href="tel:+91${p}">${p}</a>`).join(' &nbsp;|&nbsp; ')}</p></div>`;
 
 let toastTimer;
@@ -190,7 +190,7 @@ function homeBody() {
   <section><h2>Bridal packages ${st('ring')}</h2><div class="hscroll">${BRIDALS.map((p, n) => packCard(p, ['g3','g2','g5'][n])).join('')}</div></section>
   <section><h2>How booking works</h2><div class="how"><div>${st('bags')}<b>1. Choose</b><span>Services cart mein daalein</span></div><div>${st('calendar')}<b>2. Request</b><span>Pasand ka time bhejein</span></div><div>${st('girl')}<b>3. Confirm</b><span>Salon khali slot pakka karega</span></div></div></section>
   <section><h2>Our work ${st('camera')}</h2><div class="shots">${['g2','g3','g5','g7','g1','g6'].map(g => `<button type="button" class="shot" data-zoom="${g}" aria-label="Open photo"><img src="img/${g}.jpg" alt="Work at We Care Salon" loading="lazy"></button>`).join('')}</div></section>
-  <section><a class="insta" href="https://www.instagram.com/${SALON.instagram}" ${ext}>${st('camera')}<span><b>Follow us on Instagram</b><small>@${SALON.instagram} · new looks and offers</small></span><em>›</em></a></section>
+  <section><a class="insta" href="https://www.instagram.com/${SALON.instagram}" ${ext}>${st('instagram')}<span><b>Follow us on Instagram</b><small>@${SALON.instagram} · new looks and offers</small></span><em>›</em></a></section>
   <section><h2>Visit us ${st('pin')}</h2>${visitCard()}</section>
   <footer class="brandfoot"><b>We Care Salon</b>Ashiyana, Lucknow · @${SALON.instagram}</footer>`;
 }
