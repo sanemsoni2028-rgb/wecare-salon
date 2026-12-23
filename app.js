@@ -13,13 +13,17 @@ const store = {
 
 /* ---------- Catalogue ---------- */
 const ITEMS = {};
+// some names mean nothing on their own ("Honey", "Regular", "MAC"), so they carry their heading
+const NAMED_BY_HEADING = ['Full Face Wax', 'Hair Spa', 'Bridal Makeup', 'Engagement Makeup', 'Party Makeup'];
 for (const c of CATS) {
   c.id = slug(c.name);
   for (const t of c.tables) {
     t.ids = t.rows.map(([name, ...prices]) => prices.map((price, i) => {
       const variant = t.cols ? t.cols[i] : '';
       const id = slug([c.id, t.title || '', name, variant].join(' '));
-      ITEMS[id] = {id, price, cat: c.name, label: name + (variant ? ` (${variant})` : ''), from: /\((from|starting)\)/i.test(name)};
+      const short = name + (variant ? ` (${variant})` : '');
+      const label = short + (NAMED_BY_HEADING.includes(t.title) && !name.includes(t.title) ? ` · ${t.title}` : '');
+      ITEMS[id] = {id, price, cat: c.name, title: t.title || '', label, short, from: /\((from|starting)\)/i.test(name)};
       return id;
     }));
   }
@@ -119,7 +123,7 @@ const bar = (title, back = '#home', sk = '') => `<header class="bar"><a href="${
 const ctl = id => cart[id]
   ? `<span class="step" data-ctl="${id}"><button type="button" data-qty="${id}" data-d="-1" aria-label="Remove one">−</button><b>${cart[id]}</b><button type="button" data-qty="${id}" data-d="1" aria-label="Add one">+</button></span>`
   : `<button type="button" class="add" data-ctl="${id}" data-qty="${id}" data-d="1">Add +</button>`;
-const row = (i, showCat) => `<div class="row"><div><b>${esc(i.label)}</b><small>${showCat ? esc(i.cat) + ' · ' : ''}${i.was ? `<span class="was">${inr(i.was)}</span>` : ''}${i.from ? 'from ' : ''}${inr(i.price)}</small>${save(i) ? `<span class="savetag">Save ${inr(save(i))}</span>` : ''}</div>${ctl(i.id)}</div>`;
+const row = (i, showCat) => `<div class="row"><div><b>${esc(showCat ? i.label : i.short || i.label)}</b><small>${showCat ? esc(i.cat) + ' · ' : ''}${i.was ? `<span class="was">${inr(i.was)}</span>` : ''}${i.from ? 'from ' : ''}${inr(i.price)}</small>${save(i) ? `<span class="savetag">Save ${inr(save(i))}</span>` : ''}</div>${ctl(i.id)}</div>`;
 const packCard = (p, img) => `<article class="pack">${img ? `<img src="img/${img}.jpg" alt="" loading="lazy">` : ''}<div>${save(ITEMS[p.id]) ? `<span class="savetag">Save ${inr(save(ITEMS[p.id]))}</span>` : ''}<h3>${esc(p.name)}</h3><span class="price">${p.old ? `<s>${inr(p.old)}</s>` : ''}${inr(p.price)}</span><p class="inc">${esc(p.includes)}</p>${ctl(p.id)}</div></article>`;
 const tabStrip = on => `<nav class="tabs" aria-label="Service categories">${TABS.map(t => `<a href="#${t.hash}" class="${t.hash === on ? 'on' : ''}">${st(t.sk)}${esc(t.label)}</a>`).join('')}</nav>`;
 const tabHead = (title, on) => `<div class="stick">${bar(title, '#home', TABS.find(t => t.hash === on)?.sk)}${tabStrip(on)}</div>`;
@@ -179,6 +183,7 @@ function homeBody() {
   return `${nextVisit()}
   <section class="edge"><div class="promos">${slides.map(promoCard).join('')}</div><div class="dots">${slides.map((_, n) => `<i class="${n ? '' : 'on'}"></i>`).join('')}</div></section>
   <section><div class="trust">${[['house','Home service'],['calendar','Open all 7 days'],['heart','Pay after service'],['pin','Near Astha Hospital']].map(([k, t]) => `<div>${st(k)}${t}</div>`).join('')}</div></section>
+  <section><a class="askcard" href="#help">${st('sparkles')}<span><b>Koi sawal? We Care Helper se puchein</b><small>Rate, timing, booking · 24 ghante turant jawab</small></span><em>›</em></a></section>
   <section><h2>Categories ${st('blossom')}</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"><i>${st(t.sk)}</i></span>${esc(t.label)}</a>`).join('')}</div></section>
   <section><div class="head"><h2>Save with combos ${st('gift')}</h2><a href="#offers">See all</a></div><div class="hscroll">${savers.map(dealCard).join('')}</div></section>
   <section><h2>Popular services ${st('star')}</h2><div class="hscroll">${popular.map(popCard).join('')}</div></section>
@@ -397,6 +402,30 @@ async function cancelBooking(button) {
   if (route() === 'bookings') myBookings();
 }
 
+/* ---------- We Care Helper (answers come from help.js) ---------- */
+let chat = [];
+const bubble = m => m.me ? `<div class="msg me">${esc(m.text)}</div>`
+  : `<div class="msg bot">${esc(m.text)}</div>${m.ids?.length ? `<div class="msgcards">${m.ids.map(id => row(ITEMS[id], true)).join('')}</div>` : ''}${m.links?.length ? `<div class="msgacts">${m.links.map(l => `<a href="${esc(l.href)}" ${l.href.startsWith('https') ? ext : ''}>${esc(l.label)}</a>`).join('')}</div>` : ''}`;
+const HELLO = {text:'Namaste! 🙏 Rate, timing, address, booking… kuch bhi puchein.'};
+function drawChat(typing) {
+  const box = $('#msgs');
+  if (!box) return;
+  box.innerHTML = [HELLO, ...chat].map(bubble).join('') + (typing ? '<div class="msg bot typing" aria-label="Typing"><i></i><i></i><i></i></div>' : '');
+  // the newest question goes to the top, so its answer reads from the start
+  [...box.querySelectorAll('.msg.me')].pop()?.scrollIntoView({block:'start', behavior:'smooth'});
+}
+function ask(question) {
+  chat = [...chat, {me:true, text:question}].slice(-30);
+  drawChat(true);
+  setTimeout(() => { chat.push(helpReply(question)); drawChat(); play('bubble'); }, 500);
+}
+function helpView() {
+  view.innerHTML = bar('We Care Helper', '#home', 'sparkles') + `<section class="chat"><p class="chatnote">Turant jawab, 24 ghante. Yeh automatic helper hai, salon ki rate list se.</p><div id="msgs"></div></section>
+    <form id="hf" class="chatbar"><div class="chips">${HELP_CHIPS.map(c => `<button type="button" data-ask="${c}">${c}</button>`).join('')}</div>
+    <div class="askrow"><input name="q" placeholder="Apna sawal likhein…" maxlength="200" autocomplete="off" aria-label="Your question" enterkeyhint="send"><button type="submit" aria-label="Send">➤</button></div></form>`;
+  drawChat();
+}
+
 /* ---------- Account ---------- */
 function account() {
   view.innerHTML = bar('Account', '#home', 'girl') + `<form id="pf" class="card">
@@ -555,13 +584,14 @@ function closeWelcome(button) {
 
 /* ---------- Routing and events ---------- */
 const route = () => location.hash.slice(1) || 'home';
-const VIEWS = {home, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView};
+const VIEWS = {home, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView};
 function chrome() {
   const h = route();
   const section = h.startsWith('cat-') || ['bridal','combos'].includes(h) ? 'home' : h === 'admin' ? 'account' : h;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + section));
   const cartbar = $('#cartbar'), n = count();
   cartbar.hidden = !n || ['cart','book','done','admin','account'].includes(h);
+  document.body.classList.toggle('has-cart', !cartbar.hidden);
   const B = bill();
   cartbar.innerHTML = `<span class="sum">${st('bags')}<span><span><b>${inr(B.pay)}</b>${B.saved ? `<s>${inr(B.regular)}</s>` : ''}</span><small>${n} service${n === 1 ? '' : 's'}${B.saved ? ` · You save ${inr(B.saved)}` : ''}</small></span></span><span class="go">View cart →</span>`;
 }
@@ -580,6 +610,7 @@ function render() {
   clearTimeout(enterTimer);
   enterTimer = setTimeout(() => view.classList.remove('enter'), 700);
   window.scrollTo(0, 0);
+  if (h === 'help') drawChat();
   if (h === 'bookings') refreshStatus();
   if (h === 'admin') refreshOwner();
 }
@@ -597,6 +628,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (d.sticker) { FX.pop(el, d.sticker); return; }
+  if (d.ask) { play('tick'); ask(d.ask); return; }
   if (d.go !== undefined) return closeWelcome(el);
   if (d.zoom) {
     const z = document.createElement('div');
@@ -615,7 +647,7 @@ document.addEventListener('click', e => {
       const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
       FX.burst(x, y, 'sparkle', 8); FX.float(x, y - 26, '+' + inr(ITEMS[d.qty].price));
     }
-  } else play(d.date || d.time || d.ptime || d.mode || d.tab || d.filter ? 'tick' : 'tap');
+  } else play(d.date || d.time || d.ptime || d.mode || d.tab || d.filter || d.ask ? 'tick' : 'tap');
   if (d.qty) {
     const savedBefore = bill().saved, at = el.getBoundingClientRect();
     setQty(d.qty, (cart[d.qty] || 0) + Number(d.d));
@@ -672,6 +704,7 @@ document.addEventListener('submit', async e => {
   const form = e.target, values = Object.fromEntries(new FormData(form));
   const button = form.querySelector('[type=submit]');
   if (form.id === 'bf') submitBooking(form);
+  else if (form.id === 'hf') { const q = values.q.trim(); if (q) { form.reset(); ask(q); } }
   else if (form.id === 'pf') {
     profile = {name:values.name.trim(), phone:values.phone.trim(), address:values.address.trim()};
     store.set('profile', profile);

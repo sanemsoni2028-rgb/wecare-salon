@@ -8,6 +8,12 @@ Booking app of We Care Salon & Cosmetology Centre, Ashiyana, Lucknow.
 
 Edit `data.js` (salon details and all rates) and commit. The app updates by itself in a few minutes.
 
+## Help chat
+
+The "Help" tab answers client questions (rates, timing, address, booking, offers) in Hinglish. It
+runs on the client's phone from `data.js`: no server, no key, no cost. It is an automatic helper,
+not a general AI; anything it does not know goes to the salon on WhatsApp. Answers are in `help.js`.
+
 ## Slots and savings
 
 - A client sends a preferred time. The salon confirms a free slot: in Account > Owner login
