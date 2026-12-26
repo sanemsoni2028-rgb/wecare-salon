@@ -32,11 +32,21 @@ suggests a few services to add along, and for a home visit the client can attach
 
 ## Service photos and "Details" text
 
-- Which photo goes with which service: the `PHOTOS` list near the top of `app.js`. The pictures are
-  in `img/p` (services) and `img/c` (categories).
-- To use the salon's own photo, save it over the matching file, then raise the number in `CACHE`
-  in `sw.js`.
+- Which photo goes with which service: the `PHOTOS` list near the top of `app.js`, by the service's
+  name as written in `data.js`. No two services in one list share a photo; if you rename a service
+  in `data.js`, rename it in `PHOTOS` too. The pictures are in `img/p` (services) and `img/c`
+  (categories); the bridal ones are the salon's own (`img/g2.jpg`, `g3.jpg`, `g5.jpg`).
+- To use the salon's own photo, add the file and put its name in `PHOTOS` (or save it over the
+  matching file, which changes every service that uses that file), then add it to `sw.js` and raise
+  the number in `CACHE`.
 - The short line under "Details" is `ABOUT` in `data.js`.
+
+## Offer banner on Home
+
+The banner at the top changes by itself, with a line under it that fills up. Its offers are built in
+`bannerSlides()` in `app.js` from the real prices in `data.js`: offers added from the owner panel come
+first, then the threading pass, bridal packages, the combo saving, and the lucky spin (or party makeup
+for a client who has used the spin).
 
 ## Saal bhar threading pass
 

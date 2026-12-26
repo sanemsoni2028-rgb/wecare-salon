@@ -14,8 +14,7 @@ h2{font:800 18px/1.3 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.0
 h3{font-size:15px;font-weight:700}
 section{padding:20px 16px 0}
 
-.hero{padding:calc(12px + env(safe-area-inset-top)) 16px 0}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hero{padding:12px 16px 0}
 .loc{display:flex;gap:8px;align-items:center;min-width:0}
 .loc .li{width:22px;height:22px;color:var(--sage-d)}
 .loc span{display:flex;flex-direction:column;line-height:1.35}
@@ -23,10 +22,10 @@ section{padding:20px 16px 0}
 .loc small{font-size:11.5px;color:var(--muted);font-weight:600}
 .iconbtn{flex:none;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:#fff}
 .iconbtn .li{width:20px;height:20px}
-.logo{font:800 30px/1.2 'Plus Jakarta Sans',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--sage-d);margin:16px 0 4px}
+.logo{font:800 30px/1.2 'Plus Jakarta Sans',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--sage-d);margin:0 0 4px}
 .tag{font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--muted)}
-.greet{margin-top:16px;font-size:19px;line-height:1.35;font-weight:800;letter-spacing:-.01em}
-.search{display:flex;align-items:center;gap:10px;background:var(--soft);color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
+.greet{margin-top:10px;font-size:19px;line-height:1.35;font-weight:800;letter-spacing:-.01em}
+.search{display:flex;align-items:center;gap:10px;background:var(--soft);color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
 .search input{border:0;outline:0;flex:1;min-width:0;font-size:16px;color:var(--deep);background:transparent}
 
 .hscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
@@ -189,22 +188,7 @@ a:active,button:active:not(:disabled){scale:.9;transition-duration:.06s}
 .row .savetag{margin-left:7px}
 
 /* moving photo cards */
-.promos{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;scroll-padding:0 16px}
-.promo{position:relative;flex:0 0 90%;min-height:168px;border-radius:14px;overflow:hidden;background:#22352a;color:#fff;scroll-snap-align:start;display:flex}
-.ptext{position:relative;z-index:2;width:64%;padding:16px 0 16px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-.ptext small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#e9d29a}
-.ptext h2{font:800 18px/1.3 'Plus Jakarta Sans',system-ui,sans-serif;margin:0}
-.ptext p{font-size:12.5px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ptext p s{opacity:.65}
-.ptext>:last-child{margin-top:auto}
 .pill{display:inline-block;background:#fff;color:var(--deep);border-radius:8px;padding:8px 14px;font-size:12px;font-weight:800}
-.promo .add{border-color:#fff;padding:7px 14px}
-.promo .step{border-color:#fff}
-.pimg{position:absolute;top:0;bottom:0;right:0;width:44%;background-size:cover;background-position:50% 20%}
-.pimg::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#22352a,#22352a00 55%)}
-.dots{display:flex;justify-content:center;gap:5px;margin-top:8px}
-.dots i{width:6px;height:6px;border-radius:99px;background:#c3d0bd;transition:width .3s,background .3s}
-.dots i.on{width:18px;background:var(--sage-d)}
 
 /* why us */
 .trust>div{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -444,7 +428,6 @@ a:active,button:active:not(:disabled){scale:.9;transition-duration:.06s}
 .vars .step button{width:31px;height:36px}
 .pop .step button{width:30px}
 .loc{padding:8px 0;margin:-8px 0}
-.topline [data-sound]{min-width:40px;min-height:32px}
 .head a{padding:8px 0 8px 14px;margin:-8px 0}
 .footlinks a,.footlinks button{padding:10px 4px}
 .center a{display:inline-block;padding:10px}
@@ -580,3 +563,35 @@ body:has(#sheet){overflow:hidden}
 .shfoot .btn{width:auto;margin:0;padding:11px 22px}
 .locbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px;padding:11px;border:1px dashed var(--sage-d);border-radius:10px;background:var(--mist);color:var(--sage-d);font-weight:800;font-size:13px}
 .locbtn .li{width:18px;height:18px}
+
+/* ---------- The offer banner on Home ---------- */
+.hb{position:relative;color:#fff;background:linear-gradient(150deg,#152c1d,#2d553b);padding-top:env(safe-area-inset-top)}
+.hbtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.hbtrack::-webkit-scrollbar{display:none}
+.hbslide{position:relative;flex:0 0 100%;height:226px;scroll-snap-align:start;scroll-snap-stop:always;display:block;overflow:hidden;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left}
+.hbtext{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:7px;width:58%;height:100%;padding:20px 0 30px 16px}
+.hbchip{background:#ffffff1f;border:1px solid #ffffff3d;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:800;white-space:nowrap}
+.hbtext b{font:800 21px/1.28 'Plus Jakarta Sans',system-ui,sans-serif}
+.hbtext small{font-size:12px;font-weight:600;line-height:1.45;color:#dfe9e0}
+.hbtext em{margin-top:auto;font-style:normal;background:#fff;color:var(--deep);border-radius:8px;padding:7px 13px;font-size:12px;font-weight:800;white-space:nowrap}
+.hbart{position:absolute;top:0;bottom:24px;right:0;width:40%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px}
+.hbart img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;border-radius:12px}
+.hbart img:first-child{grid-row:1/3;align-self:end;height:calc(100% - 58px)}
+.hbart img:nth-child(2){border-radius:0 0 0 12px}
+.hbart img:last-child{border-radius:12px 0 0 12px}
+.hbtools{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));right:10px;display:flex;gap:8px}
+.hbtools .iconbtn{width:38px;height:38px;border:0;color:var(--deep);box-shadow:0 2px 10px #0000003d}
+.hbbars{position:absolute;z-index:3;left:16px;right:16px;bottom:9px;display:flex;gap:7px}
+.hbbars button{flex:1;border:0;background:none;padding:9px 0;margin:-9px 0}
+.hbbars i{display:block;position:relative;height:3px;border-radius:99px;overflow:hidden;background:#ffffff4d}
+.hbbars i::after{content:'';position:absolute;top:0;bottom:0;left:0;width:0;background:#fff}
+.hbbars .done i::after{width:100%}
+.hbbars .on i::after{animation:hbfill 5s linear forwards}
+.hb.hold .hbbars .on i::after{animation-play-state:paused}
+@keyframes hbfill{to{width:100%}}
+@media (prefers-reduced-motion:reduce){.hbbars .on i::after{animation:none;width:100%}}
+@media (max-width:345px){.hbtext b{font-size:18px}}
+.hero>.loc{display:inline-flex;margin:4px 0 -4px}
+.search{scroll-margin-top:10px}
+#next section{padding-top:12px}
+.quickrow{margin-top:-6px}

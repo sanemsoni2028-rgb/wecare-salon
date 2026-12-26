@@ -22,8 +22,9 @@ for (const c of CATS) {
       const variant = t.cols ? t.cols[i] : '';
       const id = slug([c.id, t.title || '', name, variant].join(' '));
       const short = name + (variant ? ` (${variant})` : '');
-      const label = short + (NAMED_BY_HEADING.includes(t.title) && !name.includes(t.title) ? ` · ${t.title}` : '');
-      ITEMS[id] = {id, price, cat: c.name, title: t.title || '', label, short, from: /\((from|starting)\)/i.test(name)};
+      const heading = NAMED_BY_HEADING.includes(t.title) && !name.includes(t.title) ? ` · ${t.title}` : '';
+      const label = short + heading;
+      ITEMS[id] = {id, price, cat: c.name, title: t.title || '', label, short, row: name + heading, from: /\((from|starting)\)/i.test(name)};
       return id;
     }));
   }
@@ -63,41 +64,50 @@ const rateList = () => Object.values(ITEMS).map(i => ({id:i.id, cat:i.cat, name:
 workOutSavings();
 if (SALON.apiUrl) applyRates(store.get('rates', {}));
 /* ---------- A photo for every service ---------- */
-// free photos from Pexels (see CREDITS.txt), picked by the words in the name: the first rule that fits wins
-const FACE = [[/Combo|Membership/, 'face'], [/Eyebrow/, 'brow'], [/Forehead/, 'forehead'], [/Lip/, 'lip'], [/Chin/, 'chin'], [/Jaw/, 'jaw'], [/Side/, 'side']];
-const SKIN = [[/Neck/, 'neck'], [/Hand/, 'hand'], [/Half Leg/, 'halfleg'], [/Leg/, 'leg'], [/Back/, 'back']];
+// Which photo goes with which line of the rate list: the name exactly as in data.js (lines under a heading such as
+// "Hair Spa" also carry the heading). A plain word is a file in img/p; a name ending in .jpg is a file in img.
+// Free photos from Pexels (see CREDITS.txt); the .jpg ones (g2, g3, g5: bridal looks) are the salon's own work.
+const FACE_AREAS = {'Eyebrows':'brow', 'Forehead':'forehead', 'Upper Lip':'lip', 'Chin':'chin', 'Jawline':'jaw', 'Side Lock':'side'};
+const BODY_AREAS = (front, back) => ({'Full Leg':'leg', 'Half Leg':'halfleg', 'Hand':'hand', 'Full Front':front, 'Full Back':'back', 'Half Front':'tummy', 'Half Back':back});
 const PHOTOS = {
-  'Threading':[...FACE, [/./, 'face']],
-  'Face Waxing':[...FACE, [/./, 'wax']],
-  'Body Waxing':[[/Full Hand \+ Full Leg/, 'handleg'], [/Full Body/, 'fullbody'], [/Under Arm/, 'underarm'], [/Hand/, 'arm'], [/Half Leg/, 'halfleg'], [/Leg/, 'leg'], [/Back/, 'back'], [/Bikini/, 'wax'], [/./, 'strip']],
-  'Bleach':[...SKIN, [/./, 'bleach']],
-  'D-Tan Pack':[...SKIN, [/./, 'dtan']],
-  'Clean-up':[[/./, ['cleanup', 'facial2', 'facial3', 'facial']]],
-  'Facials & Masks':[[/Sheet/, 'sheet'], [/Mud/, 'mud'], [/LED/, 'led'], [/Mold|Thermo/, 'dtan'], [/./, ['facial', 'facial2', 'cleanup', 'facial3']]],
-  'Advanced Skin Treatments':[[/Hydra/, 'skin.jpg'], [/Underarm/, 'underarm'], [/Lip/, 'lip'], [/Hand/, 'hand'], [/Neck/, 'neck'], [/Peel|Dermaplaning/, 'peel'], [/./, 'clinic']],
-  'Hair Cut & Spa':[[/Cut/, 'cut'], [/Spa/, 'spa'], [/./, 'wash']],
-  'Hair Colour':[[/Highlight|Streak/, 'highlights'], [/Global/, 'color'], [/./, 'root']],
-  'Hair Treatments':[[/Dandruff/, 'wash'], [/Oil/, 'spa'], [/./, 'straight']],
-  'Manicure & Pedicure':[[/Pedi/, 'pedi'], [/./, 'mani']],
-  'Body Massage & Polishing':[[/Scrub/, 'scrub'], [/Polishing/, 'polish'], [/./, 'massage.jpg']],
-  // bridal and engagement looks are the salon's own work
-  'Makeup':[[/Bridal/, ['g3.jpg', 'g2.jpg', 'g5.jpg']], [/Engagement/, ['g5.jpg', 'makeup.jpg', 'g3.jpg']], [/./, 'makeup.jpg']],
-  'Bridal':[[/./, ['g3.jpg', 'g2.jpg', 'g5.jpg']]],
-  'Combo':[[/./, ['g1.jpg', 'g7.jpg']]]
+  'Threading':{...FACE_AREAS, 'Combo: Eyebrows + Forehead + Upper Lip':'browsalon', 'Combo: Eyebrows + Forehead + Upper Lip + Chin':'face', '1 Year Membership: Full Face Threading (one-time)':'face3'},
+  'Face Waxing':{...FACE_AREAS, 'Honey · Full Face Wax':'wax', 'Chocolate · Full Face Wax':'waxstrip', 'Rica · Full Face Wax':'strip'},
+  'Body Waxing':{'Full Hand':'arm', 'Full Leg':'leg', 'Half Leg':'halfleg', 'Under Arm':'underarm', 'Front':'strip', 'Back':'back', 'Tummy':'tummy', 'Bikini':'wax', 'Full Hand + Full Leg':'handleg', 'Full Body Wax':'fullbody'},
+  'Bleach':Object.fromEntries(Object.entries({...BODY_AREAS('front', 'halfback'), 'Face':'cream-smile', 'Face & Neck':'mask-band'}).map(([k, v]) => [k + ' Bleach', v])),
+  'D-Tan Pack':{...BODY_AREAS('front', 'halfback'), 'Face':'dtan', 'Face & Neck':'neck'},
+  'Clean-up':{'Regular':'cleanup', 'VLCC':'forehead-massage', 'Aroma':'cream-side', 'Herbal Tree':'jar', 'Lotus Radiant Gold':'cream-smile', 'Lotus Hydra-Pura':'moisturizer',
+    'L’Oréal Cheryl’s':'clinic-mirror', 'O3':'mask-band', 'Fusion':'towelmask', 'Fusion Diamond':'steam'},
+  'Facials & Masks':{'Fruits Regular':'facial', 'VLCC Insta Glow':'clinic-mirror', 'Aroma Mix Fruit':'clay', 'Herbal Tree':'jar', 'Lotus Whitening':'cream-smile', 'Lotus Hydra-Pura':'facial2',
+    'L’Oréal':'turban', 'O3 Youthful':'cream-side', 'O3 Shine & Glow':'cleanup', 'Bridal Glow':'massage-face', 'Lotus O3':'whitemask',
+    'Sheet Mask':'sheet', 'Mud Mask':'mud', 'Mold Mask':'towelmask', 'Thermo Mask':'peeloff', 'LED Mask':'led'},
+  'Advanced Skin Treatments':{'Hydra Facial – Basic':'hydra1', 'Hydra Facial – Advance':'hydra2', 'Vampire Facial':'vampire', 'Face PRP Treatment':'prp', 'Meso Therapy':'meso',
+    '8 in 1 Medicated Facial':'clinic', 'Carbon Laser':'laser', 'Dermaplaning':'blade', 'Glow Peel':'peeloff', 'Acne Peel':'peel', 'Blemishes Peel':'serum',
+    'Dark Underarms Peel':'underarm', 'Dark Lip Treatment':'lip', 'Hand Pigmentation Peel':'hand', 'Dark Neck Pigmentation':'neck'},
+  'Hair Cut & Spa':{'Hair Wash':'wash', 'Hair Cut (starting)':'cut', 'Hair Cut with Wash':'cutwash', 'Hair Wash with Deep Conditioning':'deepcond',
+    'Regular · Hair Spa':'spa', 'L’Oréal · Hair Spa':'massager', 'Matrix · Hair Spa':'headmassage', 'Wella · Hair Spa':'spabowl', 'Hair Spa Treatment':'haircare'},
+  'Hair Colour':{'Root Touch-up · Godrej':'foil-dark', 'Root Touch-up · Matrix':'colourbowl', 'Root Touch-up · L’Oréal':'comb-dark', 'Root Touch-up · L’Oréal Inova':'root',
+    'Global Hair Color':'foil-brush', 'Global Color + 10 Streak Highlights (from)':'highlights', 'Global Color + Full Head Highlights':'color'},
+  'Hair Treatments':{'Glass Treatment':'straight', 'Olaplex Treatment':'styling', 'Keratin Treatment':'keratin', 'Rebonding':'iron', 'Oil Therapy':'headmassage', 'Nanoplastia':'smooth', 'High Frequency Dandruff Treatment':'wash'},
+  'Manicure & Pedicure':{'Regular':'nails-red', 'VLCC':'filing', 'Raga':'nails-gloves', 'Chocolate':'mani', 'Elysian':'pedi', 'O3':'nails-art',
+    'D-Tan add-on for Manicure':'hand', 'D-Tan add-on for Pedicure':'pedi2'},
+  'Body Massage & Polishing':{'Oil Body Massage':'oilbowl', 'Oil with Steam Body Massage':'candle', 'Full Body Scrubbing with Cream Massage':'scrub',
+    'Body Polishing · Regular':'polish', 'Body Polishing · Glow':'oilpump', 'Body Polishing · Herbal':'herbs'},
+  'Makeup':{'Crylon · Bridal Makeup':'g3.jpg', 'MAC · Bridal Makeup':'g2.jpg', 'HD · Bridal Makeup':'g5.jpg', 'Airbrush Nars · Bridal Makeup':'artist-smile',
+    'Crylon · Engagement Makeup':'brow-artist', 'MAC · Engagement Makeup':'palette-macro', 'Forever HD · Engagement Makeup':'blush', 'Airbrush · Engagement Makeup':'lipbrush',
+    'Junior Artist · Party Makeup':'flatlay', 'Senior Makeup Artist · Party Makeup':'artist', 'HD Makeup · Party Makeup':'palettes'},
+  'Bridal':{'MAC Bridal Package':'g3.jpg', 'Airbrush Bridal Package':'g2.jpg', 'Nars Bridal Package':'g5.jpg'},
+  'Combo':{'Package 1':'cleanup', 'Package 2':'gloves-care', 'Package 3':'facial2', 'Classic Package':'gloves-glow', 'Premium Package':'mani', 'Luxury Package':'palettes'}
 };
-const NTH = {};   // the position of a line inside its category, so that neighbours get different photos
-for (const id in ITEMS) { const c = ITEMS[id].cat; ITEMS[id].nth = NTH[c] = (NTH[c] ?? -1) + 1; }
 function photoFor(i) {
-  const hit = (PHOTOS[i.cat] || []).find(([re]) => re.test(i.label))?.[1];
-  const key = Array.isArray(hit) ? hit[i.nth % hit.length] : hit;
-  if (!key) return `img/${CATS.find(c => c.name === i.cat)?.img || 'threading'}.jpg`;
+  const key = PHOTOS[i.cat]?.[i.row || i.label];
+  if (!key) return `img/${CATS.find(c => c.name === i.cat)?.img || 'threading'}.jpg`;   // a new line without a photo yet
   return key.endsWith('.jpg') ? 'img/' + key : `img/p/${key}.webp`;
 }
 const save = i => Math.max(0, (i.was || i.price) - i.price);
 const OFFER = SALON.offer || {off:0, min:0};   // extra app discount set in data.js
 const SHORT = {'Face Waxing':'Face Wax','Body Waxing':'Body Wax','D-Tan Pack':'D-Tan','Facials & Masks':'Facials','Advanced Skin Treatments':'Skin Care','Hair Treatments':'Treatments','Manicure & Pedicure':'Mani Pedi','Body Massage & Polishing':'Massage'};
 const TABS = [...CATS.map(c => ({hash:'cat-' + c.id, label:SHORT[c.name] || c.name, img:c.img})),
-  {hash:'bridal', label:'Bridal', img:'g3'}, {hash:'combos', label:'Combos', img:'g1'}];
+  {hash:'bridal', label:'Bridal', img:'g3'}, {hash:'combos', label:'Combos', img:'c/combos'}];
 
 /* ---------- Sound and bounce (engine in fx.js) ---------- */
 let soundOn = store.get('sound', true);
@@ -247,17 +257,52 @@ function shareApp() {
 
 /* ---------- Home ---------- */
 const lowest = cat => Math.min(...Object.values(ITEMS).filter(i => i.cat === cat).map(i => i.price));
-function promos() {
-  const classic = COMBOPACKS.find(p => p.old > p.price);
+// The banner at the top of Home: one offer at a time, with a line that fills up and then shows the next one.
+// Every offer and number here comes from data.js (or the owner's sheet); nothing is made up.
+function bannerSlides() {
+  const pass = passItem(), classic = COMBOPACKS.find(p => p.old > p.price);
+  const off = Math.max(0, ...BRIDALS.map(p => Math.floor(save(ITEMS[p.id]) * 100 / (ITEMS[p.id].was || p.price))));
+  const party = Math.min(...Object.values(ITEMS).filter(i => i.title === 'Party Makeup').map(i => i.price));
   return [
-    ...offers.map(o => ({tag:'Special offer', img:'g3', title:o.title, line:esc(o.details + (o.till ? ` · till ${niceDate(o.till)}` : '')), cta:`<a class="pill" href="${wa(SALON.whatsapp, 'Hello, I want to know about the offer: ' + o.title)}" ${ext}>Ask on WhatsApp</a>`})),
-    {tag:'Bridal packages', img:'g2', title:'Your big day glow', line:Math.max(...BRIDALS.map(p => save(ITEMS[p.id]))) ? `Save up to ${inr(Math.max(...BRIDALS.map(p => save(ITEMS[p.id]))))}` : `From ${inr(Math.min(...BRIDALS.map(p => p.price)))}`, cta:'<a class="pill" href="#bridal">See packages →</a>'},
-    classic && {tag:'Combo deal', img:'g7', title:classic.name, line:`<s>${inr(classic.old)}</s> ${inr(classic.price)} · Save ${inr(classic.old - classic.price)}`, cta:ctl(classic.id)},
-    {tag:'Facials', img:'g1', title:'Fresh, glowing skin', line:`Starting ${inr(lowest('Facials & Masks'))}`, cta:'<a class="pill" href="#cat-facials-masks">Book facial →</a>'},
-    {tag:'Makeup', img:'g5', title:'Party & wedding looks', line:`Starting ${inr(lowest('Makeup'))}`, cta:'<a class="pill" href="#cat-makeup">See rates →</a>'}
+    ...offers.map(o => ({chip:'Special offer', title:esc(o.title), sub:esc(o.details + (o.till ? ` · ${niceDate(o.till)} tak` : '')), cta:'WhatsApp par puchein',
+      href:wa(SALON.whatsapp, 'Hello, I want to know about the offer: ' + o.title), art:['g3.jpg', 'p/facial.webp', 'g2.jpg']})),
+    pass && {lang:'hi', chip:'ख़ास ऑफ़र', title:'पूरे साल थ्रेडिंग फ्री!', sub:`सिर्फ़ ${inr(pass.price)} एक बार, फिर जितनी बार चाहें`, cta:'अभी बुक करें', href:'#pass', art:['threading.jpg', 'p/brow.webp', 'p/face3.webp']},
+    off > 0 && {chip:'Bridal offer', title:`Bridal packages par ${off}% tak off`, sub:`${inr(Math.min(...BRIDALS.map(p => p.price)))} se shuru`, cta:'Packages dekhein', href:'#bridal', art:['g2.jpg', 'g3.jpg', 'g5.jpg']},
+    classic && {chip:'Combo deal', title:`Combo par ${inr(classic.old - classic.price)} ki bachat`, sub:`${esc(classic.name)}: ${inr(classic.old)} wala sirf ${inr(classic.price)}`, cta:'Combos dekhein', href:'#combos', art:['p/facial2.webp', 'p/nails-art.webp', 'p/styling.webp']},
+    canSpin() ? {chip:'Pehli booking', title:'Pehli baar? Lucky spin ghumayein', sub:`Naye client ke liye ek spin · offer ${WHEEL.days} din tak`, cta:'Spin karein', spin:true, art:['p/massager.webp', 'p/cutwash.webp', 'p/cleanup.webp']}
+      : {chip:'Party season', title:`Party makeup ${inr(party)} se`, sub:'Junior, Senior aur HD makeup artist', cta:'Rate dekhein', href:'#cat-makeup', art:['p/artist-smile.webp', 'p/flatlay.webp', 'p/palettes.webp']}
   ].filter(Boolean);
 }
-const promoCard = p => `<article class="promo"><div class="ptext"><small>${p.tag}</small><h2>${esc(p.title)}</h2><p>${p.line}</p>${p.cta}</div><div class="pimg" style="background-image:url(img/${p.img}.jpg)"></div></article>`;
+function banner() {
+  const list = bannerSlides();
+  const inner = (x, n) => `<span class="hbtext"><span class="hbchip">${x.chip}</span><b>${x.title}</b><small>${x.sub}</small><em>${x.cta} ›</em></span>
+    <span class="hbart">${x.art.map(src => `<img src="img/${src}" alt="" ${n ? 'loading="lazy"' : ''}>`).join('')}</span>`;
+  return `<div class="hb" data-at="0"><div class="hbtrack">${list.map((x, n) => x.spin ? `<button type="button" class="hbslide" data-spinopen>${inner(x, n)}</button>`
+      : `<a class="hbslide" ${x.lang ? `lang="${x.lang}"` : ''} href="${x.href}" ${x.href.startsWith('https') ? ext : ''}>${inner(x, n)}</a>`).join('')}</div>
+    <div class="hbtools"><button type="button" class="iconbtn" data-sound="" aria-label="Tap sound on or off">${soundLabel()}</button><button type="button" class="iconbtn" data-share aria-label="Share the app">${li('share')}</button></div>
+    <div class="hbbars">${list.map((_, n) => `<button type="button" class="${n ? '' : 'on'}" data-slide="${n}" aria-label="Offer ${n + 1} of ${list.length}"><i></i></button>`).join('')}</div></div>`;
+}
+const bannerShow = (hb, n) => { const t = hb.querySelector('.hbtrack'); t.scrollTo({left:n * t.clientWidth, behavior:'smooth'}); };
+function bannerMark(hb, n) {
+  if (Number(hb.dataset.at) === n) return;
+  hb.dataset.at = n;
+  hb.querySelectorAll('.hbbars button').forEach((b, k) => { b.className = k < n ? 'done' : ''; if (k === n) { void b.offsetWidth; b.className = 'on'; } });
+}
+// the line is full: show the next offer
+document.addEventListener('animationend', e => {
+  const hb = e.animationName === 'hbfill' && e.target.closest('.hb');
+  if (hb) bannerShow(hb, (Number(hb.dataset.at) + 1) % hb.querySelectorAll('.hbslide').length);
+});
+let slideStop;
+document.addEventListener('scroll', e => {
+  const t = e.target;
+  if (!t.classList?.contains('hbtrack')) return;
+  clearTimeout(slideStop);
+  slideStop = setTimeout(() => bannerMark(t.parentElement, Math.round(t.scrollLeft / t.clientWidth)), 90);
+}, true);
+// a finger on the banner holds it
+for (const [type, held] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false]])
+  document.addEventListener(type, e => { document.querySelectorAll('.hb').forEach(hb => hb.classList.toggle('hold', held && hb.contains(e.target))); });
 const dealCard = i => `<article class="deal"><span class="savetag">Save ${inr(save(i))}</span><h3>${esc(i.label.replace(/^Combo: /, ''))}</h3><small>${esc(i.cat === 'Combo' ? 'Combo package' : i.cat + ' combo')}</small><div class="foot"><span class="price"><s>${inr(i.was)}</s>${inr(i.price)}</span>${ctl(i.id)}</div></article>`;
 const popCard = i => `<article class="pop">${thumb(i)}<b>${esc(i.label)}</b><small>${esc(SHORT[i.cat] || i.cat)}</small><div class="foot"><span>${inr(i.price)}</span>${ctl(i.id)}</div></article>`;
 function nextVisit() {
@@ -271,14 +316,11 @@ function homeBody() {
   const popular = [['Threading','Eyebrows'],['Hair Cut & Spa','Hair Cut with Wash'],['Clean-up','Regular'],['Bleach','Face Bleach'],['Facials & Masks','Fruits Regular'],['Body Waxing','Full Hand (Honey)'],['Manicure & Pedicure','Regular (Mani)']]
     .map(([c, l]) => findItem(c, l)).filter(Boolean);
   const savers = Object.values(ITEMS).filter(i => save(i) && i.cat !== 'Bridal').sort((a, b) => save(b) - save(a));
-  const slides = promos();
   const why = [SALON.homeService && ['home', 'Salon ya ghar', 'Salon aaiye, ya home service bulaiye'], ['tag', 'Rate pehle se saaf', 'Har service ka rate app mein likha hai'],
     ['calendar', 'Har din khula', `${t12(SALON.open)} se ${t12(SALON.close)} tak`], ['wallet', 'Payment baad mein', 'Service ke baad, cash ya UPI se']].filter(Boolean);
   return `${nextVisit()}${spinCard()}
   ${quickRow()}
-  ${passCard()}
   <section class="band"><h2>Services</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"></span>${esc(t.label)}</a>`).join('')}</div></section>
-  <section class="band edge"><div class="promos">${slides.map(promoCard).join('')}</div><div class="dots">${slides.map((_, n) => `<i class="${n ? '' : 'on'}"></i>`).join('')}</div></section>
   <div id="install">${installCard()}</div>
   <section class="band"><div class="head"><h2>Save with combos</h2><a href="#offers">See all</a></div><div class="hscroll">${savers.map(dealCard).join('')}</div></section>
   <section><h2>Popular services</h2><div class="hscroll">${popular.map(popCard).join('')}</div></section>
@@ -313,29 +355,13 @@ function results() {
 }
 function home() {
   const first = profile.name.trim().split(' ')[0];
-  view.innerHTML = `<header class="hero">
-    <div class="topline"><a class="loc" href="${SALON.mapUrl}" ${ext}>${li('pin')}<span><b>Ashiyana, Lucknow</b><small>${t12(SALON.open)} – ${t12(SALON.close)} · Har din</small></span></a><button type="button" class="iconbtn" data-sound="" aria-label="Tap sound on or off">${soundLabel()}</button></div>
+  view.innerHTML = `${banner()}<header class="hero">
     <h1 class="logo">We Care Salon</h1><p class="tag">&amp; Cosmetology Centre</p>
+    <a class="loc" href="${SALON.mapUrl}" ${ext}>${li('pin')}<span><b>Ashiyana, Lucknow</b><small>${t12(SALON.open)} – ${t12(SALON.close)} · Har din</small></span></a>
     <p class="greet">Namaste${first ? ' ' + esc(first) : ''}, aaj kya karwana hai?</p>
     <label class="search">${icon('search')}<input id="q" type="search" placeholder="Search facial, wax, makeup…" value="${esc(query)}" aria-label="Search services"></label>
   </header><div id="body">${query ? results() : homeBody()}</div>`;
 }
-// the photo cards slide on their own, unless a finger was just on them
-let slideTouched = 0;
-const slideNow = box => Math.round(box.scrollLeft / (box.children[0].offsetWidth + 12));
-setInterval(() => {
-  const box = $('.promos');
-  if (!box || document.hidden || Date.now() - slideTouched < 8000 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const next = box.children[(slideNow(box) + 1) % box.children.length];
-  box.scrollTo({left:next.offsetLeft - box.children[0].offsetLeft, behavior:'smooth'});
-}, 4500);
-document.addEventListener('pointerdown', e => { if (e.target.closest?.('.promos')) slideTouched = Date.now(); });
-document.addEventListener('scroll', e => {
-  if (!e.target.classList?.contains('promos')) return;
-  const n = slideNow(e.target);
-  document.querySelectorAll('.dots i').forEach((d, i) => d.classList.toggle('on', i === n));
-}, true);
-
 /* ---------- Category, bridal, combos, offers ---------- */
 function category(id) {
   const c = CATS.find(x => x.id === id);
@@ -1029,6 +1055,7 @@ document.addEventListener('click', e => {
   if (d.shut !== undefined) { play('tap'); return closeSheet(); }
   if (d.find !== undefined) { play('tap'); findService(); return; }
   if (d.loc !== undefined) { play('tap'); return useLocation(el); }
+  if (d.slide !== undefined) { play('tap'); return bannerShow(el.closest('.hb'), Number(d.slide)); }
   if (d.sound !== undefined) {
     soundOn = !soundOn; store.set('sound', soundOn);
     FX.setOn(soundOn);
@@ -1135,6 +1162,9 @@ document.addEventListener('change', e => {
   if (e.target.id === 'pdate' && e.target.value && owner.pick) { owner.pick.date = e.target.value; owner.pick.time = ''; ownerView(); }
 });
 
+document.addEventListener('focusin', e => {
+  if (e.target.id === 'q') setTimeout(() => e.target.closest('.search')?.scrollIntoView({block:'start', behavior:'smooth'}), 250);
+});
 document.addEventListener('input', e => {
   if (e.target.id === 'q') { query = e.target.value.trim(); $('#body').innerHTML = query ? results() : homeBody(); }
   else if (e.target.id === 'cq') { owner.q = e.target.value; $('#clients').innerHTML = clientCards(); }
