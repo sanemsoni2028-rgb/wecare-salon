@@ -1,12 +1,16 @@
 // Everything is saved on the first visit, so the app then opens without internet.
 // Pages and code: newest first, so updates show at once. Photos, stickers and fonts: the saved copy at once.
-const CACHE = 'wecare-v18';
+const CACHE = 'wecare-v19';
 const FILES = [
   './', 'index.html', 'styles.css', 'data.js', 'facials.js', 'fx.js', 'help.js', 'doll.js', 'engage.js', 'app.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'CREDITS.txt', 'fonts/OFL.txt', 'fonts/jakarta-ext.woff2', 'fonts/jakarta-latin.woff2', 'img/facewax.jpg',
   'img/g1.jpg', 'img/g2.jpg', 'img/g3.jpg', 'img/g4.jpg', 'img/g5.jpg', 'img/g6.jpg', 'img/g7.jpg', 'img/makeup.jpg', 'img/massage.jpg',
   'img/skin.jpg', 'img/threading.jpg', 'img/upi-qr.png', 'img/c/bleach.jpg', 'img/c/bodywax.jpg', 'img/c/cleanup.jpg', 'img/c/color.jpg',
-  'img/c/combos.jpg', 'img/c/dtan.jpg', 'img/c/facial.jpg', 'img/c/hair.jpg', 'img/c/mani.jpg', 'img/c/treat.jpg', 'img/p/arm.webp',
+  'img/c/combos.jpg', 'img/c/dtan.jpg', 'img/c/facial.jpg', 'img/c/hair.jpg', 'img/c/mani.jpg', 'img/c/treat.jpg', 'img/kit/b1.webp',
+  'img/kit/b10.webp', 'img/kit/b2.webp', 'img/kit/b3.webp', 'img/kit/b4.webp', 'img/kit/b5.webp', 'img/kit/b6.webp', 'img/kit/b7.webp',
+  'img/kit/b8.webp', 'img/kit/b9.webp', 'img/kit/box-b.webp', 'img/kit/box-g.webp', 'img/kit/box-t.webp', 'img/kit/g1.webp', 'img/kit/g10.webp',
+  'img/kit/g11.webp', 'img/kit/g2.webp', 'img/kit/g3.webp', 'img/kit/g4.webp', 'img/kit/g5.webp', 'img/kit/g6.webp', 'img/kit/g7.webp',
+  'img/kit/g8.webp', 'img/kit/g9.webp', 'img/kit/t1.webp', 'img/kit/t2.webp', 'img/kit/t3.webp', 'img/kit/t4.webp', 'img/p/arm.webp',
   'img/p/artist-smile.webp', 'img/p/artist.webp', 'img/p/back.webp', 'img/p/blade.webp', 'img/p/blush.webp', 'img/p/brow-artist.webp',
   'img/p/brow.webp', 'img/p/browsalon.webp', 'img/p/candle.webp', 'img/p/chin.webp', 'img/p/clay.webp', 'img/p/cleanup.webp',
   'img/p/clinic-mirror.webp', 'img/p/clinic.webp', 'img/p/color.webp', 'img/p/colourbowl.webp', 'img/p/comb-dark.webp', 'img/p/cream-side.webp',

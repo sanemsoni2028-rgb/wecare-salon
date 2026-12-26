@@ -51,7 +51,7 @@ for a client who has used the spin).
 ## Facial details and reviews
 
 `facials.js` holds what the Details page of a facial shows. The Kanpeki facials follow the brand's product
-pages; other facials show the general flow. Reviews: `REVIEWS` in `data.js` and the owner's sheet. Add only
+pages, with the brand's own product photos in `img/kit`; other facials show the general flow. Reviews: `REVIEWS` in `data.js` and the owner's sheet. Add only
 reviews that real clients wrote and agreed to show.
 
 ## Saal bhar threading pass
