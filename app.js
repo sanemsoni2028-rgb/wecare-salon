@@ -148,9 +148,10 @@ const field = (name, label, value, attrs = '') => `<label class="field">${label}
 const timeChip = () => `<span class="chip">${t12(SALON.open)} – ${t12(SALON.close)}</span>`;
 // UPI goes straight from the client's UPI app to the salon: this app never sees or checks the money
 const upiOn = () => Boolean(SALON.upi?.id);
-// a booking the client may be paying for: confirmed or done, or its day has come (not an old visit)
-const payable = b => upiOn() && b.total > 0 && b.status !== 'Cancelled' && b.date >= addDays(nowIST().date, -7)
-  && (b.status !== 'New' || b.date <= nowIST().date);
+// paying is offered on every booking still to come, and for a week after the visit
+const payable = b => upiOn() && b.total > 0 && b.status !== 'Cancelled' && b.date >= addDays(nowIST().date, -7);
+const payDue = b => b.status !== 'New' || b.date <= nowIST().date;   // highlighted once confirmed, or on the day
+const payBanner = () => upiOn() ? `<section><a class="paybanner" href="#pay">${st('phone')}<span><b>Payment karein (UPI QR)</b><small>Google Pay · PhonePe · Paytm</small></span><em>›</em></a></section>` : '';
 const visitCard = () => `<div class="card"><h3>${esc(SALON.name)}</h3><p>${esc(SALON.address)}<br>${esc(SALON.landmark)}</p><p class="note">Open all 7 days · ${t12(SALON.open)} – ${t12(SALON.close)}</p>
 <div class="quick"><a href="tel:+91${SALON.phones[0]}">${st('phone')}Call</a><a href="${wa(SALON.whatsapp)}" ${ext}>${st('whatsapp')}WhatsApp</a><a href="${SALON.mapUrl}" ${ext}>${st('maps')}Map</a><a href="https://www.instagram.com/${SALON.instagram}" ${ext}>${st('instagram')}Instagram</a></div>
 <p class="note">${SALON.phones.map(p => `<a href="tel:+91${p}">${p}</a>`).join(' &nbsp;|&nbsp; ')}</p>${upiOn() ? '<a class="btn line" href="#pay">UPI QR se payment</a>' : ''}</div>`;
@@ -222,6 +223,7 @@ function homeBody() {
   const slides = promos();
   return `${nextVisit()}${spinCard()}
   <section class="edge"><div class="promos">${slides.map(promoCard).join('')}</div><div class="dots">${slides.map((_, n) => `<i class="${n ? '' : 'on'}"></i>`).join('')}</div></section>
+  ${payBanner()}
   <section><h2>Categories ${st('blossom')}</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"><i>${st(t.sk)}</i></span>${esc(t.label)}</a>`).join('')}</div></section>
   <section><div class="trust">${[['house','Home service'],['calendar','Open all 7 days'],['heart','Pay after service'],['pin','Near Astha Hospital']].map(([k, t]) => `<div>${st(k)}${t}</div>`).join('')}</div></section>
   <div id="install">${installCard()}</div>
@@ -326,7 +328,7 @@ function cartView() {
       ${B.spin.hint ? `<div class="spinhint"><span>🎡 ${esc(B.spin.label)}: ${esc(B.spin.hint)}</span>${ctl(B.spin.add)}</div>` : ''}
       ${line('To pay', inr(B.pay) + plus, 'pay')}
       ${B.saved ? `<div class="saved">${st('party')}<span>Aap <b>${inr(B.saved)}</b> bacha rahe hain!</span></div>` : ''}
-      <small>Pay after your service, by cash or UPI.</small></div><a class="btn" href="#book">Choose your time</a></section>`;
+      <small>Pay after your service, by cash or UPI.</small></div><a class="btn" href="#book">Choose your time</a>${upiOn() ? '<a class="btn line" href="#pay">💳 UPI QR se payment</a>' : ''}</section>`;
 }
 function picks() {
   const today = nowIST().date;
@@ -415,6 +417,7 @@ function done() {
   if (!b) return home();
   view.innerHTML = `<div class="done"><div class="tickrow">${floaters(['party'])}<div class="tick">✓</div>${floaters(['gift'])}</div><h1>${b.synced ? 'Request sent! 🎉' : 'One last step ✨'}</h1><p>${b.synced ? 'Now send the details to the salon on WhatsApp.' : 'Send your request on WhatsApp so that the salon receives it.'}</p><p class="note">Neeche wala button dabayein, phir WhatsApp mein <b>Send</b> karein.</p></div>
     <section><a class="btn pulse" data-sent="${esc(b.id)}" href="${wa(SALON.whatsapp, bookingText(b))}" ${ext}>${b.synced ? 'Send details on WhatsApp' : 'Send booking on WhatsApp'}</a>
+    ${upiOn() && b.total > 0 ? `<a class="btn line" href="#pay-${esc(b.id)}">💳 UPI QR se payment (service ke baad)</a>` : ''}
     <ol class="timeline"><li class="ok">Request ${b.synced ? 'sent to the salon' : 'ready to send'}</li><li>Salon checks and confirms your free slot</li><li>Visit and enjoy your glow</li></ol>
     ${bookingCard(b)}<a class="btn line" href="#bookings">My bookings</a></section>`;
 }
@@ -422,7 +425,7 @@ const isLive = b => ['New','Confirmed'].includes(b.status) && b.date >= nowIST()
 function bookingActions(b) {
   const link = (href, label, cls = '') => `<a class="${cls}" href="${href}" ${ext}>${label}</a>`;
   const again = `<button type="button" data-again="${esc(b.id)}">Book again</button>`;
-  const pay = payable(b) ? `<a href="#pay-${esc(b.id)}">UPI se pay karein</a>` : '';
+  const pay = payable(b) ? `<a class="${payDue(b) ? 'go' : ''}" href="#pay-${esc(b.id)}">UPI se pay karein</a>` : '';
   if (!isLive(b)) {
     if (b.status === 'Cancelled') return again;
     return pay + again + '<a href="#reviews">Review dein ⭐</a>' + (SALON.reviewUrl ? link(esc(SALON.reviewUrl), 'Rate us on Google') : '');
@@ -496,7 +499,8 @@ function payView(id) {
   const u = SALON.upi, b = bookings.find(x => x.id === id && x.total > 0 && x.status !== 'Cancelled');
   const more = b ? [/\+$/m.test(b.services) && 'Shuruaati rate hai, final amount salon batayega.', b.mode === 'Home' && 'Travel charge alag ho sakta hai.'].filter(Boolean).join(' ') : '';
   const sent = b ? `${inr(b.total)} ka UPI payment ho gaya hai (booking ${b.id}).` : 'UPI payment ho gaya hai.';
-  view.innerHTML = bar('UPI Payment', b ? '#bookings' : '#home', 'phone') + `
+  const from = ['cart','done','account','offers','help','bookings'].includes(shown) ? '#' + shown : b ? '#bookings' : '#home';
+  view.innerHTML = bar('UPI Payment', from, 'phone') + `
     <section><div class="card paycard">
       ${b ? `<p class="payamt">${inr(b.total)}</p><p class="note">${esc(when(b))} · ${esc(b.id)}${more ? '<br>' + more : ''}</p>` : ''}
       <img src="${esc(u.qr)}" alt="UPI QR: ${esc(u.name)}" width="700" height="700">
@@ -981,5 +985,15 @@ if (SALON.apiUrl) api().then(r => {
   if ((['home','offers'].includes(h) && !query) || (repriced && (['bridal','combos','cart'].includes(h) || h.startsWith('cat-')))) { const y = window.scrollY; render(); window.scrollTo(0, y); }
   else if (repriced) chrome();
 }).catch(() => {});
-if ('serviceWorker' in navigator && window.top === window.self && location.protocol === 'https:')
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+// A new version reaches the phone by itself: look for it when the app comes back to the screen,
+// and switch to it at a moment when nothing typed would be lost
+if ('serviceWorker' in navigator && window.top === window.self && location.protocol === 'https:') {
+  const sw = navigator.serviceWorker, hadVersion = Boolean(sw.controller);   // none on the very first visit
+  let stale = false;
+  const apply = () => { if (stale && !spinning && !['book','help','account','reviews','admin'].includes(route())) location.reload(); };
+  sw.addEventListener('controllerchange', () => { if (hadVersion) { stale = true; if (document.hidden) apply(); } });
+  sw.register('sw.js').then(reg => document.addEventListener('visibilitychange', () => {
+    if (document.hidden) apply(); else reg.update().catch(() => {});
+  })).catch(() => {});
+  addEventListener('hashchange', apply);
+}
