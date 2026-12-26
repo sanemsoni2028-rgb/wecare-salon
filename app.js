@@ -62,6 +62,37 @@ function applyRates(rates) {
 const rateList = () => Object.values(ITEMS).map(i => ({id:i.id, cat:i.cat, name:i.title && !i.label.includes(i.title) ? `${i.label} · ${i.title}` : i.label, price:BASE_PRICE[i.id]}));
 workOutSavings();
 if (SALON.apiUrl) applyRates(store.get('rates', {}));
+/* ---------- A photo for every service ---------- */
+// free photos from Pexels (see CREDITS.txt), picked by the words in the name: the first rule that fits wins
+const FACE = [[/Combo|Membership/, 'face'], [/Eyebrow/, 'brow'], [/Forehead/, 'forehead'], [/Lip/, 'lip'], [/Chin/, 'chin'], [/Jaw/, 'jaw'], [/Side/, 'side']];
+const SKIN = [[/Neck/, 'neck'], [/Hand/, 'hand'], [/Half Leg/, 'halfleg'], [/Leg/, 'leg'], [/Back/, 'back']];
+const PHOTOS = {
+  'Threading':[...FACE, [/./, 'face']],
+  'Face Waxing':[...FACE, [/./, 'wax']],
+  'Body Waxing':[[/Full Hand \+ Full Leg/, 'handleg'], [/Full Body/, 'fullbody'], [/Under Arm/, 'underarm'], [/Hand/, 'arm'], [/Half Leg/, 'halfleg'], [/Leg/, 'leg'], [/Back/, 'back'], [/Bikini/, 'wax'], [/./, 'strip']],
+  'Bleach':[...SKIN, [/./, 'bleach']],
+  'D-Tan Pack':[...SKIN, [/./, 'dtan']],
+  'Clean-up':[[/./, ['cleanup', 'facial2', 'facial3', 'facial']]],
+  'Facials & Masks':[[/Sheet/, 'sheet'], [/Mud/, 'mud'], [/LED/, 'led'], [/Mold|Thermo/, 'dtan'], [/./, ['facial', 'facial2', 'cleanup', 'facial3']]],
+  'Advanced Skin Treatments':[[/Hydra/, 'skin.jpg'], [/Underarm/, 'underarm'], [/Lip/, 'lip'], [/Hand/, 'hand'], [/Neck/, 'neck'], [/Peel|Dermaplaning/, 'peel'], [/./, 'clinic']],
+  'Hair Cut & Spa':[[/Cut/, 'cut'], [/Spa/, 'spa'], [/./, 'wash']],
+  'Hair Colour':[[/Highlight|Streak/, 'highlights'], [/Global/, 'color'], [/./, 'root']],
+  'Hair Treatments':[[/Dandruff/, 'wash'], [/Oil/, 'spa'], [/./, 'straight']],
+  'Manicure & Pedicure':[[/Pedi/, 'pedi'], [/./, 'mani']],
+  'Body Massage & Polishing':[[/Scrub/, 'scrub'], [/Polishing/, 'polish'], [/./, 'massage.jpg']],
+  // bridal and engagement looks are the salon's own work
+  'Makeup':[[/Bridal/, ['g3.jpg', 'g2.jpg', 'g5.jpg']], [/Engagement/, ['g5.jpg', 'makeup.jpg', 'g3.jpg']], [/./, 'makeup.jpg']],
+  'Bridal':[[/./, ['g3.jpg', 'g2.jpg', 'g5.jpg']]],
+  'Combo':[[/./, ['g1.jpg', 'g7.jpg']]]
+};
+const NTH = {};   // the position of a line inside its category, so that neighbours get different photos
+for (const id in ITEMS) { const c = ITEMS[id].cat; ITEMS[id].nth = NTH[c] = (NTH[c] ?? -1) + 1; }
+function photoFor(i) {
+  const hit = (PHOTOS[i.cat] || []).find(([re]) => re.test(i.label))?.[1];
+  const key = Array.isArray(hit) ? hit[i.nth % hit.length] : hit;
+  if (!key) return `img/${CATS.find(c => c.name === i.cat)?.img || 'threading'}.jpg`;
+  return key.endsWith('.jpg') ? 'img/' + key : `img/p/${key}.webp`;
+}
 const save = i => Math.max(0, (i.was || i.price) - i.price);
 const OFFER = SALON.offer || {off:0, min:0};   // extra app discount set in data.js
 const SHORT = {'Face Waxing':'Face Wax','Body Waxing':'Body Wax','D-Tan Pack':'D-Tan','Facials & Masks':'Facials','Advanced Skin Treatments':'Skin Care','Hair Treatments':'Treatments','Manicure & Pedicure':'Mani Pedi','Body Massage & Polishing':'Massage'};
@@ -145,7 +176,10 @@ const ICONS = {
   wa:'<path d="M3.500 20.500l1.200-4.300a8.500 8.500 0 113.100 3.100z"/><path d="M8.800 8.200c.3-.6 1.200-.7 1.500 0l.7 1.700-.8 1c.7 1.300 1.700 2.300 3 3l1-.8 1.700.7c.7.3.6 1.200 0 1.600-1 .7-2.300.7-4.100-.3a11 11 0 01-3-3c-1-1.700-.8-3 0-3.900z"/>',
   insta:'<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.800"/><path d="M17 7h.01" stroke-width="2.600"/>',
   send:'<path d="M20.500 3.500l-17 7 6.500 2.500 2.500 6.500z"/><path d="M10 13l10.500-9.500"/>',
-  bell:'<path d="M6 10a6 6 0 0112 0c0 5.500 2 7 2 7H4s2-1.500 2-7z"/><path d="M10 20.500a2.200 2.200 0 004 0"/>'
+  bell:'<path d="M6 10a6 6 0 0112 0c0 5.500 2 7 2 7H4s2-1.500 2-7z"/><path d="M10 20.500a2.200 2.200 0 004 0"/>',
+  share:'<circle cx="18" cy="5.500" r="2.500"/><circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="18.500" r="2.500"/><path d="M8.300 10.800l7.400-4.100M8.300 13.200l7.400 4.100"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01" stroke-width="2.400"/>'
 };
 const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 const li = n => `<svg class="li" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -155,10 +189,13 @@ const ctl = id => cart[id]
   ? `<span class="step" data-ctl="${id}"><button type="button" data-qty="${id}" data-d="-1" aria-label="Remove one">−</button><b>${cart[id]}</b><button type="button" data-qty="${id}" data-d="1" aria-label="Add one">+</button></span>`
   : PASS.on && id === PASS.item ? '<a class="add" href="#pass">देखें ›</a>'
   : `<button type="button" class="add" data-ctl="${id}" data-qty="${id}" data-d="1">Add +</button>`;
-const row = (i, showCat) => `<div class="row"><div><b>${esc(showCat ? i.label : i.short || i.label)}</b><small>${showCat ? esc(i.cat) + ' · ' : ''}${i.was ? `<span class="was">${inr(i.was)}</span>` : ''}${i.from ? 'from ' : ''}${inr(i.price)}</small>${save(i) ? `<span class="savetag">Save ${inr(save(i))}</span>` : ''}</div>${ctl(i.id)}</div>`;
+const thumb = i => `<button type="button" class="thumb" data-info="${i.id}" aria-label="Details: ${esc(i.label)}"><img src="${photoFor(i)}" alt="" loading="lazy"></button>`;
+const more = i => `<button type="button" class="more" data-info="${i.id}">Details ›</button>`;
+const row = (i, showCat, photo = true) => `<div class="row${photo ? ' pic' : ''}"><div class="info"><b>${esc(showCat ? i.label : i.short || i.label)}</b><small>${showCat ? esc(i.cat) + ' · ' : ''}${i.was ? `<span class="was">${inr(i.was)}</span>` : ''}${i.from ? 'from ' : ''}${inr(i.price)}</small>${save(i) ? `<span class="savetag">Save ${inr(save(i))}</span>` : ''}${photo ? more(i) : ''}</div>${photo ? `<div class="side">${thumb(i)}${ctl(i.id)}</div>` : ctl(i.id)}</div>`;
 const packCard = (p, img) => `<article class="pack">${img ? `<img src="img/${img}.jpg" alt="" loading="lazy">` : ''}<div>${save(ITEMS[p.id]) ? `<span class="savetag">Save ${inr(save(ITEMS[p.id]))}</span>` : ''}<h3>${esc(p.name)}</h3><span class="price">${p.old > p.price ? `<s>${inr(p.old)}</s>` : ''}${inr(p.price)}</span><p class="inc">${esc(p.includes)}</p>${ctl(p.id)}</div></article>`;
 const tabStrip = on => `<nav class="tabs" aria-label="Service categories">${TABS.map(t => `<a href="#${t.hash}" class="${t.hash === on ? 'on' : ''}">${esc(t.label)}</a>`).join('')}</nav>`;
-const tabHead = (title, on) => `<div class="stick">${bar(title, '#home')}${tabStrip(on)}</div>`;
+const tools = `<span class="bartools"><button type="button" data-find aria-label="Search services">${icon('search')}</button><button type="button" data-share aria-label="Share the app">${icon('share')}</button></span>`;
+const tabHead = (title, on) => `<div class="stick">${bar(title, '#home').replace('</header>', tools + '</header>')}${tabStrip(on)}</div>`;
 const field = (name, label, value, attrs = '') => `<label class="field">${label}<input name="${name}" value="${esc(value)}" ${attrs}></label>`;
 // UPI goes straight from the client's UPI app to the salon: this app never sees or checks the money
 const upiOn = () => Boolean(SALON.upi?.id);
@@ -222,7 +259,7 @@ function promos() {
 }
 const promoCard = p => `<article class="promo"><div class="ptext"><small>${p.tag}</small><h2>${esc(p.title)}</h2><p>${p.line}</p>${p.cta}</div><div class="pimg" style="background-image:url(img/${p.img}.jpg)"></div></article>`;
 const dealCard = i => `<article class="deal"><span class="savetag">Save ${inr(save(i))}</span><h3>${esc(i.label.replace(/^Combo: /, ''))}</h3><small>${esc(i.cat === 'Combo' ? 'Combo package' : i.cat + ' combo')}</small><div class="foot"><span class="price"><s>${inr(i.was)}</s>${inr(i.price)}</span>${ctl(i.id)}</div></article>`;
-const popCard = i => `<article class="pop"><img src="img/${CATS.find(c => c.name === i.cat)?.img}.jpg" alt="" loading="lazy"><b>${esc(i.label)}</b><small>${esc(SHORT[i.cat] || i.cat)}</small><div class="foot"><span>${inr(i.price)}</span>${ctl(i.id)}</div></article>`;
+const popCard = i => `<article class="pop">${thumb(i)}<b>${esc(i.label)}</b><small>${esc(SHORT[i.cat] || i.cat)}</small><div class="foot"><span>${inr(i.price)}</span>${ctl(i.id)}</div></article>`;
 function nextVisit() {
   const today = nowIST().date;
   const b = bookings.filter(x => ['New','Confirmed'].includes(x.status) && x.date >= today).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time))[0];
@@ -305,7 +342,7 @@ function category(id) {
   if (!c) return home();
   const all = Object.values(ITEMS).filter(i => i.cat === c.name);
   view.innerHTML = tabHead(c.name, 'cat-' + c.id) + `<img class="cover" src="img/${c.img}.jpg" alt=""><section class="cathead"><h2>${esc(c.name)}</h2><span>${all.length} services · from ${inr(lowest(c.name))}</span></section>` + (c.name === 'Threading' ? passCard(false) : '') + c.tables.map(t => `<section>${t.title ? `<h2>${esc(t.title)}</h2>` : ''}${t.rows.map(([name], r) => t.cols
-    ? `<div class="card multi"><b>${esc(name)}</b><div class="vars">${t.cols.map((v, i) => `<div><span>${esc(v)}</span><em>${inr(ITEMS[t.ids[r][i]].price)}</em>${ctl(t.ids[r][i])}</div>`).join('')}</div></div>`
+    ? `<div class="card multi"><div class="mhead"><div class="info"><b>${esc(name)}</b><small>from ${inr(Math.min(...t.ids[r].map(v => ITEMS[v].price)))}</small>${more(ITEMS[t.ids[r][0]])}</div>${thumb(ITEMS[t.ids[r][0]])}</div><div class="vars">${t.cols.map((v, i) => `<div><span>${esc(v)}</span><em>${inr(ITEMS[t.ids[r][i]].price)}</em>${ctl(t.ids[r][i])}</div>`).join('')}</div></div>`
     : row(ITEMS[t.ids[r][0]])).join('')}</section>`).join('') + (c.note ? `<section><p class="note">${esc(c.note)}</p></section>` : '');
 }
 function bridal() {
@@ -344,7 +381,82 @@ function passView() {
     <p class="note">पास 1 साल (12 महीने) के लिए है। पेमेंट मिलने पर पास चालू होता है और हर स्लॉट की पुष्टि सैलून करता है।</p></section></div>`;
 }
 
+/* ---------- Service details and menu: a sheet from the bottom ---------- */
+function openSheet(html, label) {
+  const already = Boolean($('#sheet'));
+  $('#sheet')?.remove();
+  const s = document.createElement('div');
+  s.id = 'sheet';
+  s.innerHTML = `<button type="button" class="scrim" data-shut aria-label="Close" tabindex="-1"></button><div class="panel" role="dialog" aria-modal="true" aria-label="${esc(label)}"><button type="button" class="shx" data-shut aria-label="Close">${icon('close')}</button><div class="shscroll">${html}</div><div class="shfoot"></div></div>`;
+  document.body.appendChild(s);
+  sheetFoot();
+  if (!already) history.pushState({seen:true, sheet:true}, '');   // the phone's Back button closes it
+  s.querySelector('.shx').focus({preventScroll:true});
+}
+function closeSheet() {
+  if (!$('#sheet')) return;
+  $('#sheet').remove();
+  if (history.state?.sheet) history.back();
+}
+function leaveSheet(hash) {
+  $('#sheet')?.remove();
+  if (!history.state?.sheet) { location.hash = hash; return; }
+  addEventListener('popstate', () => { if (location.hash === hash) render(); else location.hash = hash; }, {once:true});
+  history.back();
+}
+addEventListener('popstate', () => $('#sheet')?.remove());
+addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+function sheetFoot() {
+  const foot = $('#sheet .shfoot');
+  if (!foot) return;
+  const n = count();
+  foot.innerHTML = n ? `<span><b>${inr(bill().pay)}</b><small>${n} service${n === 1 ? '' : 's'}</small></span><a class="btn" href="#cart">View cart →</a>` : '';
+}
+function infoSheet(id) {
+  const i = ITEMS[id];
+  if (!i) return;
+  const c = CATS.find(x => x.name === i.cat);
+  const t = c?.tables.find(t => t.ids.some(r => r.includes(id)));
+  const line = t?.ids.findIndex(r => r.includes(id));
+  const options = t?.cols ? t.ids[line] : null;   // wax type, D-Tan brand, mani or pedi
+  const title = options ? t.rows[line][0] : i.label;
+  const pack = [...BRIDALS, ...COMBOPACKS].find(p => p.id === id);
+  const price = x => `<span class="price">${x.was ? `<s>${inr(x.was)}</s>` : ''}${x.from ? 'from ' : ''}${inr(x.price)}</span>`;
+  openSheet(`<img class="shimg" src="${photoFor(i)}" alt="">
+    <div class="shbody"><small class="shcat">${esc(i.cat)}${i.title ? ' · ' + esc(i.title) : ''}</small><h2>${esc(title)}</h2>
+    ${options ? `<div class="choices">${options.map((v, n) => `<div><span>${esc(t.cols[n])}</span>${price(ITEMS[v])}${ctl(v)}</div>`).join('')}</div>`
+      : `<div class="shprice"><div>${price(i)}${save(i) ? `<span class="savetag">Save ${inr(save(i))}</span>` : ''}</div>${ctl(id)}</div>`}
+    ${ABOUT[i.cat] ? `<p>${esc(ABOUT[i.cat])}</p>` : ''}
+    ${pack ? `<h3>Is package mein</h3><ul class="ticks">${pack.includes.split(', ').map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${c?.note ? `<p class="note">${esc(c.note)}</p>` : ''}
+    <div class="trust">${[['calendar', 'Aap time bhejein, salon slot pakka karta hai'], ...(PASS.on && id === PASS.item
+      ? [['wallet', `Ek baar ${inr(i.price)}, phir ${PASS.months} mahine threading free`], ['home', 'Yeh offer salon par hai']]
+      : [['wallet', 'Payment service ke baad, cash ya UPI se'], SALON.homeService && ['home', 'Ghar par service ke liye salon confirm karega']])].filter(Boolean).map(([k, x]) => `<div>${li(k)}<span><b>${x}</b></span></div>`).join('')}</div></div>`, title);
+}
+function menuSheet() {
+  const here = route().replace('cat-', '');
+  openSheet(`<div class="shbody"><h2>Menu</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}" class="${t.hash.replace('cat-', '') === here ? 'on' : ''}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"></span>${esc(t.label)}</a>`).join('')}</div>
+    <a class="btn line" href="#offers">Offers aur threading pass</a></div>`, 'Menu');
+}
+function findService() {
+  const go = () => { const q = $('#q'); if (q) { q.focus(); q.scrollIntoView({block:'center'}); } };
+  if (route() === 'home') return go();
+  addEventListener('hashchange', () => setTimeout(go, 60), {once:true});
+  location.hash = 'home';
+}
+function useLocation(btn) {
+  const say = text => { const x = btn.querySelector('span'); if (x) x.textContent = text; };
+  if (draft.loc) { draft.loc = ''; return say('Meri current location jodein'); }
+  if (!navigator.geolocation) return say('Is phone se location nahi mil sakti. Address likh dein.');
+  say('Location dhoondh rahe hain…');
+  navigator.geolocation.getCurrentPosition(
+    p => { draft.loc = `https://maps.google.com/?q=${p.coords.latitude.toFixed(5)},${p.coords.longitude.toFixed(5)}`; say('Location jud gayi ✓ (hatane ke liye dabayein)'); },
+    () => say('Location nahi mili. Address likh dein.'),
+    {enableHighAccuracy:true, timeout:12000, maximumAge:60000});
+}
+
 /* ---------- Cart and booking ---------- */
+const ADDONS = [['Threading','Eyebrows'], ['Threading','Upper Lip'], ['Bleach','Face Bleach'], ['Hair Cut & Spa','Hair Cut with Wash'], ['Clean-up','Regular'], ['Manicure & Pedicure','Regular (Mani)'], ['Body Waxing','Under Arm (Honey)'], ['Facials & Masks','Sheet Mask']];
 function cartView() {
   const L = lines();
   if (!L.length) { view.innerHTML = bar('Your Cart', '#home') + '<div class="empty">' + '<p>Your cart is empty.</p><a class="btn" href="#home">Browse services</a></div>'; return; }
@@ -352,7 +464,9 @@ function cartView() {
   const plus = L.some(i => i.from && !(i.id === free && B.spin.off >= i.price * i.qty)) ? '+' : '';
   const short = OFFER.off > 0 && B.services < OFFER.min ? OFFER.min - B.services : 0;
   const line = (label, value, cls = '') => `<div class="pline ${cls}"><span>${label}</span><span>${value}</span></div>`;
-  view.innerHTML = bar('Your Cart', '#home') + `<section>${L.map(i => row(i, true)).join('')}</section>
+  const extra = ADDONS.map(([c, l]) => findItem(c, l)).filter(i => i && !cart[i.id]).slice(0, 6);
+  view.innerHTML = bar('Your Cart', '#home') + `<section>${L.map(i => row(i, true, false)).join('')}</section>
+    ${extra.length ? `<section><h2>Saath mein add karein</h2><div class="hscroll addons">${extra.map(popCard).join('')}</div></section>` : ''}
     ${short ? `<section><div class="nudge">${li('gift')}<div><b>${inr(short)} aur add karein, ${inr(OFFER.off)} bachayein</b><div class="meter"><i style="width:${Math.round(B.services / OFFER.min * 100)}%"></i></div></div></div></section>` : ''}
     ${SALON.homeService ? `<section><h2>Where?</h2><div class="seg">${['Salon','Home'].map(m => `<button type="button" data-mode="${m}" class="${draft.mode === m ? 'on' : ''}">At ${m}</button>`).join('')}</div>${draft.mode === 'Home' ? '<p class="note">The salon will confirm whether your area is covered and any travel charge.</p>' : ''}</section>` : ''}
     <section><div class="card bill"><h3>Price details</h3>
@@ -392,7 +506,7 @@ function bookView(kind = '') {   // '' = cart, 'new' = buy the pass, 'visit' = f
     <form id="bf" class="card" data-kind="${kind}" novalidate>
       ${field('name', kind ? 'आपका नाम' : 'Your name', profile.name, 'autocomplete="name"')}
       ${field('phone', kind ? 'मोबाइल नंबर' : 'Mobile number', profile.phone, 'type="tel" inputmode="numeric" maxlength="16" autocomplete="tel-national"')}
-      ${mode === 'Home' ? field('address', 'Home address', profile.address, 'autocomplete="street-address"') : ''}
+      ${mode === 'Home' ? field('address', 'Home address', profile.address, 'autocomplete="street-address" maxlength="140"') + `<button type="button" class="locbtn" data-loc>${li('pin')}<span>${draft.loc ? 'Location jud gayi ✓ (hatane ke liye dabayein)' : 'Meri current location jodein'}</span></button>` : ''}
       ${field('note', kind ? 'कोई बात लिखनी हो तो' : 'Note (optional)', draft.note, 'maxlength="200"')}
       <p class="note">${kind ? 'आपकी जानकारी सिर्फ़ आपकी बुकिंग के लिए है। प्लान बदले तो कम से कम 2 घंटे पहले कैंसल करें।' : 'Your details are used only for your booking. If your plan changes, please cancel at least 2 hours before.'}</p>
       <p class="err" id="err" hidden></p>
@@ -416,7 +530,7 @@ async function submitBooking(form) {
   const B = bill();
   const b = {
     id:'WC' + Date.now().toString(36).slice(-6).toUpperCase(), token:'', synced:false, sent:false, status:'New',
-    name, phone, mode:draft.mode, address:draft.mode === 'Home' ? address : '', date:draft.date, time:draft.time,
+    name, phone, mode:draft.mode, address:draft.mode === 'Home' ? address + (draft.loc ? ' · Map: ' + draft.loc : '') : '', date:draft.date, time:draft.time,
     services:[...lines().map(i => `${i.cat}: ${i.label} x${i.qty} = ${inr(i.price * i.qty)}${i.from ? '+' : ''}`), ...(B.offer ? [`App booking offer: -${inr(B.offer)}`] : []), ...(B.spin.off || B.spin.gift ? [`Lucky spin ${savedSpin().code}: ${B.spin.label}${B.spin.off ? ` (-${inr(B.spin.off)})` : ''}`] : [])].join('\n'),
     coupon:B.spin.off || B.spin.gift ? savedSpin().code : '',
     total:B.pay, saved:B.saved, note:v('note'), items:{...cart}
@@ -578,7 +692,7 @@ async function copyUpi() {
 /* ---------- We Care Helper (answers come from help.js) ---------- */
 let chat = [];
 const bubble = m => m.me ? `<div class="msg me">${esc(m.text)}</div>`
-  : `<div class="msg bot">${esc(m.text)}</div>${m.ids?.length ? `<div class="msgcards">${m.ids.map(id => row(ITEMS[id], true)).join('')}</div>` : ''}${m.links?.length ? `<div class="msgacts">${m.links.map(l => `<a href="${esc(l.href)}" ${l.href.startsWith('https') ? ext : ''}>${esc(l.label)}</a>`).join('')}</div>` : ''}`;
+  : `<div class="msg bot">${esc(m.text)}</div>${m.ids?.length ? `<div class="msgcards">${m.ids.map(id => row(ITEMS[id], true, false)).join('')}</div>` : ''}${m.links?.length ? `<div class="msgacts">${m.links.map(l => `<a href="${esc(l.href)}" ${l.href.startsWith('https') ? ext : ''}>${esc(l.label)}</a>`).join('')}</div>` : ''}`;
 const HELLO = {text:'Namaste! 🙏 Rate, timing, address, booking… kuch bhi puchein.'};
 function drawChat(typing) {
   const box = $('#msgs');
@@ -627,6 +741,7 @@ function privacy() {
     '“From” ya “starting” wale rate shuruaati hain. Final rate salon batayega.'
   ])}${card('Aapki jaankari', [
     'App sirf naam, mobile number, booking ki details aur note leta hai. Home service ke liye address bhi.',
+    'Aap “current location jodein” dabayein tabhi phone ki location li jaati hai. Woh sirf us booking ke saath salon ko jaati hai.',
     'Yeh aapke phone mein save hota hai. Salon ko WhatsApp se milta hai, jab aap Send dabate hain.',
     ...(SALON.apiUrl ? ['Booking salon ki private Google Sheet mein bhi save hoti hai.'] : []),
     'Review dene par naam, rating aur review salon ko jaata hai. App mein woh tabhi dikhta hai jab aap haan karein aur salon chune.',
@@ -859,6 +974,7 @@ function chrome() {
   const cartbar = $('#cartbar'), n = count();
   cartbar.hidden = !n || h.startsWith('pay') || h.startsWith('pass') || ['cart','book','done','admin','account','privacy','reviews','spin-demo'].includes(h);
   document.body.classList.toggle('has-cart', !cartbar.hidden);
+  $('#menufab').hidden = !(h.startsWith('cat-') || h === 'bridal' || h === 'combos');
   const B = bill();
   cartbar.innerHTML = `<span class="sum">${li('bag')}<span><span><b>${inr(B.pay)}</b>${B.saved ? `<s>${inr(B.regular)}</s>` : ''}</span><small>${n} service${n === 1 ? '' : 's'}${B.saved ? ` · You save ${inr(B.saved)}` : ''}</small></span></span><span class="go">View cart →</span>`;
 }
@@ -866,6 +982,7 @@ let enterTimer;
 function render() {
   const h = route(), was = $('.tabs')?.scrollLeft || 0;
   $('#zoom')?.remove();   // the phone's Back button must not leave a photo covering the page
+  $('#sheet')?.remove();
   clearInterval(typing);
   if (h.startsWith('cat-')) category(h.slice(4)); else if (h === 'pay' || h.startsWith('pay-')) payView(h.slice(4)); else (VIEWS[h] || home)();
   chrome();
@@ -905,6 +1022,13 @@ document.addEventListener('click', e => {
   const el = e.target.closest('button, a');
   if (!el) return;
   const d = el.dataset;
+  // a link inside the sheet first closes the sheet, so that Back keeps working
+  if (el.tagName === 'A' && el.closest('#sheet') && el.hash) { e.preventDefault(); play('tap'); leaveSheet(el.hash); return; }
+  if (d.info) { play('tap'); return infoSheet(d.info); }
+  if (d.menu !== undefined) { play('tap'); return menuSheet(); }
+  if (d.shut !== undefined) { play('tap'); return closeSheet(); }
+  if (d.find !== undefined) { play('tap'); findService(); return; }
+  if (d.loc !== undefined) { play('tap'); return useLocation(el); }
   if (d.sound !== undefined) {
     soundOn = !soundOn; store.set('sound', soundOn);
     FX.setOn(soundOn);
@@ -946,7 +1070,8 @@ document.addEventListener('click', e => {
     const saved = bill().saved;
     if (saved > savedBefore) setTimeout(() => { FX.float(at.left + at.width / 2, at.top - 8, `You save ${inr(saved)}!`); FX.burst(at.left + at.width / 2, at.top, 'star', 10); play('sparkle'); }, 450);
     if (route() === 'cart') cartView();
-    else document.querySelectorAll(`[data-ctl="${d.qty}"]`).forEach(x => { x.outerHTML = ctl(d.qty); });
+    document.querySelectorAll(`[data-ctl="${d.qty}"]`).forEach(x => { x.outerHTML = ctl(d.qty); });
+    sheetFoot();
     chrome();
     boing(`[data-ctl="${d.qty}"]`); boing('#cartbar');
   } else if (d.mode) { draft.mode = d.mode; cartView(); boing(`[data-mode="${d.mode}"]`); }
@@ -1080,7 +1205,7 @@ if (SALON.apiUrl) api().then(r => {
 if ('serviceWorker' in navigator && window.top === window.self && location.protocol === 'https:') {
   const sw = navigator.serviceWorker, hadVersion = Boolean(sw.controller);   // none on the very first visit
   let stale = false;
-  const apply = () => { if (stale && !spinning && !alarm.on && !['book','pass-new','pass-visit','help','account','reviews','admin'].includes(route())) location.reload(); };
+  const apply = () => { if (stale && !spinning && !alarm.on && !$('#sheet') && !['book','pass-new','pass-visit','help','account','reviews','admin'].includes(route())) location.reload(); };
   sw.addEventListener('controllerchange', () => { if (hadVersion) { stale = true; if (document.hidden) apply(); } });
   sw.register('sw.js').then(reg => document.addEventListener('visibilitychange', () => {
     if (document.hidden) apply(); else reg.update().catch(() => {});

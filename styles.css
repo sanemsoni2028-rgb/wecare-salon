@@ -1,7 +1,6 @@
 /* fonts are in the app's own folder, so they also work offline */
 @font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/jakarta-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:200 800;font-display:swap;src:url(fonts/jakarta-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:'Pinyon Script';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/pinyon-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--sage:#8fa98c;--sage-d:#3f6a4b;--deep:#18221b;--mist:#eef3ec;--bg:#fff;--soft:#f5f6f4;--line:#e8ebe6;--muted:#6a716b}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#eceeeb;color:var(--deep);font-size:14px;line-height:1.5;-webkit-tap-highlight-color:transparent}
@@ -24,7 +23,7 @@ section{padding:20px 16px 0}
 .loc small{font-size:11.5px;color:var(--muted);font-weight:600}
 .iconbtn{flex:none;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:#fff}
 .iconbtn .li{width:20px;height:20px}
-.logo{font:400 40px/1.2 'Pinyon Script',cursive;color:var(--sage-d);margin-top:14px}
+.logo{font:800 30px/1.2 'Plus Jakarta Sans',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--sage-d);margin:16px 0 4px}
 .tag{font-size:10px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--muted)}
 .greet{margin-top:16px;font-size:19px;line-height:1.35;font-weight:800;letter-spacing:-.01em}
 .search{display:flex;align-items:center;gap:10px;background:var(--soft);color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
@@ -248,7 +247,7 @@ a:active,button:active:not(:disabled){scale:.9;transition-duration:.06s}
 .insta small{font-size:11.5px;font-weight:600;color:var(--muted)}
 .insta em{font-style:normal;font-size:24px;color:var(--muted)}
 .brandfoot{text-align:center;color:var(--muted);font-size:11px;font-weight:700;padding:26px 16px 0}
-.brandfoot b{display:block;font:400 30px 'Pinyon Script',cursive;color:var(--sage-d)}
+.brandfoot b{display:block;font-size:17px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:var(--sage-d);margin-bottom:4px}
 
 /* next appointment, category cover */
 .next{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-left:4px solid #d9a93a;border-radius:12px;padding:12px 14px}
@@ -527,3 +526,57 @@ section.band{margin-top:22px;border-top:8px solid var(--soft)}
 .alarmcard b{display:flex;align-items:center;gap:8px}
 .bellbig .li{width:56px;height:56px;color:#c98a12}
 .bellbig{font-size:0}
+
+/* service rows with a photo */
+.row.pic{align-items:flex-start;padding:16px 0}
+.row .info{flex:1;min-width:0}
+.more{display:block;background:none;border:0;padding:8px 0 4px;color:var(--sage-d);font-weight:800;font-size:12.5px}
+.side{flex:none;width:96px;display:flex;flex-direction:column;align-items:center}
+.thumb{display:block;flex:none;width:96px;height:96px;padding:0;border:0;border-radius:12px;overflow:hidden;background:var(--soft)}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.side>.add,.side>.step{position:relative;z-index:1;margin-top:-18px;box-shadow:0 2px 10px #0000001f}
+.side>.add{background:#fff}
+.mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.mhead .info>b{display:block;font-size:14.5px}
+.mhead small{color:var(--deep)!important;font-weight:700;font-size:13px}
+.mhead .thumb{width:80px;height:80px}
+.pop .thumb{width:100%;height:auto;aspect-ratio:1;margin-bottom:4px}
+.addons>.pop{flex-basis:36%}
+/* search and share on the service pages */
+.bar h1{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bartools{margin-left:auto;display:flex;gap:8px;flex:none}
+.bartools button{width:36px;height:36px;margin:-6px 0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--deep);padding:0}
+.bartools svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* the Menu button and the sheet */
+#menufab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:9;display:flex;align-items:center;gap:8px;background:#1c201d;color:#fff;border:0;border-radius:999px;padding:11px 22px;font-weight:800;font-size:13px;box-shadow:0 8px 20px #00000040}
+body.has-cart #menufab{bottom:calc(144px + env(safe-area-inset-bottom))}
+#menufab .li{width:18px;height:18px}
+body:has(#sheet){overflow:hidden}
+#sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.scrim{position:absolute;inset:0;width:100%;border:0;background:#0d1410a8}
+.panel{position:relative;width:100%;max-width:480px;max-height:calc(100% - 62px);display:flex;flex-direction:column;background:#fff;border-radius:18px 18px 0 0;animation:sheetup .26s ease-out}
+@keyframes sheetup{from{translate:0 35%;opacity:.5}}
+.shx{position:absolute;right:12px;top:-50px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:#fff;color:var(--deep);padding:0}
+.shx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.shscroll{overflow-y:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;min-height:0}
+.shimg{display:block;width:100%;height:220px;max-height:32vh;object-fit:cover}
+.shbody{padding:16px 16px 18px}
+.shbody h2{font-size:20px;margin:3px 0 12px}
+.shbody h3{font-size:14.5px;margin:16px 0 8px}
+.shbody p{margin:12px 0;font-size:13.5px;color:#414942}
+.shcat{display:block;color:var(--muted);font-weight:800;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase}
+.shprice{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.shprice .price{display:block;font-size:20px;font-weight:800}
+.shprice .savetag{display:inline-block;margin-top:4px}
+.choices>div{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:11px 0}
+.choices>div>span:first-child{flex:1;font-weight:700}
+.choices .price{font-size:15px}
+.shbody .cats{margin-bottom:6px}
+.shbody .cats a.on .pic img{outline:2.5px solid var(--sage-d);outline-offset:2px}
+.shfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.shfoot:empty{display:none}
+.shfoot b{display:block;font-size:17px}
+.shfoot small{color:var(--muted);font-weight:700}
+.shfoot .btn{width:auto;margin:0;padding:11px 22px}
+.locbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:0 0 12px;padding:11px;border:1px dashed var(--sage-d);border-radius:10px;background:var(--mist);color:var(--sage-d);font-weight:800;font-size:13px}
+.locbtn .li{width:18px;height:18px}

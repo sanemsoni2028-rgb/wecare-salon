@@ -27,6 +27,17 @@ Install on the home screen (Android and iPhone), works offline, share button, re
 change or cancel a booking, and a privacy page with a button that deletes the client's data from
 the phone.
 
+Every service has a photo and a "Details" sheet. The service pages have a "Menu" button, the cart
+suggests a few services to add along, and for a home visit the client can attach their location.
+
+## Service photos and "Details" text
+
+- Which photo goes with which service: the `PHOTOS` list near the top of `app.js`. The pictures are
+  in `img/p` (services) and `img/c` (categories).
+- To use the salon's own photo, save it over the matching file, then raise the number in `CACHE`
+  in `sw.js`.
+- The short line under "Details" is `ABOUT` in `data.js`.
+
 ## Saal bhar threading pass
 
 One payment, then free threading (eyebrows, forehead, upper lip, full face) for 12 months. The page is
@@ -61,4 +72,4 @@ owner password only in Google Apps Script, never in this file.
 
 ## Credits
 
-3D stickers: Microsoft Fluent Emoji (MIT). Fonts: SIL Open Font License. See `CREDITS.txt`.
+Service photos: Pexels (free licence). Fonts: SIL Open Font License. See `CREDITS.txt`.

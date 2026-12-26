@@ -32,7 +32,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 FONTS
-  Plus Jakarta Sans, Playfair Display and Pinyon Script, SIL Open Font License 1.1 (see fonts/OFL.txt).
+  Plus Jakarta Sans, SIL Open Font License 1.1 (see fonts/OFL.txt).
 
 Sounds and effects are made by code on the phone (no audio files).
-Salon photos come from the We Care Salon price booklet.
+Salon photos (Our work, bridal) come from the We Care Salon price booklet.
+
+SERVICE PHOTOS
+  The service pictures (img/p, img/c) are free photos from Pexels (pexels.com/license), cropped and resized.
+  They show the kind of service; they are not photos of We Care Salon or its clients.
+  Each one is at pexels.com/photo/<number>/, where the numbers are:
+  185480, 286951, 1204473, 3212164, 3356170, 3356211, 3768926, 3993311, 3993449, 5069494, 6543282, 6543612,
+  6763116, 6763570, 7216285, 7446682, 7755663, 8131567, 8187421, 8468036, 8751237, 9336031, 9898735, 12115017,
+  12115040, 14001858, 14438364, 14996840, 15764070, 16363470, 19695950, 20805383, 29555682.
