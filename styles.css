@@ -497,3 +497,23 @@ section>h2::after,.head>h2::after{content:'';display:block;width:34px;height:3px
 @media (prefers-reduced-motion:reduce){.d-bob,.d-eye,.d-wave,.d-spark,.spinbtn,#spinfab,.bulb,.btn.shine::after,.twinkles i{animation:none}}
 .spinhint{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .card small.won{display:block;margin-top:4px;color:#8c2546}
+
+/* comfortable places to tap */
+:root{color-scheme:only light}
+.bar a{display:grid;place-items:center;width:40px;height:40px;margin:-8px -6px -8px -10px;border-radius:50%}
+.add{min-height:36px}
+.vars .add,.pop .add{min-height:34px}
+.step button{width:36px;height:36px}
+.vars .step button{width:31px;height:36px}
+.pop .step button{width:30px}
+.loc{padding:8px 0;margin:-8px 0}
+.topline [data-sound]{min-width:40px;min-height:32px}
+.head a{padding:8px 0 8px 14px;margin:-8px 0}
+.footlinks a,.footlinks button{padding:10px 4px}
+.center a{display:inline-block;padding:10px}
+.card .note a{display:inline-block;padding:8px 2px}
+.how span{font-size:11.5px}
+.stars button{color:#c9c1a9}
+.stars button.on{color:#f0ac12}
+.moredate{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:12px;font-weight:700;color:var(--muted)}
+.moredate input{font:inherit;color:var(--deep);background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px}

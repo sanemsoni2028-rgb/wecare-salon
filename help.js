@@ -42,10 +42,11 @@ const HELP_INTENTS = {
   insta: / (insta|instagram|photo|photos|work|portfolio|video|reel) /,
   review: / (review|reviews|rating|feedback|tareef) /,
   spin: / (spin|wheel|lucky|coupon) /,
-  list: / (list|menu|rates|sab|saari|sari) /,
+  list: / (list|menu|rates|rate|price|prices|kharcha|kitna|kitne|kitni|sab|saari|sari) /,
+  visit: / (aana|aau|aaun|aaungi|aaunga|walkin|walk) | aa (sakti|sakta|sakte|jau|jaun|jaungi) /,
   complaint: / (complaint|kharab|bekar|refund|shikayat|worst|angry) /,
   safety: / (pregnant|pregnancy|allergy|allergic|infection|burn|rash|rashes|medicine) | skin problem /,
-  unlisted: / (mehendi|mehndi|henna|art|nailart|extension|extensions|lash|lashes|eyelash|microblading|tattoo|piercing|saree|draping) /,
+  unlisted: / (headmassage|mehendi|mehndi|henna|art|nailart|extension|extensions|lash|lashes|eyelash|microblading|tattoo|piercing|saree|draping) /,
   bot: / (bot|robot|human|insaan) | kaun ho | are you /
 };
 
@@ -61,7 +62,7 @@ const HELP_CONCERNS = [
 function helpTokens(text) {
   return String(text).toLowerCase().replace(/[’']/g, '')
     .replace(/\bd[\s-]+tan/g, 'dtan').replace(/clean[\s-]*up/g, 'cleanup').replace(/hair[\s-]*cut/g, 'haircut').replace(/hair[\s-]*fall/g, 'hairfall')
-    .replace(/full[\s-]*body/g, 'fullbody').replace(/upper[\s-]*lips?/g, 'upperlip').replace(/under[\s-]*arms?/g, 'underarm').replace(/make[\s-]*up/g, 'makeup')
+    .replace(/head[\s-]*massage|champi|\b(?:sir|sar)(?: ki)? (?:maalish|malish|massage)/g, 'headmassage').replace(/full[\s-]*body/g, 'fullbody').replace(/upper[\s-]*lips?/g, 'upperlip').replace(/under[\s-]*arms?/g, 'underarm').replace(/make[\s-]*up/g, 'makeup')
     .split(/[^a-z0-9\u0900-\u097f]+/).filter(Boolean).map(w => HELP_WORDS[w] || w);
 }
 
@@ -124,8 +125,9 @@ function helpReply(question) {
   }
 
   if (is('duration')) { say('Kitna time lagega yeh service aur aapke baalon ya skin par depend karta hai. Salon se puch lein.'); askSalon(); }
-  else if (is('time')) {
+  else if (is('time') || is('visit')) {
     say(`Salon saaton din khula rehta hai, ${t12(SALON.open)} se ${t12(SALON.close)} tak.`);
+    if (is('visit')) { say('Pehle se time lena ho to service ke aage "Add +" dabakar book karein.'); link('Services dekhein', '#home'); }
   }
   if (is('where')) { say(`Salon ka pata:\n${SALON.address}\n${SALON.landmark}`); link('Map par dekhein', SALON.mapUrl); }
   if (is('contact')) { say(`Phone / WhatsApp: ${SALON.phones.join(', ')}`); call(); link('WhatsApp', wa(SALON.whatsapp)); }

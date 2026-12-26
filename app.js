@@ -207,8 +207,8 @@ function nextVisit() {
   const today = nowIST().date;
   const b = bookings.filter(x => ['New','Confirmed'].includes(x.status) && x.date >= today).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time))[0];
   if (!b) return '<div id="next"></div>';
-  const sure = b.status === 'Confirmed';
-  return `<div id="next"><section><a class="next ${sure ? 'sure' : ''}" href="#bookings">${st('calendar')}<span><b>${sure ? 'Your slot is confirmed' : b.synced ? 'Waiting for slot confirmation' : 'Salon will confirm on WhatsApp'}</b><small>${esc(when(b))}</small></span><em>›</em></a></section></div>`;
+  const sure = b.status === 'Confirmed', unsent = !b.synced && b.sent === false;
+  return `<div id="next"><section><a class="next ${sure ? 'sure' : ''}" href="#bookings">${st('calendar')}<span><b>${sure ? 'Your slot is confirmed' : unsent ? 'Booking abhi salon ko bheji nahi gayi' : b.synced ? 'Waiting for slot confirmation' : 'Salon will confirm on WhatsApp'}</b><small>${unsent ? 'Yahan se WhatsApp par bhejein · ' : ''}${esc(when(b))}</small></span><em>›</em></a></section></div>`;
 }
 function homeBody() {
   const popular = [['Threading','Eyebrows'],['Hair Cut & Spa','Hair Cut with Wash'],['Clean-up','Regular'],['Bleach','Face Bleach'],['Facials & Masks','Fruits Regular'],['Body Waxing','Full Hand (Honey)'],['Manicure & Pedicure','Regular (Mani)']]
@@ -217,13 +217,13 @@ function homeBody() {
   const slides = promos();
   return `${nextVisit()}${spinCard()}
   <section class="edge"><div class="promos">${slides.map(promoCard).join('')}</div><div class="dots">${slides.map((_, n) => `<i class="${n ? '' : 'on'}"></i>`).join('')}</div></section>
-  <section><div class="trust">${[['house','Home service'],['calendar','Open all 7 days'],['heart','Pay after service'],['pin','Near Astha Hospital']].map(([k, t]) => `<div>${st(k)}${t}</div>`).join('')}</div></section>
-  ${pariCard()}
-  <div id="install">${installCard()}</div>
-  <section><a class="askcard" href="#help">${st('sparkles')}<span><b>Koi sawal? We Care Helper se puchein</b><small>Rate, timing, booking · 24 ghante turant jawab</small></span><em>›</em></a></section>
   <section><h2>Categories ${st('blossom')}</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"><i>${st(t.sk)}</i></span>${esc(t.label)}</a>`).join('')}</div></section>
+  <section><div class="trust">${[['house','Home service'],['calendar','Open all 7 days'],['heart','Pay after service'],['pin','Near Astha Hospital']].map(([k, t]) => `<div>${st(k)}${t}</div>`).join('')}</div></section>
+  <div id="install">${installCard()}</div>
   <section><div class="head"><h2>Save with combos ${st('gift')}</h2><a href="#offers">See all</a></div><div class="hscroll">${savers.map(dealCard).join('')}</div></section>
   <section><h2>Popular services ${st('star')}</h2><div class="hscroll">${popular.map(popCard).join('')}</div></section>
+  ${pariCard()}
+  <section><a class="askcard" href="#help">${st('sparkles')}<span><b>Koi sawal? We Care Helper se puchein</b><small>Rate, timing, booking · 24 ghante turant jawab</small></span><em>›</em></a></section>
   <section><h2>Bridal packages ${st('ring')}</h2><div class="hscroll">${BRIDALS.map((p, n) => packCard(p, ['g3','g2','g5'][n])).join('')}</div></section>
   <section><h2>How booking works</h2><div class="how"><div>${st('bags')}<b>1. Choose</b><span>Services cart mein daalein</span></div><div>${st('calendar')}<b>2. Request</b><span>Pasand ka time bhejein</span></div><div>${st('girl')}<b>3. Confirm</b><span>Salon khali slot pakka karega</span></div></div></section>
   <section><h2>Our work ${st('camera')}</h2><div class="shots">${['g2','g3','g5','g7','g1','g6'].map(g => `<button type="button" class="shot" data-zoom="${g}" aria-label="Open photo"><img src="img/${g}.jpg" alt="Work at We Care Salon" loading="lazy"></button>`).join('')}</div></section>
@@ -232,13 +232,22 @@ function homeBody() {
   <footer class="brandfoot"><b>We Care Salon</b>Ashiyana, Lucknow · @${SALON.instagram}<div class="footlinks"><a href="#reviews">Write a review</a><button type="button" data-share>Share the app</button><a href="#privacy">Privacy &amp; booking rules</a></div></footer>`;
 }
 const fold = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const CHEAP = /^(sasta|sasti|saste|cheap|budget|lowest)$/;
 function results() {
-  const all = helpTokens(fold(query)), words = all.some(w => !HELP_SKIP.has(w)) ? all.filter(w => !HELP_SKIP.has(w)) : all;
-  const found = Object.values(ITEMS).filter(i => {
-    const hay = fold(`${i.label} ${i.cat} ${i.title || ''}`), tight = hay.replace(/[^a-z0-9]+/g, '');   // "haircut" finds "Hair Cut"
-    return words.every(w => hay.includes(w) || tight.includes(w));
-  }).slice(0, 40);
-  return found.length ? `<section>${found.map(i => row(i, true)).join('')}</section>`
+  const all = helpTokens(fold(query)), cheap = all.some(w => CHEAP.test(w));
+  const words = all.filter(w => !HELP_SKIP.has(w) && !CHEAP.test(w)), use = words.length || cheap ? words : all;
+  if (use.includes('headmassage')) return `<section><p class="empty">Head massage rate list mein alag se nahi hai. Salon se puch lein.</p><a class="btn" href="${wa(SALON.whatsapp, 'Hello We Care Salon, head massage ka rate kya hai?')}" ${ext}>WhatsApp par puchein</a></section>`;
+  const has = (text, w) => text.includes(w) || text.replace(/[^a-z0-9]+/g, '').includes(w);   // "haircut" finds "Hair Cut"
+  const hits = Object.values(ITEMS).map(i => {
+    const name = fold(i.label), about = fold(`${i.label} ${i.cat} ${i.title || ''}`);
+    return {i, n:use.filter(w => has(about, w)).length, named:use.filter(w => has(name, w)).length};
+  });
+  let found = hits.filter(x => x.n === use.length), near = false;
+  if (!found.length && use.length > 1) { found = hits.filter(x => x.n); near = true; }   // "kids haircut" still shows haircuts
+  if (use.includes('pedi') && !use.includes('mani')) found = found.filter(x => !/\(Mani\)|for Manicure/.test(x.i.label));
+  if (use.includes('mani') && !use.includes('pedi')) found = found.filter(x => !/\(Pedi\)|for Pedicure/.test(x.i.label));
+  found.sort(cheap ? (a, b) => a.i.price - b.i.price : (a, b) => b.n - a.n || b.named - a.named);
+  return found.length ? `<section>${near ? '<p class="note">Poora match nahi mila. Yeh milti-julti services hain:</p>' : ''}${found.slice(0, 40).map(x => row(x.i, true)).join('')}</section>`
     : '<p class="empty">No service found. Try another word, or call the salon.</p>';
 }
 function home() {
@@ -296,7 +305,8 @@ function offersView() {
 function cartView() {
   const L = lines();
   if (!L.length) { view.innerHTML = bar('Your Cart', '#home', 'bags') + '<div class="empty">' + floaters(['bags']) + '<p>Your cart is empty.</p><a class="btn" href="#home">Browse services</a></div>'; return; }
-  const B = bill(), plus = L.some(i => i.from) ? '+' : '';
+  const B = bill(), free = B.spin.off ? spinPrize()?.item : '';
+  const plus = L.some(i => i.from && !(i.id === free && B.spin.off >= i.price * i.qty)) ? '+' : '';
   const short = OFFER.off > 0 && B.services < OFFER.min ? OFFER.min - B.services : 0;
   const line = (label, value, cls = '') => `<div class="pline ${cls}"><span>${label}</span><span>${value}</span></div>`;
   view.innerHTML = bar('Your Cart', '#home', 'bags') + `<section>${L.map(i => row(i, true)).join('')}</section>
@@ -316,20 +326,22 @@ function cartView() {
 function picks() {
   const today = nowIST().date;
   if (!slots(draft.date).some(s => s.t === draft.time && !s.off)) draft.time = '';
-  $('#dates').innerHTML = Array.from({length:14}, (_, n) => {
-    const d = addDays(today, n);
-    return `<button type="button" data-date="${d}" class="${d === draft.date ? 'on' : ''}"><small>${n === 0 ? 'Today' : fmt(d, {weekday:'short'})}</small><b>${fmt(d, {day:'numeric'})}</b><small>${fmt(d, {month:'short'})}</small></button>`;
-  }).join('');
+  const days = Array.from({length:14}, (_, n) => addDays(today, n));
+  const far = !days.includes(draft.date);   // picked from the calendar below
+  if (far) days.push(draft.date);
+  $('#dates').innerHTML = days.map(d => `<button type="button" data-date="${d}" class="${d === draft.date ? 'on' : ''}"><small>${d === today ? 'Today' : fmt(d, {weekday:'short'})}</small><b>${fmt(d, {day:'numeric'})}</b><small>${fmt(d, {month:'short'})}</small></button>`).join('');
+  if (far) $('#dates').scrollLeft = $('#dates').scrollWidth;
+  $('#bdate').value = draft.date;
   $('#times').innerHTML = slots(draft.date).map(s => `<button type="button" data-time="${s.t}" ${s.off ? 'disabled' : ''} class="${s.t === draft.time ? 'on' : ''}">${t12(s.t)}</button>`).join('');
 }
 function bookView() {
-  if (!count()) { location.hash = 'cart'; return; }
+  if (!count()) { location.replace('#cart'); return; }
   const today = nowIST().date;
   if (!draft.date || draft.date < today) draft.date = slots(today).some(s => !s.off) ? today : addDays(today, 1);
   const step = (n, label, cls) => `<span class="${cls}"><b>${cls === 'ok' ? '✓' : n}</b>${label}</span>`;
   view.innerHTML = bar('Book Appointment', '#cart', 'calendar') + `
     <div class="steps">${step(1, 'Services', 'ok')}<i></i>${step(2, 'Time', 'on')}<i></i>${step(3, 'Slot confirm', '')}</div>
-    <section><h2>Preferred date</h2><div class="dates" id="dates"></div></section>
+    <section><h2>Preferred date</h2><div class="dates" id="dates"></div><label class="moredate">📅 Aage ki koi bhi date<input type="date" id="bdate" min="${today}" max="${addDays(today, 365)}"></label></section>
     <section><h2>Preferred time</h2><div class="times" id="times"></div><p class="hint">${st('calendar')}<span>Yeh aapka pasand ka time hai. Salon khali slot dekh kar time pakka karega.</span></p></section>
     <form id="bf" class="card" novalidate>
       ${field('name', 'Your name', profile.name, 'autocomplete="name"')}
@@ -346,15 +358,16 @@ async function submitBooking(form) {
   const v = n => (form.elements[n]?.value || '').trim();
   const name = v('name'), phone = v('phone').replace(/\D/g, '').slice(-10), address = v('address');
   const fail = m => { const e = $('#err'); e.textContent = m; e.hidden = false; };
-  if (!draft.time || slots(draft.date).find(s => s.t === draft.time)?.off !== false) return fail('Please choose a time slot.');
-  if (!name) return fail('Please enter your name.');
-  if (!/^[6-9]\d{9}$/.test(phone)) return fail('Please enter a valid 10-digit mobile number.');
-  if (draft.mode === 'Home' && !address) return fail('Please enter your home address.');
+  const need = (field, m) => { form.elements[field].focus(); fail(m); };
+  if (!draft.time || slots(draft.date).find(s => s.t === draft.time)?.off !== false) { $('#times').scrollIntoView({block:'center', behavior:'smooth'}); return fail('Please choose a time slot.'); }
+  if (!name) return need('name', 'Please enter your name.');
+  if (!/^[6-9]\d{9}$/.test(phone)) return need('phone', 'Please enter a valid 10-digit mobile number.');
+  if (draft.mode === 'Home' && !address) return need('address', 'Please enter your home address.');
   profile = {name, phone, address:address || profile.address};
   store.set('profile', profile);
   const B = bill();
   const b = {
-    id:'WC' + Date.now().toString(36).slice(-6).toUpperCase(), token:'', synced:false, status:'New',
+    id:'WC' + Date.now().toString(36).slice(-6).toUpperCase(), token:'', synced:false, sent:false, status:'New',
     name, phone, mode:draft.mode, address:draft.mode === 'Home' ? address : '', date:draft.date, time:draft.time,
     services:[...lines().map(i => `${i.cat}: ${i.label} x${i.qty} = ${inr(i.price * i.qty)}${i.from ? '+' : ''}`), ...(B.offer ? [`App booking offer: -${inr(B.offer)}`] : []), ...(B.spin.off || B.spin.gift ? [`Lucky spin ${savedSpin().code}: ${B.spin.label}${B.spin.off ? ` (-${inr(B.spin.off)})` : ''}`] : [])].join('\n'),
     coupon:B.spin.off || B.spin.gift ? savedSpin().code : '',
@@ -374,7 +387,7 @@ async function submitBooking(form) {
   if (b.coupon) store.set('spin', {...savedSpin(), used:true});
   cart = {}; store.set('cart', cart);
   draft = {mode:draft.mode, date:'', time:'', note:''};
-  location.hash = 'done';
+  location.replace('#done');
   setTimeout(() => {
     FX.ribbon(b.synced ? 'REQUEST SENT' : 'ALMOST DONE', b.synced ? 'Salon aapka slot pakka karega' : 'Send it on WhatsApp');
     FX.confetti();
@@ -390,13 +403,13 @@ function calendarLink(b) {
 }
 const badge = (status, label) => `<span class="badge ${String(status).toLowerCase()}">${esc(label || status)}</span>`;
 const customerBadge = b => ['New','Confirmed'].includes(b.status) && b.date < nowIST().date ? badge('Past')
-  : badge(b.status, b.status === 'New' ? (b.synced ? 'Slot pending' : 'Via WhatsApp') : b.status === 'Confirmed' ? 'Slot confirmed' : b.status);
+  : badge(b.status, b.status === 'New' ? (b.synced ? 'Slot pending' : b.sent === false ? 'Bheji nahi' : 'Via WhatsApp') : b.status === 'Confirmed' ? 'Slot confirmed' : b.status);
 const bookingCard = (b, actions = '') => `<article class="card"><div class="top"><b>${esc(when(b))}</b>${customerBadge(b)}</div><small>${b.status === 'New' ? 'Preferred time · ' : ''}${esc(b.id)} · ${b.mode === 'Home' ? 'At home' : 'At salon'}</small><p class="pre">${esc(b.services)}</p><div class="top"><span>Total</span><b>${inr(b.total)}</b></div>${b.saved ? `<p class="yousaved">You saved ${inr(b.saved)} 🎉</p>` : ''}${actions}</article>`;
 function done() {
   const b = bookings[0];
   if (!b) return home();
   view.innerHTML = `<div class="done"><div class="tickrow">${floaters(['party'])}<div class="tick">✓</div>${floaters(['gift'])}</div><h1>${b.synced ? 'Request sent! 🎉' : 'One last step ✨'}</h1><p>${b.synced ? 'Now send the details to the salon on WhatsApp.' : 'Send your request on WhatsApp so that the salon receives it.'}</p><p class="note">Neeche wala button dabayein, phir WhatsApp mein <b>Send</b> karein.</p></div>
-    <section><a class="btn pulse" href="${wa(SALON.whatsapp, bookingText(b))}" ${ext}>${b.synced ? 'Send details on WhatsApp' : 'Send booking on WhatsApp'}</a>
+    <section><a class="btn pulse" data-sent="${esc(b.id)}" href="${wa(SALON.whatsapp, bookingText(b))}" ${ext}>${b.synced ? 'Send details on WhatsApp' : 'Send booking on WhatsApp'}</a>
     <ol class="timeline"><li class="ok">Request ${b.synced ? 'sent to the salon' : 'ready to send'}</li><li>Salon checks and confirms your free slot</li><li>Visit and enjoy your glow</li></ol>
     ${bookingCard(b)}<a class="btn line" href="#bookings">My bookings</a></section>`;
 }
@@ -412,7 +425,7 @@ function bookingActions(b) {
     ? `<button type="button" data-cancel="${esc(b.id)}">Cancel</button>`
     : `<a data-cancel="${esc(b.id)}" href="${wa(SALON.whatsapp, `Hello, please cancel my booking ${b.id} on ${when(b)}.`)}" ${ext}>Cancel on WhatsApp</a>`;
   // if the client never pressed Send, the salon has not received the request yet
-  return (b.synced ? '' : link(wa(SALON.whatsapp, bookingText(b)), 'Send to salon', 'go'))
+  return (b.synced ? '' : `<a class="${b.sent ? '' : 'go'}" data-sent="${esc(b.id)}" href="${wa(SALON.whatsapp, bookingText(b))}" ${ext}>Send to salon</a>`)
     + link(calendarLink(b), 'Add reminder')
     + link(wa(SALON.whatsapp, `Hello, I want to change the time of my booking ${b.id} (${when(b)}).`), 'Change time')
     + cancel + again;
@@ -421,7 +434,7 @@ function myBookings() {
   const upcoming = bookings.filter(isLive).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time));
   const past = bookings.filter(b => !isLive(b));
   const group = (title, list) => list.length ? `<section><h2>${title}</h2>${list.map(b => bookingCard(b, `<div class="acts">${bookingActions(b)}</div>`)).join('')}</section>` : '';
-  view.innerHTML = bar('My Bookings', '#home', 'calendar') + (bookings.length ? group('Upcoming', upcoming) + group('Past', past)
+  view.innerHTML = bar('My Bookings', '#home', 'calendar') + (bookings.length ? group('Upcoming', upcoming) + group('Past & cancelled', past)
     : '<div class="empty">' + floaters(['haircut']) + '<p>No bookings yet.</p><a class="btn" href="#home">Book a service</a></div>');
 }
 // asks the sheet whether the salon has confirmed the slot (and for which time)
@@ -447,11 +460,17 @@ async function refreshStatus() {
   } catch { /* offline */ }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshStatus(); });
+// a second tap before something that cannot be taken back
+function confirmTap(el, question = 'Pakka? Dobara dabayein') {
+  if (el.dataset.sure) return true;
+  el.dataset.sure = '1'; el.textContent = question;
+  return false;
+}
 async function cancelBooking(button) {
   const b = bookings.find(x => x.id === button.dataset.cancel);
   if (!b) return;
   if (b.synced) {
-    if (!button.dataset.sure) { button.dataset.sure = '1'; button.textContent = 'Tap again to cancel'; return; }
+    if (!confirmTap(button)) return;
     button.disabled = true;
     try {
       const r = await api({action:'cancel', id:b.id, token:b.token});
@@ -518,7 +537,7 @@ function privacy() {
     'App sirf naam, mobile number, booking ki details aur note leta hai. Home service ke liye address bhi.',
     'Yeh aapke phone mein save hota hai. Salon ko WhatsApp se milta hai, jab aap Send dabate hain.',
     ...(SALON.apiUrl ? ['Booking salon ki private Google Sheet mein bhi save hoti hai.'] : []),
-    'Review dene par naam, taare aur aapki baat salon ko jaati hai. App mein woh tabhi dikhta hai jab aap haan karein aur salon chune.',
+    'Review dene par naam, rating aur review salon ko jaata hai. App mein woh tabhi dikhta hai jab aap haan karein aur salon chune.',
     ...(WHEEL.on ? ['Lucky spin ek hi baar milta hai. Isliye uska record “data hatayein” ke baad bhi is phone mein rehta hai.'] : []),
     'App mein koi ads ya tracking nahi, aur aapki jaankari bechi nahi jaati.',
     'App GitHub Pages par chalta hai, jo security ke liye visitor ka IP address record kar sakta hai.',
@@ -527,7 +546,7 @@ function privacy() {
   <button type="button" class="btn line" data-wipe>Is phone se data hatayein</button></div></section>`;
 }
 function wipeData(button) {
-  if (!button.dataset.sure) { button.dataset.sure = '1'; button.textContent = 'Pakka? Dobara dabayein'; return; }
+  if (!confirmTap(button)) return;
   try { Object.keys(localStorage).filter(k => k.startsWith('wc_') && k !== 'wc_spin').forEach(k => localStorage.removeItem(k)); } catch { /* private mode */ }
   signOut();
   cart = {}; bookings = []; profile = {name:'', phone:'', address:''}; chat = []; query = '';
@@ -640,7 +659,7 @@ ${won ? `<small class="won">🎡 Lucky spin: ${esc(won.label)} · ${esc(won.code
 function ownerView() {
   const head = bar('Owner Panel', '#account');
   if (!SALON.apiUrl) {
-    view.innerHTML = head + '<section><div class="card"><h3>Connect your Google Sheet first</h3><p>Bookings and client details are saved in your own free Google Sheet. Follow the steps in the setup file, then get the web app link added to this app. Until then, bookings reach you on WhatsApp.</p></div></section>';
+    view.innerHTML = head + '<section><div class="card"><h3>Pehle Google Sheet jodni hogi</h3><p>Is panel mein bookings aur client ki details aapki apni free Google Sheet se aati hain. Sheet judne tak bookings aapke WhatsApp par aati rahengi.</p></div></section>';
     return;
   }
   if (!pw) {
@@ -652,7 +671,7 @@ function ownerView() {
   const all = owner.data.bookings, today = nowIST().date, live = all.filter(b => b.status !== 'Cancelled');
   const month = all.filter(b => b.status === 'Completed' && b.date.slice(0, 7) === today.slice(0, 7)).reduce((s, b) => s + Number(b.total || 0), 0);
   const stats = [['Today', live.filter(b => b.date === today).length], ['New requests', all.filter(b => b.status === 'New').length], ['This month', inr(month)], ['Clients', new Set(all.map(b => b.phone)).size]];
-  const chips = (names, on, key) => `<div class="chips">${names.map(n => `<button type="button" data-${key}="${n}" class="${n === on ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  const chips = (names, on, key, cls = '') => `<div class="chips ${cls}">${names.map(n => `<button type="button" data-${key}="${n}" class="${n === on ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   let body = '';
   if (owner.tab === 'Bookings') {
     const list = all.filter(b => ({New:b.status === 'New', Today:b.date === today && b.status !== 'Cancelled', Upcoming:b.date > today && b.status !== 'Cancelled', All:true})[owner.filter])
@@ -671,12 +690,12 @@ function ownerView() {
     body = `<form id="of" class="card">${field('title', 'Offer name', '', 'maxlength="60"')}${field('details', 'Details', '', 'maxlength="200"')}${field('price', 'Price (₹)', '', 'inputmode="numeric" maxlength="10"')}${field('till', 'Valid till', '', 'type="date"')}<button class="btn" type="submit">Publish offer</button></form>` +
       offers.map(o => `<article class="card"><div class="top"><b>${esc(o.title)}</b><span>${esc(o.price)}</span></div><p>${esc(o.details)}</p>${o.till ? `<small>Till ${esc(niceDate(o.till))}</small>` : ''}<div class="acts"><button type="button" data-deloffer="${esc(o.id)}">Remove</button></div></article>`).join('');
   } else {
-    body = `<form id="wf" class="card"><p class="note">Save a walk-in client who did not book in the app.</p><br>${field('name', 'Client name', '')}${field('phone', 'Mobile number', '', 'type="tel" inputmode="numeric" maxlength="16"')}${field('services', 'Services done', '')}${field('total', 'Amount (₹)', '', 'inputmode="numeric" maxlength="7"')}<button class="btn" type="submit">Save visit</button></form>`;
+    body = `<form id="wf" class="card"><p class="note">Jo client app se book kiye bina aaye, unki visit yahan save karein.</p><br>${field('name', 'Client name', '')}${field('phone', 'Mobile number', '', 'type="tel" inputmode="numeric" maxlength="16"')}${field('services', 'Services done', '')}${field('total', 'Amount (₹)', '', 'inputmode="numeric" maxlength="7"')}<button class="btn" type="submit">Save visit</button></form>`;
   }
   const given = all.find(b => b.id === owner.done);
   const okbox = given ? `<div class="card okbox"><b>✓ ${esc(given.name)}: ${esc(when(given))}</b><p class="note">Slot save ho gaya. Ab client ko batayein.</p><a class="btn" href="${wa('91' + String(given.phone).replace(/\D/g, ''), ownerText(given))}" ${ext}>Send confirmation on WhatsApp</a></div>` : '';
   view.innerHTML = head + `<section><div class="stats">${stats.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div></section>
-    <section>${chips(['Bookings','Clients','Reviews','Offers','Rates','Walk-in'], owner.tab, 'tab')}${okbox}${body}<div class="acts"><button type="button" data-refresh>Refresh</button><button type="button" data-logout>Log out</button></div></section>`;
+    <section>${chips(['Bookings','Clients','Reviews','Offers','Rates','Walk-in'], owner.tab, 'tab', 'wrap')}${okbox}${body}<div class="acts"><button type="button" data-refresh>Refresh</button><button type="button" data-logout>Log out</button></div></section>`;
 }
 
 /* ---------- Welcome card, shown once on each phone ---------- */
@@ -733,9 +752,21 @@ function render() {
   if (h === 'bookings') refreshStatus();
   if (h === 'admin') refreshOwner();
 }
+// Back (the phone's button or the arrow on top) returns to the same spot; new pages start at the top
+const spots = {};
+let shown = route(), goingBack = false;
+const visited = () => { try { history.replaceState({seen:true}, ''); } catch { /* not allowed here */ } };
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+visited();
 addEventListener('hashchange', () => {
+  spots[shown] = window.scrollY;
+  const back = goingBack || Boolean(history.state?.seen);
+  goingBack = false;
+  visited();
   if (!spinning) { $('#spinbox')?.remove(); spinDemo = false; }
   render();
+  shown = route();
+  if (back) window.scrollTo(0, spots[shown] || 0);
 });
 
 document.addEventListener('click', e => {
@@ -748,6 +779,13 @@ document.addEventListener('click', e => {
     document.querySelectorAll('[data-sound]').forEach(x => { x.textContent = soundLabel(x.dataset.sound); });
     play('chime'); boing('[data-sound]');
     return;
+  }
+  if (el.closest('#nav') && el.hash === '#home') query = '';
+  if (el.closest('#nav') && el.hash === location.hash) { e.preventDefault(); render(); }
+  if (el.tagName === 'A' && el.closest('.bar')) goingBack = true;
+  if (d.sent) {
+    const b = bookings.find(x => x.id === d.sent);
+    if (b) { b.sent = true; store.set('bookings', bookings); setTimeout(() => { if (route() === 'bookings') myBookings(); }, 600); }
   }
   if (engageClick(el, d)) return;
   if (d.sticker) { FX.pop(el, d.sticker); return; }
@@ -783,7 +821,11 @@ document.addEventListener('click', e => {
   } else if (d.mode) { draft.mode = d.mode; cartView(); boing(`[data-mode="${d.mode}"]`); }
   else if (d.date) { draft.date = d.date; draft.time = ''; picks(); boing(`[data-date="${d.date}"]`); }
   else if (d.time) { draft.time = d.time; picks(); boing(`[data-time="${d.time}"]`); }
-  else if (d.cancel) { if (el.tagName === 'A') setTimeout(() => cancelBooking(el), 300); else cancelBooking(el); }
+  else if (d.cancel) {
+    if (el.tagName !== 'A') cancelBooking(el);
+    else if (confirmTap(el)) setTimeout(() => cancelBooking(el), 300);   // lets WhatsApp open first
+    else e.preventDefault();
+  }
   else if (d.again) {
     const b = bookings.find(x => x.id === d.again);
     cart = Object.fromEntries(Object.entries(b?.items || {}).filter(([id]) => ITEMS[id]));
@@ -816,14 +858,19 @@ document.addEventListener('click', e => {
   else if (d.history !== undefined) { owner.open = owner.open === d.history ? '' : d.history; $('#clients').innerHTML = clientCards(); }
   else if (d.tab) { owner.tab = d.tab; owner.done = ''; ownerView(); boing(`[data-tab="${d.tab}"]`); }
   else if (d.filter) { owner.filter = d.filter; ownerView(); boing(`[data-filter="${d.filter}"]`); }
-  else if (d.set) { el.disabled = true; ownerAction('status', {id:d.id, status:d.set}, 'Marked ' + d.set); }
+  else if (d.set) { if (confirmTap(el, d.set === 'Cancelled' ? 'Pakka cancel?' : 'Pakka ho gaya?')) { el.disabled = true; ownerAction('status', {id:d.id, status:d.set}, 'Marked ' + d.set); } }
   else if (d.showreview) { el.disabled = true; ownerAction('showReview', {id:d.showreview, show:d.show === '1'}, d.show === '1' ? 'Review ab app mein dikhega' : 'Review chhupa diya'); }
-  else if (d.deloffer) { el.disabled = true; ownerAction('delOffer', {id:d.deloffer}, 'Offer removed'); }
+  else if (d.deloffer) { if (confirmTap(el, 'Pakka hatayein?')) { el.disabled = true; ownerAction('delOffer', {id:d.deloffer}, 'Offer removed'); } }
   else if (d.refresh !== undefined) { owner.data = null; ownerView(); }
   else if (d.logout !== undefined) { signOut(); ownerView(); }
 });
 
 document.addEventListener('change', e => {
+  if (e.target.id === 'bdate') {
+    const d = e.target.value, today = nowIST().date;
+    if (d > addDays(today, 365)) toast('Ek saal ke andar ki date chunein');
+    else if (d >= today) { draft.date = d; draft.time = ''; picks(); }
+  }
   if (e.target.id === 'pdate' && e.target.value && owner.pick) { owner.pick.date = e.target.value; owner.pick.time = ''; ownerView(); }
 });
 
@@ -842,6 +889,7 @@ document.addEventListener('submit', async e => {
   else if (form.id === 'jf') submitJoin(form);
   else if (form.id === 'hf') { const q = values.q.trim(); if (q) { form.reset(); ask(q); } }
   else if (form.id === 'pf') {
+    if (values.phone.trim() && !/^[6-9]\d{9}$/.test(values.phone.replace(/\D/g, '').slice(-10))) { form.elements.phone.focus(); return toast('10 ank ka sahi mobile number likhein'); }
     profile = {name:values.name.trim(), phone:values.phone.trim(), address:values.address.trim()};
     store.set('profile', profile);
     toast('Saved on this phone');
