@@ -1,28 +1,29 @@
 // Everything is saved on the first visit, so the app then opens without internet.
 // Pages and code: newest first, so updates show at once. Photos, stickers and fonts: the saved copy at once.
-const CACHE = 'wecare-v17';
+const CACHE = 'wecare-v18';
 const FILES = [
-  './', 'index.html', 'styles.css', 'data.js', 'fx.js', 'help.js', 'doll.js', 'engage.js', 'app.js', 'manifest.webmanifest', 'icon-192.png',
-  'icon-512.png', 'CREDITS.txt', 'fonts/OFL.txt', 'fonts/jakarta-ext.woff2', 'fonts/jakarta-latin.woff2', 'img/facewax.jpg', 'img/g1.jpg',
-  'img/g2.jpg', 'img/g3.jpg', 'img/g4.jpg', 'img/g5.jpg', 'img/g6.jpg', 'img/g7.jpg', 'img/makeup.jpg', 'img/massage.jpg', 'img/skin.jpg',
-  'img/threading.jpg', 'img/upi-qr.png', 'img/c/bleach.jpg', 'img/c/bodywax.jpg', 'img/c/cleanup.jpg', 'img/c/color.jpg', 'img/c/combos.jpg',
-  'img/c/dtan.jpg', 'img/c/facial.jpg', 'img/c/hair.jpg', 'img/c/mani.jpg', 'img/c/treat.jpg', 'img/p/arm.webp', 'img/p/artist-smile.webp',
-  'img/p/artist.webp', 'img/p/back.webp', 'img/p/blade.webp', 'img/p/blush.webp', 'img/p/brow-artist.webp', 'img/p/brow.webp', 'img/p/browsalon.webp',
-  'img/p/candle.webp', 'img/p/chin.webp', 'img/p/clay.webp', 'img/p/cleanup.webp', 'img/p/clinic-mirror.webp', 'img/p/clinic.webp',
-  'img/p/color.webp', 'img/p/colourbowl.webp', 'img/p/comb-dark.webp', 'img/p/cream-side.webp', 'img/p/cream-smile.webp', 'img/p/cut.webp',
-  'img/p/cutwash.webp', 'img/p/deepcond.webp', 'img/p/dtan.webp', 'img/p/face.webp', 'img/p/face3.webp', 'img/p/facial.webp', 'img/p/facial2.webp',
-  'img/p/filing.webp', 'img/p/flatlay.webp', 'img/p/foil-brush.webp', 'img/p/foil-dark.webp', 'img/p/forehead-massage.webp', 'img/p/forehead.webp',
-  'img/p/front.webp', 'img/p/fullbody.webp', 'img/p/gloves-care.webp', 'img/p/gloves-glow.webp', 'img/p/haircare.webp', 'img/p/halfback.webp',
-  'img/p/halfleg.webp', 'img/p/hand.webp', 'img/p/handleg.webp', 'img/p/headmassage.webp', 'img/p/herbs.webp', 'img/p/highlights.webp',
-  'img/p/hydra1.webp', 'img/p/hydra2.webp', 'img/p/iron.webp', 'img/p/jar.webp', 'img/p/jaw.webp', 'img/p/keratin.webp', 'img/p/laser.webp',
-  'img/p/led.webp', 'img/p/leg.webp', 'img/p/lip.webp', 'img/p/lipbrush.webp', 'img/p/mani.webp', 'img/p/mask-band.webp', 'img/p/massage-face.webp',
-  'img/p/massager.webp', 'img/p/meso.webp', 'img/p/moisturizer.webp', 'img/p/mud.webp', 'img/p/nails-art.webp', 'img/p/nails-gloves.webp',
-  'img/p/nails-red.webp', 'img/p/neck.webp', 'img/p/oilbowl.webp', 'img/p/oilpump.webp', 'img/p/palette-macro.webp', 'img/p/palettes.webp',
-  'img/p/pedi.webp', 'img/p/pedi2.webp', 'img/p/peel.webp', 'img/p/peeloff.webp', 'img/p/polish.webp', 'img/p/prp.webp', 'img/p/root.webp',
-  'img/p/scrub.webp', 'img/p/serum.webp', 'img/p/sheet.webp', 'img/p/side.webp', 'img/p/smooth.webp', 'img/p/spa.webp', 'img/p/spabowl.webp',
-  'img/p/steam.webp', 'img/p/straight.webp', 'img/p/strip.webp', 'img/p/styling.webp', 'img/p/towelmask.webp', 'img/p/tummy.webp',
-  'img/p/turban.webp', 'img/p/underarm.webp', 'img/p/vampire.webp', 'img/p/wash.webp', 'img/p/wax.webp', 'img/p/waxstrip.webp',
-  'img/p/whitemask.webp', 'img/3d/party.webp'
+  './', 'index.html', 'styles.css', 'data.js', 'facials.js', 'fx.js', 'help.js', 'doll.js', 'engage.js', 'app.js', 'manifest.webmanifest',
+  'icon-192.png', 'icon-512.png', 'CREDITS.txt', 'fonts/OFL.txt', 'fonts/jakarta-ext.woff2', 'fonts/jakarta-latin.woff2', 'img/facewax.jpg',
+  'img/g1.jpg', 'img/g2.jpg', 'img/g3.jpg', 'img/g4.jpg', 'img/g5.jpg', 'img/g6.jpg', 'img/g7.jpg', 'img/makeup.jpg', 'img/massage.jpg',
+  'img/skin.jpg', 'img/threading.jpg', 'img/upi-qr.png', 'img/c/bleach.jpg', 'img/c/bodywax.jpg', 'img/c/cleanup.jpg', 'img/c/color.jpg',
+  'img/c/combos.jpg', 'img/c/dtan.jpg', 'img/c/facial.jpg', 'img/c/hair.jpg', 'img/c/mani.jpg', 'img/c/treat.jpg', 'img/p/arm.webp',
+  'img/p/artist-smile.webp', 'img/p/artist.webp', 'img/p/back.webp', 'img/p/blade.webp', 'img/p/blush.webp', 'img/p/brow-artist.webp',
+  'img/p/brow.webp', 'img/p/browsalon.webp', 'img/p/candle.webp', 'img/p/chin.webp', 'img/p/clay.webp', 'img/p/cleanup.webp',
+  'img/p/clinic-mirror.webp', 'img/p/clinic.webp', 'img/p/color.webp', 'img/p/colourbowl.webp', 'img/p/comb-dark.webp', 'img/p/cream-side.webp',
+  'img/p/cream-smile.webp', 'img/p/cut.webp', 'img/p/cutwash.webp', 'img/p/deepcond.webp', 'img/p/dtan.webp', 'img/p/face.webp', 'img/p/face3.webp',
+  'img/p/facial.webp', 'img/p/facial2.webp', 'img/p/filing.webp', 'img/p/flatlay.webp', 'img/p/foil-brush.webp', 'img/p/foil-dark.webp',
+  'img/p/forehead-massage.webp', 'img/p/forehead.webp', 'img/p/front.webp', 'img/p/fullbody.webp', 'img/p/gloves-care.webp', 'img/p/gloves-glow.webp',
+  'img/p/haircare.webp', 'img/p/halfback.webp', 'img/p/halfleg.webp', 'img/p/hand.webp', 'img/p/handleg.webp', 'img/p/headmassage.webp',
+  'img/p/herbs.webp', 'img/p/highlights.webp', 'img/p/hydra1.webp', 'img/p/hydra2.webp', 'img/p/iron.webp', 'img/p/jar.webp', 'img/p/jaw.webp',
+  'img/p/keratin.webp', 'img/p/kp-bridal.webp', 'img/p/kp-glass.webp', 'img/p/kp-tan.webp', 'img/p/laser.webp', 'img/p/led.webp', 'img/p/leg.webp',
+  'img/p/lip.webp', 'img/p/lipbrush.webp', 'img/p/mani.webp', 'img/p/mask-band.webp', 'img/p/massage-face.webp', 'img/p/massager.webp',
+  'img/p/meso.webp', 'img/p/moisturizer.webp', 'img/p/mud.webp', 'img/p/nails-art.webp', 'img/p/nails-gloves.webp', 'img/p/nails-red.webp',
+  'img/p/neck.webp', 'img/p/oilbowl.webp', 'img/p/oilpump.webp', 'img/p/palette-macro.webp', 'img/p/palettes.webp', 'img/p/pedi.webp',
+  'img/p/pedi2.webp', 'img/p/peel.webp', 'img/p/peeloff.webp', 'img/p/polish.webp', 'img/p/prp.webp', 'img/p/root.webp', 'img/p/scrub.webp',
+  'img/p/serum.webp', 'img/p/sheet.webp', 'img/p/side.webp', 'img/p/smooth.webp', 'img/p/spa.webp', 'img/p/spabowl.webp', 'img/p/steam.webp',
+  'img/p/straight.webp', 'img/p/strip.webp', 'img/p/styling.webp', 'img/p/towelmask.webp', 'img/p/tummy.webp', 'img/p/turban.webp',
+  'img/p/underarm.webp', 'img/p/vampire.webp', 'img/p/wash.webp', 'img/p/wax.webp', 'img/p/waxstrip.webp', 'img/p/whitemask.webp',
+  'img/3d/party.webp'
 ];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

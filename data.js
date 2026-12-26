@@ -20,6 +20,10 @@ const SALON = {
 
 // ---- Saal bhar free threading pass: ek baar payment, 12 mahine. on: false karein to offer band ----
 // daam rate list ke item se aata hai (Threading > 1 Year Membership)
+// Reviews jo asli clients ne diye hain aur app mein dikhane ki haan kahi hai. Sirf asli reviews likhein.
+// Ek review aise: {name: 'Naam', area: 'Area', rating: 5, text: 'Unke apne shabd', date: '2026-12-26'},
+const REVIEWS = [
+];
 const PASS = {on: true, months: 12, item: 'threading-1-year-membership-full-face-threading-one-time',
   includes: ['आइब्रो', 'फ़ोरहेड (माथा)', 'अपर लिप', 'फुल फेस थ्रेडिंग']};
 
@@ -66,7 +70,7 @@ const CATS = [
  {name:'Bleach', img:'c/bleach', tables:[{rows:[['Face Bleach',100],['Face & Neck Bleach',200],['Hand Bleach',300],['Full Leg Bleach',500],['Half Leg Bleach',300],['Full Front Bleach',500],['Full Back Bleach',500],['Half Front Bleach',300],['Half Back Bleach',300]]}]},
  {name:'D-Tan Pack', img:'c/dtan', tables:[{cols:['Sara','Raga','Ozone','O3'],rows:[['Face',200,300,400,550],['Face & Neck',300,400,500,650],['Hand',500,600,700,1000],['Full Leg',700,800,900,1200],['Half Leg',500,600,700,1000],['Full Front',700,800,900,1000],['Full Back',700,800,900,1000],['Half Front',350,450,450,550],['Half Back',350,400,450,550]]}]},
  {name:'Clean-up', img:'c/cleanup', tables:[{rows:[['Regular',350],['VLCC',550],['Aroma',450],['Herbal Tree',650],['Lotus Radiant Gold',850],['Lotus Hydra-Pura',1000],['L’Oréal Cheryl’s',800],['O3',1500],['Fusion',1200],['Fusion Diamond',1800]]}]},
- {name:'Facials & Masks', img:'c/facial', tables:[{title:'Facials',rows:[['Fruits Regular',500],['VLCC Insta Glow',1000],['Aroma Mix Fruit',800],['Herbal Tree',1000],['Lotus Whitening',1800],['Lotus Hydra-Pura',1500],['L’Oréal',1500],['O3 Youthful',1500],['O3 Shine & Glow',1800],['Bridal Glow',2000],['Lotus O3',2500]]},{title:'Facial Masks',rows:[['Sheet Mask',250],['Mud Mask',500],['Mold Mask',700],['Thermo Mask',1000],['LED Mask',1200]]}]},
+ {name:'Facials & Masks', img:'c/facial', tables:[{title:'Kanpeki Special Facials',rows:[['Kanpeki Anti-Tan Facial',3000],['Kanpeki Bridal Facial',3500],['Kanpeki Glass Glow Korean Facial',5000]]},{title:'Facials',rows:[['Fruits Regular',500],['VLCC Insta Glow',1000],['Aroma Mix Fruit',800],['Herbal Tree',1000],['Lotus Whitening',1800],['Lotus Hydra-Pura',1500],['L’Oréal',1500],['O3 Youthful',1500],['O3 Shine & Glow',1800],['Bridal Glow',2000],['Lotus O3',2500]]},{title:'Facial Masks',rows:[['Sheet Mask',250],['Mud Mask',500],['Mold Mask',700],['Thermo Mask',1000],['LED Mask',1200]]}]},
  {name:'Advanced Skin Treatments', img:'skin', note:'Results vary by skin type. Multiple sessions may be required.', tables:[{rows:[['Hydra Facial – Basic',1500],['Hydra Facial – Advance',3000],['Vampire Facial',5000],['Face PRP Treatment',5000],['Meso Therapy',3500],['8 in 1 Medicated Facial',5000],['Carbon Laser',2500],['Dermaplaning',550],['Glow Peel',1500],['Acne Peel',1500],['Blemishes Peel',2500],['Dark Underarms Peel',1500],['Dark Lip Treatment',1000],['Hand Pigmentation Peel',2500],['Dark Neck Pigmentation',2000]]}]},
  {name:'Hair Cut & Spa', img:'c/hair', tables:[{title:'Wash & Cut',rows:[['Hair Wash',100],['Hair Cut (starting)',150],['Hair Cut with Wash',250],['Hair Wash with Deep Conditioning',300]]},{title:'Hair Spa',rows:[['Regular',500],['L’Oréal',800],['Matrix',1000],['Wella',1200],['Hair Spa Treatment',1500]]}]},
  {name:'Hair Colour', img:'c/color', tables:[{rows:[['Root Touch-up · Godrej',500],['Root Touch-up · Matrix',800],['Root Touch-up · L’Oréal',800],['Root Touch-up · L’Oréal Inova',1000],['Global Hair Color',3000],['Global Color + 10 Streak Highlights (from)',3999],['Global Color + Full Head Highlights',4999]]}]},

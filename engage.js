@@ -21,7 +21,7 @@ function pariSays(text) {
 }
 
 /* ---------- Reviews ---------- */
-let reviews = [];          // only reviews real clients wrote and the salon chose to show
+let reviews = [...REVIEWS]; // only reviews real clients wrote and the salon chose to show (data.js and the owner's sheet)
 let stars = 0;
 const REVIEW_TAGS = ['Facial', 'Waxing', 'Threading', 'Hair', 'Makeup', 'Bridal', 'Mani-Pedi', 'Massage'];
 const PARI_ASK = 'Namaste 🙏 Aapka experience kaisa raha? Kripya apna review share karein.';
@@ -30,9 +30,9 @@ const pariFor = n => n >= 5 ? ['happy', 'Thank you! 😊 Aapko sabse achha kya l
   : n === 4 ? ['happy', 'Thank you! Hum aur behtar kya kar sakte hain?']
   : ['sorry', 'Maaf kijiye 🙏 Kripya batayein kya kami rahi, hum sudhaar karenge.'];
 const starText = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
-const reviewCard = r => `<article class="card review"><div class="top"><b>${esc(r.name)}</b><span class="gold" aria-label="${r.rating} out of 5 stars">${starText(r.rating)}</span></div>${r.text ? `<p>${esc(r.text)}</p>` : ''}<small>${esc(niceDate(r.date))}</small></article>`;
+const reviewCard = r => `<article class="card review"><div class="top"><b>${esc(r.name)}${r.area ? `, ${esc(r.area)}` : ''}</b><span class="gold" aria-label="${r.rating} out of 5 stars">${starText(r.rating)}</span></div>${r.text ? `<p>${esc(r.text)}</p>` : ''}${r.date ? `<small>${esc(niceDate(r.date))}</small>` : ''}</article>`;
 const reviewList = () => reviews.length ? reviews.map(reviewCard).join('')
-  : '<p class="note">Yahan hamare clients ke reviews dikhenge.</p>';
+  : '<p class="note">Abhi yahan koi review nahi hai. Sabse pehla review aap dijiye ⭐</p>';
 const reviewText = r => [`Review for We Care Salon ${'⭐'.repeat(r.rating)} (${r.rating}/5)`, `Name: ${r.name}`, r.tags && `Service: ${r.tags}`, r.text, r.consent ? 'Aap mera naam aur review app mein dikha sakte hain.' : ''].filter(Boolean).join('\n');
 // a past visit this client has not reviewed from this phone yet
 const reviewDue = () => bookings.find(b => b.status !== 'Cancelled' && b.date < nowIST().date && !store.get('reviews', []).some(r => r.date >= b.date));

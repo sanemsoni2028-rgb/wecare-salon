@@ -79,6 +79,7 @@ const PHOTOS = {
     'L’Oréal Cheryl’s':'clinic-mirror', 'O3':'mask-band', 'Fusion':'towelmask', 'Fusion Diamond':'steam'},
   'Facials & Masks':{'Fruits Regular':'facial', 'VLCC Insta Glow':'clinic-mirror', 'Aroma Mix Fruit':'clay', 'Herbal Tree':'jar', 'Lotus Whitening':'cream-smile', 'Lotus Hydra-Pura':'facial2',
     'L’Oréal':'turban', 'O3 Youthful':'cream-side', 'O3 Shine & Glow':'cleanup', 'Bridal Glow':'massage-face', 'Lotus O3':'whitemask',
+    'Kanpeki Anti-Tan Facial':'kp-tan', 'Kanpeki Bridal Facial':'kp-bridal', 'Kanpeki Glass Glow Korean Facial':'kp-glass',
     'Sheet Mask':'sheet', 'Mud Mask':'mud', 'Mold Mask':'towelmask', 'Thermo Mask':'peeloff', 'LED Mask':'led'},
   'Advanced Skin Treatments':{'Hydra Facial – Basic':'hydra1', 'Hydra Facial – Advance':'hydra2', 'Vampire Facial':'vampire', 'Face PRP Treatment':'prp', 'Meso Therapy':'meso',
     '8 in 1 Medicated Facial':'clinic', 'Carbon Laser':'laser', 'Dermaplaning':'blade', 'Glow Peel':'peeloff', 'Acne Peel':'peel', 'Blemishes Peel':'serum',
@@ -201,7 +202,7 @@ const ctl = id => cart[id]
   : `<button type="button" class="add" data-ctl="${id}" data-qty="${id}" data-d="1">Add +</button>`;
 const thumb = i => `<button type="button" class="thumb" data-info="${i.id}" aria-label="Details: ${esc(i.label)}"><img src="${photoFor(i)}" alt="" loading="lazy"></button>`;
 const more = i => `<button type="button" class="more" data-info="${i.id}">Details ›</button>`;
-const row = (i, showCat, photo = true) => `<div class="row${photo ? ' pic' : ''}"><div class="info"><b>${esc(showCat ? i.label : i.short || i.label)}</b><small>${showCat ? esc(i.cat) + ' · ' : ''}${i.was ? `<span class="was">${inr(i.was)}</span>` : ''}${i.from ? 'from ' : ''}${inr(i.price)}</small>${save(i) ? `<span class="savetag">Save ${inr(save(i))}</span>` : ''}${photo ? more(i) : ''}</div>${photo ? `<div class="side">${thumb(i)}${ctl(i.id)}</div>` : ctl(i.id)}</div>`;
+const row = (i, showCat, photo = true) => `<div class="row${photo ? ' pic' : ''}"><div class="info"><b>${esc(showCat ? i.label : i.short || i.label)}</b><small>${showCat ? esc(i.cat) + ' · ' : ''}${i.was ? `<span class="was">${inr(i.was)}</span>` : ''}${i.from ? 'from ' : ''}${inr(i.price)}</small>${save(i) ? `<span class="savetag">Save ${inr(save(i))}</span>` : ''}${photo ? facialPoints(i) + more(i) : ''}</div>${photo ? `<div class="side">${thumb(i)}${ctl(i.id)}</div>` : ctl(i.id)}</div>`;
 const packCard = (p, img) => `<article class="pack">${img ? `<img src="img/${img}.jpg" alt="" loading="lazy">` : ''}<div>${save(ITEMS[p.id]) ? `<span class="savetag">Save ${inr(save(ITEMS[p.id]))}</span>` : ''}<h3>${esc(p.name)}</h3><span class="price">${p.old > p.price ? `<s>${inr(p.old)}</s>` : ''}${inr(p.price)}</span><p class="inc">${esc(p.includes)}</p>${ctl(p.id)}</div></article>`;
 const tabStrip = on => `<nav class="tabs" aria-label="Service categories">${TABS.map(t => `<a href="#${t.hash}" class="${t.hash === on ? 'on' : ''}">${esc(t.label)}</a>`).join('')}</nav>`;
 const tools = `<span class="bartools"><button type="button" data-find aria-label="Search services">${icon('search')}</button><button type="button" data-share aria-label="Share the app">${icon('share')}</button></span>`;
@@ -452,7 +453,8 @@ function infoSheet(id) {
     <div class="shbody"><small class="shcat">${esc(i.cat)}${i.title ? ' · ' + esc(i.title) : ''}</small><h2>${esc(title)}</h2>
     ${options ? `<div class="choices">${options.map((v, n) => `<div><span>${esc(t.cols[n])}</span>${price(ITEMS[v])}${ctl(v)}</div>`).join('')}</div>`
       : `<div class="shprice"><div>${price(i)}${save(i) ? `<span class="savetag">Save ${inr(save(i))}</span>` : ''}</div>${ctl(id)}</div>`}
-    ${ABOUT[i.cat] ? `<p>${esc(ABOUT[i.cat])}</p>` : ''}
+    ${ABOUT[i.cat] && !facialOf(i)?.about ? `<p>${esc(ABOUT[i.cat])}</p>` : ''}
+    ${facialDetails(i)}
     ${pack ? `<h3>Is package mein</h3><ul class="ticks">${pack.includes.split(', ').map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${c?.note ? `<p class="note">${esc(c.note)}</p>` : ''}
     <div class="trust">${[['calendar', 'Aap time bhejein, salon slot pakka karta hai'], ...(PASS.on && id === PASS.item
@@ -995,7 +997,7 @@ const route = () => location.hash.slice(1) || 'home';
 const VIEWS = {home, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy};
 function chrome() {
   const h = route();
-  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','reviews','spin-demo','pay'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
+  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','spin-demo','pay'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + section));
   const cartbar = $('#cartbar'), n = count();
   cartbar.hidden = !n || h.startsWith('pay') || h.startsWith('pass') || ['cart','book','done','admin','account','privacy','reviews','spin-demo'].includes(h);
@@ -1221,7 +1223,7 @@ if (spinOnOpen()) startSpin(); else if (route() !== 'spin-demo') welcome();
 refreshStatus();
 if (SALON.apiUrl) api().then(r => {
   offers = r.offers || [];
-  reviews = r.reviews || [];
+  reviews = [...REVIEWS, ...(r.reviews || [])];
   let repriced = false;
   if (r.rates) { store.set('rates', r.rates); repriced = applyRates(r.rates); }
   const h = route();

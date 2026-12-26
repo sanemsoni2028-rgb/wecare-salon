@@ -48,6 +48,12 @@ The banner at the top changes by itself, with a line under it that fills up. Its
 first, then the threading pass, bridal packages, the combo saving, and the lucky spin (or party makeup
 for a client who has used the spin).
 
+## Facial details and reviews
+
+`facials.js` holds what the Details page of a facial shows. The Kanpeki facials follow the brand's product
+pages; other facials show the general flow. Reviews: `REVIEWS` in `data.js` and the owner's sheet. Add only
+reviews that real clients wrote and agreed to show.
+
 ## Saal bhar threading pass
 
 One payment, then free threading (eyebrows, forehead, upper lip, full face) for 12 months. The page is
