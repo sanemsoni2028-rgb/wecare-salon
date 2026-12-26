@@ -517,3 +517,10 @@ section>h2::after,.head>h2::after{content:'';display:block;width:34px;height:3px
 .stars button.on{color:#f0ac12}
 .moredate{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:12px;font-weight:700;color:var(--muted)}
 .moredate input{font:inherit;color:var(--deep);background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px}
+
+/* UPI payment page */
+.paycard{text-align:center}
+.paycard img{display:block;width:100%;max-width:280px;height:auto;margin:6px auto}
+.payamt{font:600 32px 'Playfair Display',serif;color:var(--sage-d)}
+.upiid{font-weight:700;word-break:break-all;user-select:all;margin-bottom:4px}
+.paycard .btn{margin-top:8px}

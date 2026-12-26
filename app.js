@@ -146,9 +146,14 @@ const tabStrip = on => `<nav class="tabs" aria-label="Service categories">${TABS
 const tabHead = (title, on) => `<div class="stick">${bar(title, '#home', TABS.find(t => t.hash === on)?.sk)}${tabStrip(on)}</div>`;
 const field = (name, label, value, attrs = '') => `<label class="field">${label}<input name="${name}" value="${esc(value)}" ${attrs}></label>`;
 const timeChip = () => `<span class="chip">${t12(SALON.open)} – ${t12(SALON.close)}</span>`;
+// UPI goes straight from the client's UPI app to the salon: this app never sees or checks the money
+const upiOn = () => Boolean(SALON.upi?.id);
+// a booking the client may be paying for: confirmed or done, or its day has come (not an old visit)
+const payable = b => upiOn() && b.total > 0 && b.status !== 'Cancelled' && b.date >= addDays(nowIST().date, -7)
+  && (b.status !== 'New' || b.date <= nowIST().date);
 const visitCard = () => `<div class="card"><h3>${esc(SALON.name)}</h3><p>${esc(SALON.address)}<br>${esc(SALON.landmark)}</p><p class="note">Open all 7 days · ${t12(SALON.open)} – ${t12(SALON.close)}</p>
 <div class="quick"><a href="tel:+91${SALON.phones[0]}">${st('phone')}Call</a><a href="${wa(SALON.whatsapp)}" ${ext}>${st('whatsapp')}WhatsApp</a><a href="${SALON.mapUrl}" ${ext}>${st('maps')}Map</a><a href="https://www.instagram.com/${SALON.instagram}" ${ext}>${st('instagram')}Instagram</a></div>
-<p class="note">${SALON.phones.map(p => `<a href="tel:+91${p}">${p}</a>`).join(' &nbsp;|&nbsp; ')}</p></div>`;
+<p class="note">${SALON.phones.map(p => `<a href="tel:+91${p}">${p}</a>`).join(' &nbsp;|&nbsp; ')}</p>${upiOn() ? '<a class="btn line" href="#pay">UPI QR se payment</a>' : ''}</div>`;
 
 let toastTimer;
 function toast(message) {
@@ -229,7 +234,7 @@ function homeBody() {
   <section><h2>Our work ${st('camera')}</h2><div class="shots">${['g2','g3','g5','g7','g1','g6'].map(g => `<button type="button" class="shot" data-zoom="${g}" aria-label="Open photo"><img src="img/${g}.jpg" alt="Work at We Care Salon" loading="lazy"></button>`).join('')}</div></section>
   <section><a class="insta" href="https://www.instagram.com/${SALON.instagram}" ${ext}>${st('instagram')}<span><b>Follow us on Instagram</b><small>@${SALON.instagram} · new looks and offers</small></span><em>›</em></a></section>
   <section><h2>Visit us ${st('pin')}</h2>${visitCard()}</section>
-  <footer class="brandfoot"><b>We Care Salon</b>Ashiyana, Lucknow · @${SALON.instagram}<div class="footlinks"><a href="#reviews">Write a review</a><button type="button" data-share>Share the app</button><a href="#privacy">Privacy &amp; booking rules</a></div></footer>`;
+  <footer class="brandfoot"><b>We Care Salon</b>Ashiyana, Lucknow · @${SALON.instagram}<div class="footlinks"><a href="#reviews">Write a review</a>${upiOn() ? '<a href="#pay">UPI payment</a>' : ''}<button type="button" data-share>Share the app</button><a href="#privacy">Privacy &amp; booking rules</a></div></footer>`;
 }
 const fold = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const CHEAP = /^(sasta|sasti|saste|cheap|budget|lowest)$/;
@@ -417,15 +422,17 @@ const isLive = b => ['New','Confirmed'].includes(b.status) && b.date >= nowIST()
 function bookingActions(b) {
   const link = (href, label, cls = '') => `<a class="${cls}" href="${href}" ${ext}>${label}</a>`;
   const again = `<button type="button" data-again="${esc(b.id)}">Book again</button>`;
+  const pay = payable(b) ? `<a href="#pay-${esc(b.id)}">UPI se pay karein</a>` : '';
   if (!isLive(b)) {
     if (b.status === 'Cancelled') return again;
-    return again + '<a href="#reviews">Review dein ⭐</a>' + (SALON.reviewUrl ? link(esc(SALON.reviewUrl), 'Rate us on Google') : '');
+    return pay + again + '<a href="#reviews">Review dein ⭐</a>' + (SALON.reviewUrl ? link(esc(SALON.reviewUrl), 'Rate us on Google') : '');
   }
   const cancel = b.synced
     ? `<button type="button" data-cancel="${esc(b.id)}">Cancel</button>`
     : `<a data-cancel="${esc(b.id)}" href="${wa(SALON.whatsapp, `Hello, please cancel my booking ${b.id} on ${when(b)}.`)}" ${ext}>Cancel on WhatsApp</a>`;
   // if the client never pressed Send, the salon has not received the request yet
   return (b.synced ? '' : `<a class="${b.sent ? '' : 'go'}" data-sent="${esc(b.id)}" href="${wa(SALON.whatsapp, bookingText(b))}" ${ext}>Send to salon</a>`)
+    + pay
     + link(calendarLink(b), 'Add reminder')
     + link(wa(SALON.whatsapp, `Hello, I want to change the time of my booking ${b.id} (${when(b)}).`), 'Change time')
     + cancel + again;
@@ -483,6 +490,40 @@ async function cancelBooking(button) {
   if (route() === 'bookings') myBookings();
 }
 
+/* ---------- Payment by UPI ---------- */
+function payView(id) {
+  if (!upiOn()) return home();
+  const u = SALON.upi, b = bookings.find(x => x.id === id && x.total > 0 && x.status !== 'Cancelled');
+  const more = b ? [/\+$/m.test(b.services) && 'Shuruaati rate hai, final amount salon batayega.', b.mode === 'Home' && 'Travel charge alag ho sakta hai.'].filter(Boolean).join(' ') : '';
+  const sent = b ? `${inr(b.total)} ka UPI payment ho gaya hai (booking ${b.id}).` : 'UPI payment ho gaya hai.';
+  view.innerHTML = bar('UPI Payment', b ? '#bookings' : '#home', 'phone') + `
+    <section><div class="card paycard">
+      ${b ? `<p class="payamt">${inr(b.total)}</p><p class="note">${esc(when(b))} · ${esc(b.id)}${more ? '<br>' + more : ''}</p>` : ''}
+      <img src="${esc(u.qr)}" alt="UPI QR: ${esc(u.name)}" width="700" height="700">
+      <h3>${esc(u.name)}</h3><p class="upiid">${esc(u.id)}</p>
+      <button type="button" class="btn" data-copyupi>UPI ID copy karein</button>
+      <a class="btn line" href="${esc(u.qr)}" download="WeCare-Salon-UPI-QR.png">QR phone mein save karein</a>
+    </div></section>
+    <section><div class="card doc"><h3>Apne phone se payment kaise karein</h3><ol>
+      <li>Apna UPI app kholein (Google Pay, PhonePe, Paytm…).</li>
+      <li>UPI ID paste karein, ya “Scan QR” mein gallery se save kiya hua QR chunein.</li>
+      <li>Naam <b>${esc(u.name)}</b> dikhe, tabhi Pay dabayein.</li>
+    </ol><p class="note">Payment service ke baad karein. Advance tabhi dein jab salon khud maange.</p></div></section>
+    <section><a class="btn line" href="${wa(SALON.whatsapp, `Hello We Care Salon, ${sent} Screenshot saath mein bhej rahe hain.`)}" ${ext}>Payment screenshot WhatsApp par bhejein</a><p class="note" style="text-align:center">WhatsApp khulne par 📎 dabakar screenshot jodein.</p></section>`;
+}
+async function copyUpi() {
+  let ok = false;
+  try { await navigator.clipboard.writeText(SALON.upi.id); ok = true; }
+  catch {   // some in-app browsers have no clipboard permission
+    const t = document.createElement('textarea');
+    t.value = SALON.upi.id; t.readOnly = true; t.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(t); t.select();
+    try { ok = document.execCommand('copy'); } catch { /* not allowed */ }
+    t.remove();
+  }
+  toast(ok ? 'UPI ID copy ho gayi ✓' : 'Copy nahi hua. UPI ID ko der tak dabakar copy karein.');
+}
+
 /* ---------- We Care Helper (answers come from help.js) ---------- */
 let chat = [];
 const bubble = m => m.me ? `<div class="msg me">${esc(m.text)}</div>`
@@ -529,7 +570,7 @@ function privacy() {
   const card = (title, points) => `<div class="card doc"><h3>${title}</h3><ul>${points.map(x => `<li>${x}</li>`).join('')}</ul></div>`;
   view.innerHTML = bar('Privacy & rules', '#account') + `<section>${card('Booking ke niyam', [
     'App mein aap apni pasand ka din aur time bhejte hain. Salon khali slot dekh kar time pakka karta hai.',
-    'Payment service ke baad, cash ya UPI se. App mein koi online payment nahi hota.',
+    'Payment service ke baad, cash ya UPI se. UPI ka paisa aapke UPI app se seedha salon ko jaata hai; yeh app paise nahi leta aur payment check nahi kar sakta.',
     'Plan badle to kam se kam 2 ghante pehle cancel karein.',
     'Home service mein area aur travel charge salon confirm karta hai.',
     '“From” ya “starting” wale rate shuruaati hain. Final rate salon batayega.'
@@ -722,10 +763,10 @@ const route = () => location.hash.slice(1) || 'home';
 const VIEWS = {home, reviews:reviewsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy};
 function chrome() {
   const h = route();
-  const section = h.startsWith('cat-') || ['bridal','combos','reviews','spin-demo'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
+  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || ['bridal','combos','reviews','spin-demo','pay'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + section));
   const cartbar = $('#cartbar'), n = count();
-  cartbar.hidden = !n || ['cart','book','done','admin','account','privacy','reviews','spin-demo'].includes(h);
+  cartbar.hidden = !n || h.startsWith('pay') || ['cart','book','done','admin','account','privacy','reviews','spin-demo'].includes(h);
   document.body.classList.toggle('has-cart', !cartbar.hidden);
   const B = bill();
   cartbar.innerHTML = `<span class="sum">${st('bags')}<span><span><b>${inr(B.pay)}</b>${B.saved ? `<s>${inr(B.regular)}</s>` : ''}</span><small>${n} service${n === 1 ? '' : 's'}${B.saved ? ` · You save ${inr(B.saved)}` : ''}</small></span></span><span class="go">View cart →</span>`;
@@ -735,7 +776,7 @@ function render() {
   const h = route(), was = $('.tabs')?.scrollLeft || 0;
   $('#zoom')?.remove();   // the phone's Back button must not leave a photo covering the page
   clearInterval(typing);
-  if (h.startsWith('cat-')) category(h.slice(4)); else (VIEWS[h] || home)();
+  if (h.startsWith('cat-')) category(h.slice(4)); else if (h === 'pay' || h.startsWith('pay-')) payView(h.slice(4)); else (VIEWS[h] || home)();
   chrome();
   const strip = $('.tabs'), on = strip?.querySelector('.on');
   if (on) {   // glide the chosen tab to the middle, then bounce it
@@ -839,6 +880,7 @@ document.addEventListener('click', e => {
   }
   else if (d.noinstall !== undefined) { store.set('noinstall', true); showInstall(); }
   else if (d.share !== undefined) shareApp();
+  else if (d.copyupi !== undefined) copyUpi();
   else if (d.wipe !== undefined) wipeData(el);
   else if (d.syncrates !== undefined) { el.disabled = true; ownerAction('rates', {list:rateList()}, 'Rate list sheet ke Rates tab mein hai').then(() => { el.disabled = false; }); }
   else if (d.pick) {

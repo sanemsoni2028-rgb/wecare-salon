@@ -13,7 +13,9 @@ const SALON = {
   homeService: true, // false karein agar ghar par service nahi dete
   offer: {off: 0, min: 1500}, // app booking offer: off rupaye kam, jab bill min ya zyada ho. off: 0 = band
   apiUrl: '',        // Google Apps Script web app ka /exec link
-  reviewUrl: ''      // Google par review dene ka link (Google Business Profile ho to)
+  reviewUrl: '',     // Google par review dene ka link (Google Business Profile ho to)
+  // UPI payment: salon ka QR img/upi-qr.png hai. id khali ('') karein to payment page band
+  upi: {id: 'shraddha29111-1@okicici', name: 'Shraddha Soni', qr: 'img/upi-qr.png'}
 };
 
 // ---- Lucky spin: pehli baar ID banane wale client ko, sirf ek baar ----

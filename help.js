@@ -36,7 +36,7 @@ const HELP_INTENTS = {
   book: / (book|booking|appointment|slot|reserve) /,
   cancel: / (cancel|reschedule|postpone|badalna) /,
   home: / (home|ghar|doorstep) /,
-  pay: / (pay|payment|upi|cash|card|paytm|gpay|phonepe|advance|online) /,
+  pay: / (pay|payment|upi|cash|card|paytm|gpay|phonepe|advance|online|qr|scan|scanner) /,
   offer: / (offer|offers|discount|deal|combo|combos|package|packages|saving|savings) /,
   cheap: / (sasta|sasti|saste|cheap|budget|lowest) /,
   insta: / (insta|instagram|photo|photos|work|portfolio|video|reel) /,
@@ -136,7 +136,10 @@ function helpReply(question) {
   if (is('home')) {
     say(SALON.homeService ? 'Haan, ghar par service milti hai. Cart mein "At Home" chunein aur address likhein. Area aur travel charge salon confirm karega.' : 'Abhi service salon mein hi hoti hai.');
   }
-  if (is('pay')) { say('Payment service ke baad, cash ya UPI se. App mein koi online payment nahi hota. Bridal advance ke baare mein salon se puchein.'); }
+  if (is('pay')) {
+    say(`Payment service ke baad, cash ya UPI se.${upiOn() ? ' Salon ka UPI QR yahan hai.' : ''} Bridal advance ke baare mein salon se puchein.`);
+    if (upiOn()) link('UPI QR dekhein', '#pay');
+  }
   if (is('insta')) { say(`Salon ka kaam Instagram par dekhein: @${SALON.instagram}`); link('Instagram kholein', `https://www.instagram.com/${SALON.instagram}`); }
   if (is('review')) { say('Aapka review humare liye important hai. Neeche button dabayein, ek minute lagega.'); link('Review likhein', '#reviews'); }
   if (is('spin')) {

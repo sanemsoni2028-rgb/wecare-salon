@@ -14,6 +14,13 @@ Booking app of We Care Salon & Cosmetology Centre, Ashiyana, Lucknow.
 - When you add a photo or other file, add it to the list in `sw.js` and raise the number in `CACHE`,
   so it also works offline.
 
+## UPI payment
+
+The "UPI Payment" page shows the salon's QR (`img/upi-qr.png`), the UPI ID with a copy button and a
+button to save the QR. Money goes from the client's UPI app straight to the salon; the app does not
+take or check payments, so confirm every payment in the salon's own UPI app. To change the account,
+replace the QR picture and `upi` in `data.js` (an empty `id` hides the page).
+
 ## App features
 
 Install on the home screen (Android and iPhone), works offline, share button, reminders,
