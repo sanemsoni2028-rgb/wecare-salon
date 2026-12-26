@@ -65,12 +65,9 @@ if (SALON.apiUrl) applyRates(store.get('rates', {}));
 const save = i => Math.max(0, (i.was || i.price) - i.price);
 const OFFER = SALON.offer || {off:0, min:0};   // extra app discount set in data.js
 const SHORT = {'Face Waxing':'Face Wax','Body Waxing':'Body Wax','D-Tan Pack':'D-Tan','Facials & Masks':'Facials','Advanced Skin Treatments':'Skin Care','Hair Treatments':'Treatments','Manicure & Pedicure':'Mani Pedi','Body Massage & Polishing':'Massage'};
-const STICK = {'Threading':'thread','Face Waxing':'honey','Body Waxing':'lotion','Bleach':'glow','D-Tan Pack':'sun','Clean-up':'soap','Facials & Masks':'lotus','Advanced Skin Treatments':'gem','Hair Cut & Spa':'scissors','Hair Colour':'palette','Hair Treatments':'shower','Manicure & Pedicure':'nails','Body Massage & Polishing':'massage','Makeup':'lipstick'};
-const TABS = [...CATS.map(c => ({hash:'cat-' + c.id, sk:STICK[c.name] || 'blossom', label:SHORT[c.name] || c.name, img:c.img})),
-  {hash:'bridal', sk:'crown', label:'Bridal', img:'g3'}, {hash:'combos', sk:'bags', label:'Combos', img:'g1'}];
+const TABS = [...CATS.map(c => ({hash:'cat-' + c.id, label:SHORT[c.name] || c.name, img:c.img})),
+  {hash:'bridal', label:'Bridal', img:'g3'}, {hash:'combos', label:'Combos', img:'g1'}];
 const st = FX.st;
-const FLOATERS = ['lipstick', 'nails', 'scissors', 'massage', 'crown', 'blossom'];
-const floaters = keys => `<div class="floaters">${keys.map((k, i) => `<button type="button" class="fsk" data-sticker="${k}" style="--d:${(-i * .45).toFixed(2)}s" aria-label="Sticker, tap to pop">${st(k)}</button>`).join('')}</div>`;
 
 /* ---------- Sound and bounce (engine in fx.js) ---------- */
 let soundOn = store.get('sound', true);
@@ -132,18 +129,27 @@ function slots(date) {
 const wa = (num, text) => `https://wa.me/${num}` + (text ? '?text=' + encodeURIComponent(text) : '');
 const ICONS = {
   back:'<path d="M15 5l-7 7 7 7"/>',
-  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300"/>'
+  search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300"/>',
+  home:'<path d="M3 11l9-7.5 9 7.5"/><path d="M5.5 9.5V20h13V9.5"/>',
+  calendar:'<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+  wallet:'<path d="M17 7V5.5A1.5 1.5 0 0015.5 4H5a2 2 0 000 4h14a1.5 1.5 0 011.5 1.5V19a1.5 1.5 0 01-1.5 1.5H5A2 2 0 013 18V6"/><circle cx="16.5" cy="14" r="1"/>',
+  pin:'<path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17 21h4v-4"/>',
+  chat:'<path d="M20.500 11.500a8.500 8.500 0 01-12.300 7.6L3.500 20.500l1.400-4.700a8.500 8.500 0 1115.600-4.3z"/>',
+  gift:'<rect x="3.500" y="9" width="17" height="11.500" rx="1.5"/><path d="M3.500 13h17M12 9v11.500M12 9C10 9 7.500 8 7.500 6S10.500 3.500 12 9zM12 9c2 0 4.500-1 4.500-3S13.500 3.500 12 9z"/>',
+  bag:'<path d="M5.500 8.500h13l-1 12h-11z"/><path d="M9 11V7a3 3 0 016 0v4"/>'
 };
 const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+const li = n => `<svg class="li" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 const ext = 'target="_blank" rel="noopener"';
-const bar = (title, back = '#home', sk = '') => `<header class="bar"><a href="${back}" aria-label="Back">${icon('back')}</a><h1>${sk ? st(sk) : ''}${esc(title)}</h1></header>`;
+const bar = (title, back = '#home') => `<header class="bar"><a href="${back}" aria-label="Back">${icon('back')}</a><h1>${esc(title)}</h1></header>`;
 const ctl = id => cart[id]
   ? `<span class="step" data-ctl="${id}"><button type="button" data-qty="${id}" data-d="-1" aria-label="Remove one">−</button><b>${cart[id]}</b><button type="button" data-qty="${id}" data-d="1" aria-label="Add one">+</button></span>`
   : `<button type="button" class="add" data-ctl="${id}" data-qty="${id}" data-d="1">Add +</button>`;
 const row = (i, showCat) => `<div class="row"><div><b>${esc(showCat ? i.label : i.short || i.label)}</b><small>${showCat ? esc(i.cat) + ' · ' : ''}${i.was ? `<span class="was">${inr(i.was)}</span>` : ''}${i.from ? 'from ' : ''}${inr(i.price)}</small>${save(i) ? `<span class="savetag">Save ${inr(save(i))}</span>` : ''}</div>${ctl(i.id)}</div>`;
 const packCard = (p, img) => `<article class="pack">${img ? `<img src="img/${img}.jpg" alt="" loading="lazy">` : ''}<div>${save(ITEMS[p.id]) ? `<span class="savetag">Save ${inr(save(ITEMS[p.id]))}</span>` : ''}<h3>${esc(p.name)}</h3><span class="price">${p.old > p.price ? `<s>${inr(p.old)}</s>` : ''}${inr(p.price)}</span><p class="inc">${esc(p.includes)}</p>${ctl(p.id)}</div></article>`;
-const tabStrip = on => `<nav class="tabs" aria-label="Service categories">${TABS.map(t => `<a href="#${t.hash}" class="${t.hash === on ? 'on' : ''}">${st(t.sk)}${esc(t.label)}</a>`).join('')}</nav>`;
-const tabHead = (title, on) => `<div class="stick">${bar(title, '#home', TABS.find(t => t.hash === on)?.sk)}${tabStrip(on)}</div>`;
+const tabStrip = on => `<nav class="tabs" aria-label="Service categories">${TABS.map(t => `<a href="#${t.hash}" class="${t.hash === on ? 'on' : ''}">${esc(t.label)}</a>`).join('')}</nav>`;
+const tabHead = (title, on) => `<div class="stick">${bar(title, '#home')}${tabStrip(on)}</div>`;
 const field = (name, label, value, attrs = '') => `<label class="field">${label}<input name="${name}" value="${esc(value)}" ${attrs}></label>`;
 const timeChip = () => `<span class="chip">${t12(SALON.open)} – ${t12(SALON.close)}</span>`;
 // UPI goes straight from the client's UPI app to the salon: this app never sees or checks the money
@@ -151,7 +157,7 @@ const upiOn = () => Boolean(SALON.upi?.id);
 // paying is offered on every booking still to come, and for a week after the visit
 const payable = b => upiOn() && b.total > 0 && b.status !== 'Cancelled' && b.date >= addDays(nowIST().date, -7);
 const payDue = b => b.status !== 'New' || b.date <= nowIST().date;   // highlighted once confirmed, or on the day
-const payBanner = () => upiOn() ? `<section><a class="paybanner" href="#pay">${st('phone')}<span><b>Payment karein (UPI QR)</b><small>Google Pay · PhonePe · Paytm</small></span><em>›</em></a></section>` : '';
+const payBanner = () => upiOn() ? `<section><a class="paybanner" href="#pay">${li('qr')}<span><b>Payment karein (UPI QR)</b><small>Google Pay · PhonePe · Paytm</small></span><em>›</em></a></section>` : '';
 const visitCard = () => `<div class="card"><h3>${esc(SALON.name)}</h3><p>${esc(SALON.address)}<br>${esc(SALON.landmark)}</p><p class="note">Open all 7 days · ${t12(SALON.open)} – ${t12(SALON.close)}</p>
 <div class="quick"><a href="tel:+91${SALON.phones[0]}">${st('phone')}Call</a><a href="${wa(SALON.whatsapp)}" ${ext}>${st('whatsapp')}WhatsApp</a><a href="${SALON.mapUrl}" ${ext}>${st('maps')}Map</a><a href="https://www.instagram.com/${SALON.instagram}" ${ext}>${st('instagram')}Instagram</a></div>
 <p class="note">${SALON.phones.map(p => `<a href="tel:+91${p}">${p}</a>`).join(' &nbsp;|&nbsp; ')}</p>${upiOn() ? '<a class="btn line" href="#pay">UPI QR se payment</a>' : ''}</div>`;
@@ -199,14 +205,14 @@ const lowest = cat => Math.min(...Object.values(ITEMS).filter(i => i.cat === cat
 function promos() {
   const classic = COMBOPACKS.find(p => p.old > p.price);
   return [
-    ...offers.map(o => ({tag:'Special offer', sk:'party', img:'g3', title:o.title, line:esc(o.details + (o.till ? ` · till ${niceDate(o.till)}` : '')), cta:`<a class="pill" href="${wa(SALON.whatsapp, 'Hello, I want to know about the offer: ' + o.title)}" ${ext}>Ask on WhatsApp</a>`})),
-    {tag:'Bridal packages', sk:'crown', img:'g2', title:'Your big day glow', line:Math.max(...BRIDALS.map(p => save(ITEMS[p.id]))) ? `Save up to ${inr(Math.max(...BRIDALS.map(p => save(ITEMS[p.id]))))}` : `From ${inr(Math.min(...BRIDALS.map(p => p.price)))}`, cta:'<a class="pill" href="#bridal">See packages →</a>'},
-    classic && {tag:'Combo deal', sk:'gift', img:'g7', title:classic.name, line:`<s>${inr(classic.old)}</s> ${inr(classic.price)} · Save ${inr(classic.old - classic.price)}`, cta:ctl(classic.id)},
-    {tag:'Facials', sk:'sparkles', img:'g1', title:'Fresh, glowing skin', line:`Starting ${inr(lowest('Facials & Masks'))}`, cta:'<a class="pill" href="#cat-facials-masks">Book facial →</a>'},
-    {tag:'Makeup', sk:'lipstick', img:'g5', title:'Party & wedding looks', line:`Starting ${inr(lowest('Makeup'))}`, cta:'<a class="pill" href="#cat-makeup">See rates →</a>'}
+    ...offers.map(o => ({tag:'Special offer', img:'g3', title:o.title, line:esc(o.details + (o.till ? ` · till ${niceDate(o.till)}` : '')), cta:`<a class="pill" href="${wa(SALON.whatsapp, 'Hello, I want to know about the offer: ' + o.title)}" ${ext}>Ask on WhatsApp</a>`})),
+    {tag:'Bridal packages', img:'g2', title:'Your big day glow', line:Math.max(...BRIDALS.map(p => save(ITEMS[p.id]))) ? `Save up to ${inr(Math.max(...BRIDALS.map(p => save(ITEMS[p.id]))))}` : `From ${inr(Math.min(...BRIDALS.map(p => p.price)))}`, cta:'<a class="pill" href="#bridal">See packages →</a>'},
+    classic && {tag:'Combo deal', img:'g7', title:classic.name, line:`<s>${inr(classic.old)}</s> ${inr(classic.price)} · Save ${inr(classic.old - classic.price)}`, cta:ctl(classic.id)},
+    {tag:'Facials', img:'g1', title:'Fresh, glowing skin', line:`Starting ${inr(lowest('Facials & Masks'))}`, cta:'<a class="pill" href="#cat-facials-masks">Book facial →</a>'},
+    {tag:'Makeup', img:'g5', title:'Party & wedding looks', line:`Starting ${inr(lowest('Makeup'))}`, cta:'<a class="pill" href="#cat-makeup">See rates →</a>'}
   ].filter(Boolean);
 }
-const promoCard = p => `<article class="promo"><div class="ptext"><small>${p.tag}</small><h2>${esc(p.title)}</h2><p>${p.line}</p>${p.cta}</div><div class="pimg" style="background-image:url(img/${p.img}.jpg)"></div><button type="button" class="bsk" data-sticker="${p.sk}" aria-label="Sticker, tap to pop">${st(p.sk)}</button></article>`;
+const promoCard = p => `<article class="promo"><div class="ptext"><small>${p.tag}</small><h2>${esc(p.title)}</h2><p>${p.line}</p>${p.cta}</div><div class="pimg" style="background-image:url(img/${p.img}.jpg)"></div></article>`;
 const dealCard = i => `<article class="deal"><span class="savetag">Save ${inr(save(i))}</span><h3>${esc(i.label.replace(/^Combo: /, ''))}</h3><small>${esc(i.cat === 'Combo' ? 'Combo package' : i.cat + ' combo')}</small><div class="foot"><span class="price"><s>${inr(i.was)}</s>${inr(i.price)}</span>${ctl(i.id)}</div></article>`;
 const popCard = i => `<article class="pop"><img src="img/${CATS.find(c => c.name === i.cat)?.img}.jpg" alt="" loading="lazy"><b>${esc(i.label)}</b><small>${esc(SHORT[i.cat] || i.cat)}</small><div class="foot"><span>${inr(i.price)}</span>${ctl(i.id)}</div></article>`;
 function nextVisit() {
@@ -214,7 +220,7 @@ function nextVisit() {
   const b = bookings.filter(x => ['New','Confirmed'].includes(x.status) && x.date >= today).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time))[0];
   if (!b) return '<div id="next"></div>';
   const sure = b.status === 'Confirmed', unsent = !b.synced && b.sent === false;
-  return `<div id="next"><section><a class="next ${sure ? 'sure' : ''}" href="#bookings">${st('calendar')}<span><b>${sure ? 'Your slot is confirmed' : unsent ? 'Booking abhi salon ko bheji nahi gayi' : b.synced ? 'Waiting for slot confirmation' : 'Salon will confirm on WhatsApp'}</b><small>${unsent ? 'Yahan se WhatsApp par bhejein · ' : ''}${esc(when(b))}</small></span><em>›</em></a></section></div>`;
+  return `<div id="next"><section><a class="next ${sure ? 'sure' : ''}" href="#bookings">${li('calendar')}<span><b>${sure ? 'Your slot is confirmed' : unsent ? 'Booking abhi salon ko bheji nahi gayi' : b.synced ? 'Waiting for slot confirmation' : 'Salon will confirm on WhatsApp'}</b><small>${unsent ? 'Yahan se WhatsApp par bhejein · ' : ''}${esc(when(b))}</small></span><em>›</em></a></section></div>`;
 }
 function homeBody() {
   const popular = [['Threading','Eyebrows'],['Hair Cut & Spa','Hair Cut with Wash'],['Clean-up','Regular'],['Bleach','Face Bleach'],['Facials & Masks','Fruits Regular'],['Body Waxing','Full Hand (Honey)'],['Manicure & Pedicure','Regular (Mani)']]
@@ -222,20 +228,20 @@ function homeBody() {
   const savers = Object.values(ITEMS).filter(i => save(i) && i.cat !== 'Bridal').sort((a, b) => save(b) - save(a));
   const slides = promos();
   return `${nextVisit()}${spinCard()}
-  <section class="edge"><div class="promos">${slides.map(promoCard).join('')}</div><div class="dots">${slides.map((_, n) => `<i class="${n ? '' : 'on'}"></i>`).join('')}</div></section>
   ${payBanner()}
-  <section><h2>Categories ${st('blossom')}</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"><i>${st(t.sk)}</i></span>${esc(t.label)}</a>`).join('')}</div></section>
-  <section><div class="trust">${[['house','Home service'],['calendar','Open all 7 days'],['heart','Pay after service'],['pin','Near Astha Hospital']].map(([k, t]) => `<div>${st(k)}${t}</div>`).join('')}</div></section>
+  <section class="edge"><div class="promos">${slides.map(promoCard).join('')}</div><div class="dots">${slides.map((_, n) => `<i class="${n ? '' : 'on'}"></i>`).join('')}</div></section>
+  <section><h2>Categories</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"></span>${esc(t.label)}</a>`).join('')}</div></section>
+  <section><div class="trust">${[['home','Home service'],['calendar','Open all 7 days'],['wallet','Pay after service'],['pin','Near Astha Hospital']].map(([k, t]) => `<div>${li(k)}${t}</div>`).join('')}</div></section>
   <div id="install">${installCard()}</div>
-  <section><div class="head"><h2>Save with combos ${st('gift')}</h2><a href="#offers">See all</a></div><div class="hscroll">${savers.map(dealCard).join('')}</div></section>
-  <section><h2>Popular services ${st('star')}</h2><div class="hscroll">${popular.map(popCard).join('')}</div></section>
+  <section><div class="head"><h2>Save with combos</h2><a href="#offers">See all</a></div><div class="hscroll">${savers.map(dealCard).join('')}</div></section>
+  <section><h2>Popular services</h2><div class="hscroll">${popular.map(popCard).join('')}</div></section>
   ${pariCard()}
-  <section><a class="askcard" href="#help">${st('sparkles')}<span><b>Koi sawal? We Care Helper se puchein</b><small>Rate, timing, booking · 24 ghante turant jawab</small></span><em>›</em></a></section>
-  <section><h2>Bridal packages ${st('ring')}</h2><div class="hscroll">${BRIDALS.map((p, n) => packCard(p, ['g3','g2','g5'][n])).join('')}</div></section>
-  <section><h2>How booking works</h2><div class="how"><div>${st('bags')}<b>1. Choose</b><span>Services cart mein daalein</span></div><div>${st('calendar')}<b>2. Request</b><span>Pasand ka time bhejein</span></div><div>${st('girl')}<b>3. Confirm</b><span>Salon khali slot pakka karega</span></div></div></section>
-  <section><h2>Our work ${st('camera')}</h2><div class="shots">${['g2','g3','g5','g7','g1','g6'].map(g => `<button type="button" class="shot" data-zoom="${g}" aria-label="Open photo"><img src="img/${g}.jpg" alt="Work at We Care Salon" loading="lazy"></button>`).join('')}</div></section>
+  <section><a class="askcard" href="#help">${li('chat')}<span><b>Koi sawal? We Care Helper se puchein</b><small>Rate, timing, booking · 24 ghante turant jawab</small></span><em>›</em></a></section>
+  <section><h2>Bridal packages</h2><div class="hscroll">${BRIDALS.map((p, n) => packCard(p, ['g3','g2','g5'][n])).join('')}</div></section>
+  <section><h2>How booking works</h2><div class="how"><div><b>1. Choose</b><span>Services cart mein daalein</span></div><div><b>2. Request</b><span>Pasand ka time bhejein</span></div><div><b>3. Confirm</b><span>Salon khali slot pakka karega</span></div></div></section>
+  <section><h2>Our work</h2><div class="shots">${['g2','g3','g5','g7','g1','g6'].map(g => `<button type="button" class="shot" data-zoom="${g}" aria-label="Open photo"><img src="img/${g}.jpg" alt="Work at We Care Salon" loading="lazy"></button>`).join('')}</div></section>
   <section><a class="insta" href="https://www.instagram.com/${SALON.instagram}" ${ext}>${st('instagram')}<span><b>Follow us on Instagram</b><small>@${SALON.instagram} · new looks and offers</small></span><em>›</em></a></section>
-  <section><h2>Visit us ${st('pin')}</h2>${visitCard()}</section>
+  <section><h2>Visit us</h2>${visitCard()}</section>
   <footer class="brandfoot"><b>We Care Salon</b>Ashiyana, Lucknow · @${SALON.instagram}<div class="footlinks"><a href="#reviews">Write a review</a>${upiOn() ? '<a href="#pay">UPI payment</a>' : ''}<button type="button" data-share>Share the app</button><a href="#privacy">Privacy &amp; booking rules</a></div></footer>`;
 }
 const fold = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -260,11 +266,9 @@ function results() {
 function home() {
   const first = profile.name.trim().split(' ')[0];
   view.innerHTML = `<header class="hero">
-    <div class="twinkles" aria-hidden="true">${[[78, 16, 12, 0], [66, 29, 9, .9], [92, 34, 14, 1.5], [57, 12, 8, .5]].map(([x, y, size, d]) => `<i style="left:${x}%;top:${y}%;font-size:${size}px;animation-delay:${d}s">✦</i>`).join('')}</div>
     <div class="topline"><a class="loc" href="${SALON.mapUrl}" ${ext}>📍 Ashiyana, Lucknow</a><span class="tools">${timeChip()}<button type="button" class="chip" data-sound="" aria-label="Tap sound on or off">${soundLabel()}</button></span></div>
     <h1 class="logo">We Care Salon</h1><p class="tag">&amp; Cosmetology Centre</p>
     <p class="greet">Namaste${first ? ' ' + esc(first) : ''} 🙏 Aaj kya karwana hai?</p>
-    ${floaters(FLOATERS)}
     <label class="search">${icon('search')}<input id="q" type="search" placeholder="Search facial, wax, makeup…" value="${esc(query)}" aria-label="Search services"></label>
   </header><div id="body">${query ? results() : homeBody()}</div>`;
 }
@@ -301,7 +305,7 @@ function combos() {
 }
 function offersView() {
   const threading = Object.values(ITEMS).filter(i => i.cat === 'Threading' && /^(Combo|1 Year)/.test(i.label));
-  view.innerHTML = bar('Offers', '#home', 'gift') +
+  view.innerHTML = bar('Offers', '#home') +
     (offers.length ? `<section><h2>Latest offers</h2>${offers.map(o => `<article class="card"><div class="top"><h3>${esc(o.title)}</h3><span class="price">${o.price ? (/^\d+$/.test(o.price) ? inr(o.price) : esc(o.price)) : ''}</span></div><p>${esc(o.details)}</p>${o.till ? `<small>Valid till ${esc(niceDate(o.till))}</small>` : ''}<a class="btn line" href="${wa(SALON.whatsapp, 'Hello, I want to book the offer: ' + o.title)}" ${ext}>Book on WhatsApp</a></article>`).join('')}</section>` : '') +
     `<section class="list"><h2>Combo offers</h2>${COMBOPACKS.map(p => packCard(p)).join('')}</section>
     <section><h2>Threading offers</h2>${threading.map(i => row(i)).join('')}</section>
@@ -311,13 +315,13 @@ function offersView() {
 /* ---------- Cart and booking ---------- */
 function cartView() {
   const L = lines();
-  if (!L.length) { view.innerHTML = bar('Your Cart', '#home', 'bags') + '<div class="empty">' + floaters(['bags']) + '<p>Your cart is empty.</p><a class="btn" href="#home">Browse services</a></div>'; return; }
+  if (!L.length) { view.innerHTML = bar('Your Cart', '#home') + '<div class="empty">' + '<p>Your cart is empty.</p><a class="btn" href="#home">Browse services</a></div>'; return; }
   const B = bill(), free = B.spin.off ? spinPrize()?.item : '';
   const plus = L.some(i => i.from && !(i.id === free && B.spin.off >= i.price * i.qty)) ? '+' : '';
   const short = OFFER.off > 0 && B.services < OFFER.min ? OFFER.min - B.services : 0;
   const line = (label, value, cls = '') => `<div class="pline ${cls}"><span>${label}</span><span>${value}</span></div>`;
-  view.innerHTML = bar('Your Cart', '#home', 'bags') + `<section>${L.map(i => row(i, true)).join('')}</section>
-    ${short ? `<section><div class="nudge">${st('gift')}<div><b>${inr(short)} aur add karein, ${inr(OFFER.off)} bachayein</b><div class="meter"><i style="width:${Math.round(B.services / OFFER.min * 100)}%"></i></div></div></div></section>` : ''}
+  view.innerHTML = bar('Your Cart', '#home') + `<section>${L.map(i => row(i, true)).join('')}</section>
+    ${short ? `<section><div class="nudge">${li('gift')}<div><b>${inr(short)} aur add karein, ${inr(OFFER.off)} bachayein</b><div class="meter"><i style="width:${Math.round(B.services / OFFER.min * 100)}%"></i></div></div></div></section>` : ''}
     ${SALON.homeService ? `<section><h2>Where?</h2><div class="seg">${['Salon','Home'].map(m => `<button type="button" data-mode="${m}" class="${draft.mode === m ? 'on' : ''}">At ${m}</button>`).join('')}</div>${draft.mode === 'Home' ? '<p class="note">The salon will confirm whether your area is covered and any travel charge.</p>' : ''}</section>` : ''}
     <section><div class="card bill"><h3>Price details</h3>
       ${line(B.saved ? 'Regular price' : 'Service total', inr(B.regular) + plus)}
@@ -327,8 +331,8 @@ function cartView() {
       ${B.spin.gift ? line('🎡 ' + esc(B.spin.label), 'FREE', 'good') : ''}
       ${B.spin.hint ? `<div class="spinhint"><span>🎡 ${esc(B.spin.label)}: ${esc(B.spin.hint)}</span>${ctl(B.spin.add)}</div>` : ''}
       ${line('To pay', inr(B.pay) + plus, 'pay')}
-      ${B.saved ? `<div class="saved">${st('party')}<span>Aap <b>${inr(B.saved)}</b> bacha rahe hain!</span></div>` : ''}
-      <small>Pay after your service, by cash or UPI.</small></div><a class="btn" href="#book">Choose your time</a>${upiOn() ? '<a class="btn line" href="#pay">💳 UPI QR se payment</a>' : ''}</section>`;
+      ${B.saved ? `<div class="saved"><span>Aap <b>${inr(B.saved)}</b> bacha rahe hain!</span></div>` : ''}
+      <small>Pay after your service, by cash or UPI.</small></div><a class="btn" href="#book">Choose your time</a>${upiOn() ? '<a class="btn line" href="#pay">UPI QR se payment</a>' : ''}</section>`;
 }
 function picks() {
   const today = nowIST().date;
@@ -346,10 +350,10 @@ function bookView() {
   const today = nowIST().date;
   if (!draft.date || draft.date < today) draft.date = slots(today).some(s => !s.off) ? today : addDays(today, 1);
   const step = (n, label, cls) => `<span class="${cls}"><b>${cls === 'ok' ? '✓' : n}</b>${label}</span>`;
-  view.innerHTML = bar('Book Appointment', '#cart', 'calendar') + `
+  view.innerHTML = bar('Book Appointment', '#cart') + `
     <div class="steps">${step(1, 'Services', 'ok')}<i></i>${step(2, 'Time', 'on')}<i></i>${step(3, 'Slot confirm', '')}</div>
     <section><h2>Preferred date</h2><div class="dates" id="dates"></div><label class="moredate">📅 Aage ki koi bhi date<input type="date" id="bdate" min="${today}" max="${addDays(today, 365)}"></label></section>
-    <section><h2>Preferred time</h2><div class="times" id="times"></div><p class="hint">${st('calendar')}<span>Yeh aapka pasand ka time hai. Salon khali slot dekh kar time pakka karega.</span></p></section>
+    <section><h2>Preferred time</h2><div class="times" id="times"></div><p class="hint">${li('calendar')}<span>Yeh aapka pasand ka time hai. Salon khali slot dekh kar time pakka karega.</span></p></section>
     <form id="bf" class="card" novalidate>
       ${field('name', 'Your name', profile.name, 'autocomplete="name"')}
       ${field('phone', 'Mobile number', profile.phone, 'type="tel" inputmode="numeric" maxlength="16" autocomplete="tel-national"')}
@@ -415,9 +419,9 @@ const bookingCard = (b, actions = '') => `<article class="card"><div class="top"
 function done() {
   const b = bookings[0];
   if (!b) return home();
-  view.innerHTML = `<div class="done"><div class="tickrow">${floaters(['party'])}<div class="tick">✓</div>${floaters(['gift'])}</div><h1>${b.synced ? 'Request sent! 🎉' : 'One last step ✨'}</h1><p>${b.synced ? 'Now send the details to the salon on WhatsApp.' : 'Send your request on WhatsApp so that the salon receives it.'}</p><p class="note">Neeche wala button dabayein, phir WhatsApp mein <b>Send</b> karein.</p></div>
+  view.innerHTML = `<div class="done"><div class="tickrow"><div class="tick">✓</div></div><h1>${b.synced ? 'Request sent! 🎉' : 'One last step ✨'}</h1><p>${b.synced ? 'Now send the details to the salon on WhatsApp.' : 'Send your request on WhatsApp so that the salon receives it.'}</p><p class="note">Neeche wala button dabayein, phir WhatsApp mein <b>Send</b> karein.</p></div>
     <section><a class="btn pulse" data-sent="${esc(b.id)}" href="${wa(SALON.whatsapp, bookingText(b))}" ${ext}>${b.synced ? 'Send details on WhatsApp' : 'Send booking on WhatsApp'}</a>
-    ${upiOn() && b.total > 0 ? `<a class="btn line" href="#pay-${esc(b.id)}">💳 UPI QR se payment (service ke baad)</a>` : ''}
+    ${upiOn() && b.total > 0 ? `<a class="btn line" href="#pay-${esc(b.id)}">UPI QR se payment (service ke baad)</a>` : ''}
     <ol class="timeline"><li class="ok">Request ${b.synced ? 'sent to the salon' : 'ready to send'}</li><li>Salon checks and confirms your free slot</li><li>Visit and enjoy your glow</li></ol>
     ${bookingCard(b)}<a class="btn line" href="#bookings">My bookings</a></section>`;
 }
@@ -444,8 +448,8 @@ function myBookings() {
   const upcoming = bookings.filter(isLive).sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time));
   const past = bookings.filter(b => !isLive(b));
   const group = (title, list) => list.length ? `<section><h2>${title}</h2>${list.map(b => bookingCard(b, `<div class="acts">${bookingActions(b)}</div>`)).join('')}</section>` : '';
-  view.innerHTML = bar('My Bookings', '#home', 'calendar') + (bookings.length ? group('Upcoming', upcoming) + group('Past & cancelled', past)
-    : '<div class="empty">' + floaters(['haircut']) + '<p>No bookings yet.</p><a class="btn" href="#home">Book a service</a></div>');
+  view.innerHTML = bar('My Bookings', '#home') + (bookings.length ? group('Upcoming', upcoming) + group('Past & cancelled', past)
+    : '<div class="empty">' + '<p>No bookings yet.</p><a class="btn" href="#home">Book a service</a></div>');
 }
 // asks the sheet whether the salon has confirmed the slot (and for which time)
 async function refreshStatus() {
@@ -500,7 +504,7 @@ function payView(id) {
   const more = b ? [/\+$/m.test(b.services) && 'Shuruaati rate hai, final amount salon batayega.', b.mode === 'Home' && 'Travel charge alag ho sakta hai.'].filter(Boolean).join(' ') : '';
   const sent = b ? `${inr(b.total)} ka UPI payment ho gaya hai (booking ${b.id}).` : 'UPI payment ho gaya hai.';
   const from = ['cart','done','account','offers','help','bookings'].includes(shown) ? '#' + shown : b ? '#bookings' : '#home';
-  view.innerHTML = bar('UPI Payment', from, 'phone') + `
+  view.innerHTML = bar('UPI Payment', from) + `
     <section><div class="card paycard">
       ${b ? `<p class="payamt">${inr(b.total)}</p><p class="note">${esc(when(b))} · ${esc(b.id)}${more ? '<br>' + more : ''}</p>` : ''}
       <img src="${esc(u.qr)}" alt="UPI QR: ${esc(u.name)}" width="700" height="700">
@@ -546,7 +550,7 @@ function ask(question) {
   setTimeout(() => { chat.push(helpReply(question)); drawChat(); play('bubble'); }, 500);
 }
 function helpView() {
-  view.innerHTML = bar('We Care Helper', '#home', 'sparkles') + `<section class="chat"><p class="chatnote">Turant jawab, 24 ghante. Yeh automatic helper hai, salon ki rate list se.</p><div id="msgs"></div></section>
+  view.innerHTML = bar('We Care Helper', '#home') + `<section class="chat"><p class="chatnote">Turant jawab, 24 ghante. Yeh automatic helper hai, salon ki rate list se.</p><div id="msgs"></div></section>
     <form id="hf" class="chatbar"><div class="chips">${HELP_CHIPS.map(c => `<button type="button" data-ask="${c}">${c}</button>`).join('')}</div>
     <div class="askrow"><input name="q" placeholder="Apna sawal likhein…" maxlength="200" autocomplete="off" aria-label="Your question" enterkeyhint="send"><button type="submit" aria-label="Send">➤</button></div></form>`;
   drawChat();
@@ -554,15 +558,15 @@ function helpView() {
 
 /* ---------- Account ---------- */
 function account() {
-  view.innerHTML = bar('Account', '#home', 'girl') + `<form id="pf" class="card">
+  view.innerHTML = bar('Account', '#home') + `<form id="pf" class="card">
       ${field('name', 'Your name', profile.name, 'autocomplete="name"')}
       ${field('phone', 'Mobile number', profile.phone, 'type="tel" inputmode="numeric" maxlength="16"')}
       ${field('address', 'Address', profile.address, 'autocomplete="street-address"')}
       <button class="btn" type="submit">Save details</button></form>
     ${spinCard()}
     ${pariCard()}
-    <section><h2>Sound ${st('party')}</h2><div class="card"><button type="button" class="btn line" data-sound="long">${soundLabel(true)}</button></div></section>
-    <section><h2>Salon ${st('pin')}</h2>${visitCard()}</section>
+    <section><h2>Sound</h2><div class="card"><button type="button" class="btn line" data-sound="long">${soundLabel(true)}</button></div></section>
+    <section><h2>Salon</h2>${visitCard()}</section>
     ${isInstalled() ? '' : `<section><h2>Install the app</h2><div class="card"><p>Android: open in Chrome, tap ⋮, then “Add to Home screen”.<br>iPhone: open in Safari, tap Share, then “Add to Home Screen”.</p><button type="button" class="btn line" data-install ${installEvent ? '' : 'hidden'}>Install now</button></div></section>`}
     <section><h2>Share</h2><div class="card"><p>Saheliyon ko We Care app bhejein.</p><button type="button" class="btn line" data-share>Share the app</button></div></section>
     <p class="center"><a href="#privacy">Privacy &amp; booking rules</a></p>
@@ -748,7 +752,7 @@ function welcome() {
   if (store.get('seen', false) || route() !== 'home') return;
   const w = document.createElement('div');
   w.id = 'welcome';
-  w.innerHTML = `<div class="wel" role="dialog" aria-label="Welcome">${doll('wave', 'mid')}${floaters(['lipstick', 'nails', 'massage', 'scissors', 'crown'])}
+  w.innerHTML = `<div class="wel" role="dialog" aria-label="Welcome">${doll('wave', 'mid')}
     <h2>Welcome 🙏</h2><p><b>We Care Salon</b> mein aapka swagat hai. Kuch hi steps mein appointment book karein.</p>
     <button type="button" class="btn" data-go>Shuru karein</button></div>`;
   document.body.appendChild(w);
@@ -773,7 +777,7 @@ function chrome() {
   cartbar.hidden = !n || h.startsWith('pay') || ['cart','book','done','admin','account','privacy','reviews','spin-demo'].includes(h);
   document.body.classList.toggle('has-cart', !cartbar.hidden);
   const B = bill();
-  cartbar.innerHTML = `<span class="sum">${st('bags')}<span><span><b>${inr(B.pay)}</b>${B.saved ? `<s>${inr(B.regular)}</s>` : ''}</span><small>${n} service${n === 1 ? '' : 's'}${B.saved ? ` · You save ${inr(B.saved)}` : ''}</small></span></span><span class="go">View cart →</span>`;
+  cartbar.innerHTML = `<span class="sum">${li('bag')}<span><span><b>${inr(B.pay)}</b>${B.saved ? `<s>${inr(B.regular)}</s>` : ''}</span><small>${n} service${n === 1 ? '' : 's'}${B.saved ? ` · You save ${inr(B.saved)}` : ''}</small></span></span><span class="go">View cart →</span>`;
 }
 let enterTimer;
 function render() {

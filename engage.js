@@ -40,7 +40,7 @@ const pariCard = () => `<section><a class="paricard" href="#reviews">${doll('wav
 
 function reviewsView() {
   stars = 0;
-  view.innerHTML = bar('Reviews', '#home', 'star') + `
+  view.innerHTML = bar('Reviews', '#home') + `
     <section><div class="pari"><div id="paribox">${doll('namaste')}</div><p class="say" id="say"></p></div></section>
     <form id="rf" class="card" novalidate>
       <div class="stars" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-star="${n}" aria-label="${n} star" aria-pressed="false">★</button>`).join('')}</div>
@@ -91,7 +91,7 @@ async function submitReview(form) {
 }
 function reviewThanks(r, saved) {
   const low = r.rating <= 3;
-  view.innerHTML = bar('Reviews', '#home', 'star') + `<div class="done thanks">${doll(low ? 'sorry' : 'happy', 'big')}
+  view.innerHTML = bar('Reviews', '#home') + `<div class="done thanks">${doll(low ? 'sorry' : 'happy', 'big')}
     <h1>${low ? 'Aapke feedback ke liye dhanyavaad' : 'Aapke review ke liye dhanyavaad'} 🙏</h1>
     <p>${low ? 'Hum sudhaar zaroor karenge. ' : ''}${saved ? 'Aapka review salon ko mil gaya.' : 'Aakhri step: WhatsApp par <b>Send</b> dabayein, tabhi review salon tak pahunchega.'}</p></div>
     <section>${saved ? '' : `<a class="btn pulse" href="${wa(SALON.whatsapp, reviewText(r))}" ${ext}>WhatsApp par review bhejein</a>`}
@@ -132,7 +132,7 @@ function giveSpinBack(b) {
 }
 const spinCard = () => {
   const s = liveSpin();
-  return s ? `<section><button type="button" class="coupon" data-usespin>${st('gift')}<span><b>${esc(s.label)}</b><small>Lucky spin offer · ${esc(niceDate(s.till))} tak · code ${esc(s.code)}</small></span><em>›</em></button></section>` : '';
+  return s ? `<section><button type="button" class="coupon" data-usespin>${li('gift')}<span><b>${esc(s.label)}</b><small>Lucky spin offer · ${esc(niceDate(s.till))} tak · code ${esc(s.code)}</small></span><em>›</em></button></section>` : '';
 };
 
 let spinDemo = false, spinning = false;
@@ -254,7 +254,7 @@ function spinFab() {
   if (fab) return;
   fab = document.createElement('button');
   fab.type = 'button'; fab.id = 'spinfab'; fab.dataset.spinopen = '';
-  fab.innerHTML = `${st('gift')}<span>Lucky spin</span>`;
+  fab.innerHTML = `${li('gift')}<span>Lucky spin</span>`;
   document.body.appendChild(fab);
 }
 function startSpin() {
