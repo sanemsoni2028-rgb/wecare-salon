@@ -394,5 +394,9 @@ h2 .st{width:25px;height:25px;margin-left:2px}
 .doc li{margin-bottom:6px}
 .acts a.go{background:var(--sage-d);border-color:var(--sage-d);color:#fff}
 .badge.past{background:#eceeea;color:#55604f}
+.history{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
+.history li{padding:12px 0;border-bottom:1px solid var(--line)}
+.history li:last-child{border-bottom:0;padding-bottom:0}
+.history .note{margin:0 0 8px}
 #offline{background:#fdf0d5;color:#6d4c0d;font-size:12px;font-weight:700;text-align:center;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
 :focus-visible{outline:3px solid #d3a53a;outline-offset:2px}

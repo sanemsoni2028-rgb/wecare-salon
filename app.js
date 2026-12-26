@@ -92,7 +92,7 @@ let query = '';
 let installEvent = null;
 let pw = '';                   // owner password, kept for this browser tab only
 try { pw = sessionStorage.getItem('wc_pw') || ''; } catch { /* ignore */ }
-const owner = {data:null, loading:false, error:'', tab:'Bookings', filter:'New', q:'', pick:null, done:''};
+const owner = {data:null, loading:false, error:'', tab:'Bookings', filter:'New', q:'', pick:null, done:'', open:''};
 
 const lines = () => Object.entries(cart).map(([id, qty]) => ({...ITEMS[id], qty}));
 function bill() {
@@ -529,7 +529,7 @@ function wipeData(button) {
 
 /* ---------- Owner panel ---------- */
 function signOut() {
-  pw = ''; owner.data = null; owner.pick = null; owner.done = '';
+  pw = ''; owner.data = null; owner.pick = null; owner.done = ''; owner.open = '';
   try { sessionStorage.removeItem('wc_pw'); } catch { /* ignore */ }
 }
 const ownerCall = async (op, extra) => {
@@ -605,17 +605,26 @@ function picker(b) {
     <div class="times">${slots(date).map(s => `<button type="button" data-ptime="${s.t}" class="${s.t === time ? 'on' : ''} ${taken[s.t] ? 'busy' : ''}">${t12(s.t)}${taken[s.t] ? `<small>${taken[s.t]} booked</small>` : ''}</button>`).join('')}</div>
     <button type="button" class="btn" data-saveslot="${esc(b.id)}">${time ? 'Confirm ' + t12(time) : 'Time chunein'}</button></div>`;
 }
+// one line in a client's history: when, which services, how much
+const visitRow = b => `<li><div class="top"><b>${esc(when(b))}</b>${badge(b.status)}</div><p class="pre">${esc(b.services)}</p>
+  ${b.address ? `<p class="note">${esc(b.address)}</p>` : ''}${b.note ? `<p class="note">Note: ${esc(b.note)}</p>` : ''}
+  <div class="top"><small>${b.mode === 'Home' ? 'At home' : 'At salon'} · ${esc(b.id)}</small><b>${inr(b.total)}</b></div></li>`;
 function clientCards() {
   const map = {};
   for (const b of owner.data.bookings) {
-    const c = map[b.phone] ||= {phone:String(b.phone).replace(/\D/g, ''), name:b.name, bookings:0, visits:0, spent:0, last:''};
-    c.name = b.name; c.bookings++;
+    const phone = String(b.phone).replace(/\D/g, '');
+    const c = map[phone] ||= {phone, name:b.name, list:[], visits:0, spent:0, last:''};
+    c.name = b.name; c.list.push(b);
     if (b.status === 'Completed') { c.visits++; c.spent += Number(b.total || 0); if (b.date > c.last) c.last = b.date; }
   }
   const q = owner.q.toLowerCase();
   const list = Object.values(map).filter(c => `${c.name} ${c.phone}`.toLowerCase().includes(q)).sort((a, b) => b.spent - a.spent);
-  return list.map(c => `<article class="card"><div class="top"><b>${esc(c.name)}</b><b>${inr(c.spent)}</b></div><small>${esc(c.phone)} · ${c.visits} visit${c.visits === 1 ? '' : 's'} · ${c.bookings} booking${c.bookings === 1 ? '' : 's'}${c.last ? ' · last ' + esc(niceDate(c.last)) : ''}</small>
-    <div class="acts"><a href="${wa('91' + c.phone, `Hello ${c.name}, `)}" ${ext}>WhatsApp</a><a href="tel:+91${c.phone}">Call</a></div></article>`).join('') || '<p class="empty">No clients found.</p>';
+  return list.map(c => {
+    const open = owner.open === c.phone, n = c.list.length;
+    const history = open ? `<ul class="history">${[...c.list].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).map(visitRow).join('')}</ul>` : '';
+    return `<article class="card"><div class="top"><b>${esc(c.name)}</b><b>${inr(c.spent)}</b></div><small>${esc(c.phone)} · ${c.visits} visit${c.visits === 1 ? '' : 's'} · ${n} booking${n === 1 ? '' : 's'}${c.last ? ' · last ' + esc(niceDate(c.last)) : ''}</small>
+    <div class="acts"><button type="button" class="go" data-history="${esc(c.phone)}" aria-expanded="${open}">${open ? 'History band karein ▴' : 'Poori history ▾'}</button><a href="${wa('91' + c.phone, `Hello ${c.name}, `)}" ${ext}>WhatsApp</a><a href="tel:+91${c.phone}">Call</a></div>${history}</article>`;
+  }).join('') || '<p class="empty">No clients found.</p>';
 }
 function ownerView() {
   const head = bar('Owner Panel', '#account');
@@ -782,6 +791,7 @@ document.addEventListener('click', e => {
       else el.disabled = false;
     });
   }
+  else if (d.history !== undefined) { owner.open = owner.open === d.history ? '' : d.history; $('#clients').innerHTML = clientCards(); }
   else if (d.tab) { owner.tab = d.tab; owner.done = ''; ownerView(); boing(`[data-tab="${d.tab}"]`); }
   else if (d.filter) { owner.filter = d.filter; ownerView(); boing(`[data-filter="${d.filter}"]`); }
   else if (d.set) { el.disabled = true; ownerAction('status', {id:d.id, status:d.set}, 'Marked ' + d.set); }
