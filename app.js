@@ -145,10 +145,7 @@ const packCard = (p, img) => `<article class="pack">${img ? `<img src="img/${img
 const tabStrip = on => `<nav class="tabs" aria-label="Service categories">${TABS.map(t => `<a href="#${t.hash}" class="${t.hash === on ? 'on' : ''}">${st(t.sk)}${esc(t.label)}</a>`).join('')}</nav>`;
 const tabHead = (title, on) => `<div class="stick">${bar(title, '#home', TABS.find(t => t.hash === on)?.sk)}${tabStrip(on)}</div>`;
 const field = (name, label, value, attrs = '') => `<label class="field">${label}<input name="${name}" value="${esc(value)}" ${attrs}></label>`;
-function openChip() {
-  const m = nowIST().min, open = m >= toMin(SALON.open) && m < toMin(SALON.close);
-  return `<span class="chip">${open ? 'Open now · till ' + t12(SALON.close) : 'Opens ' + t12(SALON.open)}</span>`;
-}
+const timeChip = () => `<span class="chip">${t12(SALON.open)} – ${t12(SALON.close)}</span>`;
 const visitCard = () => `<div class="card"><h3>${esc(SALON.name)}</h3><p>${esc(SALON.address)}<br>${esc(SALON.landmark)}</p><p class="note">Open all 7 days · ${t12(SALON.open)} – ${t12(SALON.close)}</p>
 <div class="quick"><a href="tel:+91${SALON.phones[0]}">${st('phone')}Call</a><a href="${wa(SALON.whatsapp)}" ${ext}>${st('whatsapp')}WhatsApp</a><a href="${SALON.mapUrl}" ${ext}>${st('maps')}Map</a><a href="https://www.instagram.com/${SALON.instagram}" ${ext}>${st('instagram')}Instagram</a></div>
 <p class="note">${SALON.phones.map(p => `<a href="tel:+91${p}">${p}</a>`).join(' &nbsp;|&nbsp; ')}</p></div>`;
@@ -248,7 +245,7 @@ function home() {
   const first = profile.name.trim().split(' ')[0];
   view.innerHTML = `<header class="hero">
     <div class="twinkles" aria-hidden="true">${[[78, 16, 12, 0], [66, 29, 9, .9], [92, 34, 14, 1.5], [57, 12, 8, .5]].map(([x, y, size, d]) => `<i style="left:${x}%;top:${y}%;font-size:${size}px;animation-delay:${d}s">✦</i>`).join('')}</div>
-    <div class="topline"><a class="loc" href="${SALON.mapUrl}" ${ext}>📍 Ashiyana, Lucknow</a><span class="tools">${openChip()}<button type="button" class="chip" data-sound="" aria-label="Tap sound on or off">${soundLabel()}</button></span></div>
+    <div class="topline"><a class="loc" href="${SALON.mapUrl}" ${ext}>📍 Ashiyana, Lucknow</a><span class="tools">${timeChip()}<button type="button" class="chip" data-sound="" aria-label="Tap sound on or off">${soundLabel()}</button></span></div>
     <h1 class="logo">We Care Salon</h1><p class="tag">&amp; Cosmetology Centre</p>
     <p class="greet">Namaste${first ? ' ' + esc(first) : ''} 🙏 Aaj kya karwana hai?</p>
     ${floaters(FLOATERS)}
@@ -688,8 +685,8 @@ function welcome() {
   const w = document.createElement('div');
   w.id = 'welcome';
   w.innerHTML = `<div class="wel" role="dialog" aria-label="Welcome">${doll('wave', 'mid')}${floaters(['lipstick', 'nails', 'massage', 'scissors', 'crown'])}
-    <h2>Welcome! ✨</h2><p>Book your glow at <b>We Care Salon</b> in a minute. Tap the stickers, they pop!</p>
-    <button type="button" class="btn" data-go>Let’s go</button></div>`;
+    <h2>Welcome 🙏</h2><p><b>We Care Salon</b> mein aapka swagat hai. Kuch hi steps mein appointment book karein.</p>
+    <button type="button" class="btn" data-go>Shuru karein</button></div>`;
   document.body.appendChild(w);
 }
 function closeWelcome(button) {

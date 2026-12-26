@@ -125,8 +125,7 @@ function helpReply(question) {
 
   if (is('duration')) { say('Kitna time lagega yeh service aur aapke baalon ya skin par depend karta hai. Salon se puch lein.'); askSalon(); }
   else if (is('time')) {
-    const m = nowIST().min, open = m >= toMin(SALON.open) && m < toMin(SALON.close);
-    say(`Salon saaton din khula hai, ${t12(SALON.open)} se ${t12(SALON.close)} tak. ${open ? 'Abhi khula hai.' : 'Abhi band hai.'}`);
+    say(`Salon saaton din khula rehta hai, ${t12(SALON.open)} se ${t12(SALON.close)} tak.`);
   }
   if (is('where')) { say(`Salon ka pata:\n${SALON.address}\n${SALON.landmark}`); link('Map par dekhein', SALON.mapUrl); }
   if (is('contact')) { say(`Phone / WhatsApp: ${SALON.phones.join(', ')}`); call(); link('WhatsApp', wa(SALON.whatsapp)); }
@@ -137,7 +136,7 @@ function helpReply(question) {
   }
   if (is('pay')) { say('Payment service ke baad, cash ya UPI se. App mein koi online payment nahi hota. Bridal advance ke baare mein salon se puchein.'); }
   if (is('insta')) { say(`Salon ka kaam Instagram par dekhein: @${SALON.instagram}`); link('Instagram kholein', `https://www.instagram.com/${SALON.instagram}`); }
-  if (is('review')) { say('Aapka review humare liye bahut khaas hai 💕 Neeche dabayein, ek minute lagega.'); link('Review likhein', '#reviews'); }
+  if (is('review')) { say('Aapka review humare liye important hai. Neeche button dabayein, ek minute lagega.'); link('Review likhein', '#reviews'); }
   if (is('spin')) {
     const won = liveSpin();
     say(won ? `Aapka lucky spin offer: ${won.label}, ${niceDate(won.till)} tak (code ${won.code}).`

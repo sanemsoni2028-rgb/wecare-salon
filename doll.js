@@ -1,5 +1,5 @@
 'use strict';
-/* Pari, the We Care doll: our own drawing, made in code, so she is light and works offline.
+/* The We Care doll: our own drawing, made in code, so she is light and works offline.
    doll('namaste' | 'wave' | 'happy' | 'sorry') gives her picture; the little moves are in styles.css. */
 const doll = (() => {
   const skin = '#ffd8bd', line = '#e9b796', hair = '#4a2a20', hairHi = '#6b4032', sage = '#6f9069', sageHi = '#86a880', gold = '#e8b84b', rose = '#e2718c';
@@ -33,7 +33,7 @@ const doll = (() => {
       `<path d="M92 126Q100 119 108 126" fill="none" stroke="#b24a4f" stroke-width="3.2" stroke-linecap="round"/><path class="d-spark" d="M131 110q5 8 0 11q-5-3 0-11Z" fill="#8fd0f4"/>`
   };
 
-  return (pose = 'namaste', cls = '') => `<svg class="doll ${cls}" viewBox="0 0 200 244" role="img" aria-label="Pari, We Care ki gudiya">
+  return (pose = 'namaste', cls = '') => `<svg class="doll ${cls}" viewBox="0 0 200 244" role="img" aria-label="We Care doll">
   <ellipse cx="100" cy="236" rx="52" ry="6" fill="#22362a" opacity=".14"/>
   <g class="d-bob">
     <circle cx="152" cy="50" r="23" fill="${hair}"/><path d="M140 40q12-8 24 2" fill="none" stroke="${hairHi}" stroke-width="3" stroke-linecap="round"/>

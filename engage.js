@@ -1,8 +1,8 @@
 'use strict';
-/* Reviews with Pari the doll, and the one-time lucky spin for a first-time client.
+/* Reviews with the We Care doll, and the one-time lucky spin for a first-time client.
    Loaded before app.js, which calls these functions once the app is running. */
 
-/* ---------- Pari speaks ---------- */
+/* ---------- The doll speaks ---------- */
 const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let typing = 0;
 function pariSays(text) {
@@ -24,19 +24,19 @@ function pariSays(text) {
 let reviews = [];          // only reviews real clients wrote and the salon chose to show
 let stars = 0;
 const REVIEW_TAGS = ['Facial', 'Waxing', 'Threading', 'Hair', 'Makeup', 'Bridal', 'Mani-Pedi', 'Massage'];
-const PARI_ASK = 'Namaste ji! 🙏 Main Pari hoon. Ek minute ho to please apna pyaara sa review de dijiye na 💕';
-const STAR_WORDS = ['Taare dabayein', 'Achha nahi laga', 'Theek nahi tha', 'Theek tha', 'Achha laga', 'Bahut pyaara!'];
-const pariFor = n => n >= 5 ? ['happy', 'Yayyy! 🥳 Aapne to din bana diya! Do shabd bhi likh dijiye na 💕']
-  : n === 4 ? ['happy', 'Arre waah, shukriya ji! 😊 Kya achha laga, thoda batayein na?']
-  : ['sorry', 'Oh! Maaf kijiye ji 🥺 Kya kami rahi? Batayein, hum aur behtar karenge.'];
+const PARI_ASK = 'Namaste 🙏 Aapka experience kaisa raha? Kripya apna review share karein.';
+const STAR_WORDS = ['Star dabakar rating dein', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
+const pariFor = n => n >= 5 ? ['happy', 'Thank you! 😊 Aapko sabse achha kya laga, zaroor batayein.']
+  : n === 4 ? ['happy', 'Thank you! Hum aur behtar kya kar sakte hain?']
+  : ['sorry', 'Maaf kijiye 🙏 Kripya batayein kya kami rahi, hum sudhaar karenge.'];
 const starText = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
 const reviewCard = r => `<article class="card review"><div class="top"><b>${esc(r.name)}</b><span class="gold" aria-label="${r.rating} out of 5 stars">${starText(r.rating)}</span></div>${r.text ? `<p>${esc(r.text)}</p>` : ''}<small>${esc(niceDate(r.date))}</small></article>`;
 const reviewList = () => reviews.length ? reviews.map(reviewCard).join('')
-  : '<p class="note">Yahan salon ke asli clients ke review dikhenge. Pehla review aapka ho sakta hai ✨</p>';
+  : '<p class="note">Yahan hamare clients ke reviews dikhenge.</p>';
 const reviewText = r => [`Review for We Care Salon ${'⭐'.repeat(r.rating)} (${r.rating}/5)`, `Name: ${r.name}`, r.tags && `Service: ${r.tags}`, r.text, r.consent ? 'Aap mera naam aur review app mein dikha sakte hain.' : ''].filter(Boolean).join('\n');
 // a past visit this client has not reviewed from this phone yet
 const reviewDue = () => bookings.find(b => b.status !== 'Cancelled' && b.date < nowIST().date && !store.get('reviews', []).some(r => r.date >= b.date));
-const pariCard = () => `<section><a class="paricard" href="#reviews">${doll('wave', 'mini')}<span><b>${reviewDue() ? 'Aapki visit kaisi rahi?' : 'Salon aaye the?'} 💕</b><small>Ek pyaara sa review dijiye na, please!</small><i class="gold">★★★★★</i></span><em>›</em></a></section>`;
+const pariCard = () => `<section><a class="paricard" href="#reviews">${doll('wave', 'mini')}<span><b>${reviewDue() ? 'Aapki visit kaisi rahi?' : 'Apna experience share karein'}</b><small>Aapka feedback humare liye important hai.</small><i class="gold">★★★★★</i></span><em>›</em></a></section>`;
 
 function reviewsView() {
   stars = 0;
@@ -47,10 +47,10 @@ function reviewsView() {
       <p class="starsay" id="starsay">${STAR_WORDS[0]}</p>
       <div class="chips wrap" role="group" aria-label="Which service">${REVIEW_TAGS.map(t => `<button type="button" data-tag="${t}" aria-pressed="false">${t}</button>`).join('')}</div>
       ${field('name', 'Your name', profile.name, 'autocomplete="name" maxlength="60"')}
-      <label class="field">Apni baat (optional)<textarea name="text" rows="3" maxlength="400" placeholder="Aapko kya achha laga?"></textarea></label>
+      <label class="field">Aapka review (optional)<textarea name="text" rows="3" maxlength="400" placeholder="Aapka experience kaisa raha?"></textarea></label>
       <label class="check"><input type="checkbox" name="consent"> <span>Mera naam aur review app mein dikha sakte hain</span></label>
       <p class="err" id="err" hidden></p>
-      <button class="btn shine" type="submit">Review bhejein 💌</button>
+      <button class="btn shine" type="submit">Review submit karein</button>
     </form>
     <section><h2>Clients ki baatein</h2><div id="rlist">${reviewList()}</div></section>`;
   pariSays(PARI_ASK);
@@ -73,8 +73,8 @@ async function submitReview(form) {
     name:v('name'), text:v('text'), rating:stars, consent:form.elements.consent.checked, date:nowIST().date,
     tags:[...form.querySelectorAll('[data-tag].on')].map(x => x.dataset.tag).join(', ')
   };
-  if (!r.rating) return fail('Pehle taare dabayein ⭐');
-  if (!r.name) return fail('Apna naam likh dijiye.');
+  if (!r.rating) return fail('Kripya pehle rating chunein.');
+  if (!r.name) return fail('Kripya apna naam likhein.');
   let saved = false;
   if (SALON.apiUrl) {
     const button = form.querySelector('[type=submit]');
@@ -82,7 +82,7 @@ async function submitReview(form) {
     try {
       const res = await api({action:'review', ...r, phone:profile.phone});
       if (res.ok) saved = true;
-      else if (res.error && res.error !== 'Unknown request') { button.disabled = false; button.textContent = 'Review bhejein 💌'; return fail(res.error); }
+      else if (res.error && res.error !== 'Unknown request') { button.disabled = false; button.textContent = 'Review submit karein'; return fail(res.error); }
     } catch { /* sheet not reachable: WhatsApp on the next screen */ }
   }
   store.set('reviews', [r, ...store.get('reviews', [])].slice(0, 20));
@@ -92,8 +92,8 @@ async function submitReview(form) {
 function reviewThanks(r, saved) {
   const low = r.rating <= 3;
   view.innerHTML = bar('Reviews', '#home', 'star') + `<div class="done thanks">${doll(low ? 'sorry' : 'happy', 'big')}
-    <h1>${low ? 'Hum aur behtar karenge 🙏' : 'Bahut bahut shukriya! 💚'}</h1>
-    <p>${saved ? 'Aapka review salon ko mil gaya.' : 'Aakhri kadam: WhatsApp par <b>Send</b> dabayein, tabhi review salon tak pahunchega.'}</p></div>
+    <h1>${low ? 'Aapke feedback ke liye dhanyavaad' : 'Aapke review ke liye dhanyavaad'} 🙏</h1>
+    <p>${low ? 'Hum sudhaar zaroor karenge. ' : ''}${saved ? 'Aapka review salon ko mil gaya.' : 'Aakhri step: WhatsApp par <b>Send</b> dabayein, tabhi review salon tak pahunchega.'}</p></div>
     <section>${saved ? '' : `<a class="btn pulse" href="${wa(SALON.whatsapp, reviewText(r))}" ${ext}>WhatsApp par review bhejein</a>`}
     ${SALON.reviewUrl ? `<a class="btn line" href="${esc(SALON.reviewUrl)}" ${ext}>Google par bhi review dein ⭐</a>` : ''}
     <a class="btn line" href="#home">Home par jayein</a></section>`;
@@ -187,7 +187,7 @@ function openWheel() {
   spinShell(`<button type="button" class="shut" data-spinclose aria-label="Close">✕</button>
     <h2>Lucky Spin 🎡</h2><p>Sirf <b>ek baar</b> ka mauka. SPIN dabayein!</p>
     <div class="wheelbox"><i class="pointer" aria-hidden="true"></i>${wheelSvg()}<button type="button" class="spinbtn" data-spingo>SPIN</button></div>
-    <div class="cheer">${doll('wave', 'mini')}<span>Best of luck ji! 🍀</span></div>
+    <div class="cheer">${doll('wave', 'mini')}<span>Best of luck! 🍀</span></div>
     <button type="button" class="later" data-spinclose>Baad mein</button>`);
 }
 const pickPrize = () => {
@@ -236,7 +236,7 @@ function showPrize(prize, result) {
     <p class="code">Code <b>${esc(result.code)}</b></p>
     <p class="fine">${spinDemo ? 'Yeh sirf dikhane ke liye hai.' : 'App se book karte waqt apne aap lag jayega, ya salon par code dikhayein.'}</p>
     <button type="button" class="btn shine" ${spinDemo ? 'data-spinclose>Demo band karein' : 'data-spinuse>Offer use karein'}</button>${spinDemo ? '' : '<button type="button" class="later" data-spinclose>Baad mein</button>'}`
-    : `${doll('sorry', 'mid')}<h2>Better luck next time! 🍀</h2><p>Is baar koi offer nahi nikla ji. Aap phir bhi humare liye bahut khaas hain 💚</p>
+    : `${doll('sorry', 'mid')}<h2>Better luck next time! 🍀</h2><p>Is baar koi offer nahi mila. We Care Salon mein aapka swagat hai.</p>
     <button type="button" class="btn" data-spinclose>${spinDemo ? 'Demo band karein' : 'Theek hai'}</button>`);
   if (won) {
     FX.poppers();
