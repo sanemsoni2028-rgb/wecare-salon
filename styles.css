@@ -400,3 +400,100 @@ h2 .st{width:25px;height:25px;margin-left:2px}
 .history .note{margin:0 0 8px}
 #offline{background:#fdf0d5;color:#6d4c0d;font-size:12px;font-weight:700;text-align:center;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
 :focus-visible{outline:3px solid #d3a53a;outline-offset:2px}
+
+/* ---------- Pari the doll (drawn in doll.js) ---------- */
+.doll{display:block;width:120px;height:auto;stroke:none;fill:initial;overflow:visible;flex:none}
+.doll.big{width:200px;margin:0 auto}
+.doll.mid{width:122px;margin:0 auto}
+.doll.mini{width:82px}
+.d-bob{animation:dbob 3.2s ease-in-out infinite;transform-origin:100px 232px}
+@keyframes dbob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-1.2deg)}}
+.d-eye{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.d-wave{transform-origin:128px 162px;animation:dwave 1.1s ease-in-out infinite}
+@keyframes dwave{0%,100%{transform:rotate(0)}50%{transform:rotate(-13deg)}}
+.d-spark{transform-box:fill-box;transform-origin:center;animation:twinkle 1.8s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.3;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+
+/* ---------- reviews ---------- */
+.paricard{display:flex;align-items:center;gap:10px;background:linear-gradient(120deg,#fff3ea,#fde6ee);border:1px solid #f3cfd8;border-radius:22px;padding:8px 14px 8px 8px;box-shadow:0 8px 20px #b0345a1a}
+.paricard span{flex:1;display:flex;flex-direction:column;gap:1px;line-height:1.35}
+.paricard small{font-size:12px;color:#7a3f50;font-weight:600}
+.paricard em{font-style:normal;font-size:24px;color:#a33d5c}
+.gold{color:#8a6410;font-style:normal;letter-spacing:2px}
+.pari{display:flex;align-items:flex-end;gap:10px}
+.pari .doll{width:128px}
+.say{position:relative;flex:1;min-width:0;min-height:118px;background:#fff;border:1.5px solid #f3cfd8;border-radius:20px;padding:12px 14px;margin-bottom:22px;font-weight:600;box-shadow:0 8px 18px #b0345a14}
+.say::before{content:'';position:absolute;left:-8px;bottom:22px;width:14px;height:14px;background:#fff;border-left:1.5px solid #f3cfd8;border-bottom:1.5px solid #f3cfd8;rotate:45deg}
+.stars{display:flex;justify-content:center;gap:2px}
+.stars button{background:none;border:0;padding:2px 6px;font-size:44px;line-height:1.1;color:#d9d3c3}
+.stars button.on{color:#f0ac12;text-shadow:0 4px 12px #f0ac1266}
+.starsay{text-align:center;font-weight:800;color:var(--sage-d);margin:0 0 12px}
+.chips.wrap{flex-wrap:wrap;overflow:visible}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px;font-weight:600;margin:2px 0}
+.check input{width:20px;height:20px;accent-color:var(--sage-d);flex:none}
+.review p{margin:6px 0}
+.review .gold{white-space:nowrap}
+.thanks{padding-top:18px}
+.thanks .doll{margin-bottom:10px}
+
+/* ---------- lucky spin ---------- */
+#spinbox{position:fixed;inset:0;z-index:55;background:#14241ae0;display:flex;padding:14px;overflow-y:auto}
+.spincard{position:relative;margin:auto;width:100%;max-width:372px;background:linear-gradient(180deg,#fff8ea,#fff);border:2px solid #f0dca8;border-radius:28px;padding:16px 18px 14px;text-align:center;box-shadow:0 30px 60px #0007;animation:pop .45s cubic-bezier(.3,1.8,.5,1)}
+.spincard h2{font-size:24px;margin:4px 0 2px}
+.spincard .field{text-align:left}
+.spincard .shut{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;border:0;background:#0000000d;font-size:15px}
+.later{background:none;border:0;color:var(--muted);font-weight:700;text-decoration:underline;margin-top:8px;padding:6px}
+.fine{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:6px}
+.demo{display:inline-block;background:#8c2546;color:#fff;font-size:10px;font-weight:800;letter-spacing:.12em;border-radius:99px;padding:3px 10px;margin-bottom:6px}
+.wheelbox{position:relative;width:min(292px,100%);aspect-ratio:1;margin:12px auto 4px}
+.wheelbox svg{display:block;width:100%;height:100%;stroke:none;fill:initial;filter:drop-shadow(0 12px 20px #22362a40)}
+.pointer{position:absolute;left:50%;top:-8px;translate:-50% 0;z-index:2;width:0;height:0;border:14px solid transparent;border-top:30px solid #f0ac12;border-bottom:0;filter:drop-shadow(0 3px 3px #0007);transform-origin:50% 0}
+.spinbtn{position:absolute;left:50%;top:50%;translate:-50% -50%;width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 35% 28%,#e8738f,#a3244c 75%);color:#fff;font-weight:800;font-size:17px;letter-spacing:.05em;box-shadow:0 6px 18px #0006;animation:pulse 1.4s ease-in-out infinite}
+.spinbtn:disabled{opacity:1}
+.going .spinbtn{animation:none}
+.going .shut,.going .later{visibility:hidden}
+.bulb{animation:bulb 1s steps(2,start) infinite}
+@keyframes bulb{50%{opacity:.25}}
+.cheer{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700}
+.cheer .doll{width:58px}
+.prize{font:600 27px/1.25 'Playfair Display',serif;color:#a3244c;margin:4px 0}
+.code{display:inline-block;border:2px dashed #c99a3b;border-radius:12px;padding:6px 16px;margin-top:8px;font-weight:600}
+#spinfab{position:fixed;z-index:9;right:max(10px,calc(50% - 230px));bottom:calc(78px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;background:radial-gradient(circle at 35% 30%,#fff1bd,#eab944);border:3px solid #fff;border-radius:22px;padding:6px 9px;font-size:10px;font-weight:800;color:#3d2a04;box-shadow:0 10px 22px #22362a55;animation:fab 2.4s ease-in-out infinite}
+#spinfab .st{width:36px;height:36px}
+.has-cart #spinfab{bottom:calc(146px + env(safe-area-inset-bottom))}
+@keyframes fab{50%{translate:0 -7px}}
+.coupon{display:flex;align-items:center;width:100%;text-align:left;cursor:pointer;gap:12px;background:linear-gradient(120deg,#fff1cc,#ffe3ea);border:2px dashed #c99a3b;border-radius:18px;padding:12px 14px}
+.coupon .st{width:40px;height:40px}
+.coupon span{flex:1;display:flex;flex-direction:column}
+.coupon small{font-size:11.5px;color:#6d4c0d;font-weight:700}
+.coupon em{font-style:normal;font-size:24px}
+.spinhint{font-size:12px;font-weight:700;color:#6d4c0d;background:#fdf0d5;border-radius:10px;padding:8px 10px;margin-top:8px}
+.popper{position:fixed;bottom:9%;width:104px;height:104px;animation:popper 2.1s ease-out forwards}
+.popl{left:0}
+.popr{right:0;scale:-1 1}
+@keyframes popper{0%{transform:translateY(70px) scale(.2) rotate(-25deg);opacity:0}14%{transform:translateY(0) scale(1.4) rotate(8deg);opacity:1}30%{transform:scale(1) rotate(-4deg)}80%{opacity:1}100%{transform:translateY(30px) scale(.8);opacity:0}}
+
+/* ---------- a richer, more polished look ---------- */
+.hero{background:linear-gradient(158deg,#1d3324 0%,#3d5c42 52%,#7c9a75 100%);box-shadow:0 14px 30px #1d33243d}
+.hero .tag{color:#f6dfa0;opacity:1}
+.hero .tag::after{content:'';display:block;width:72px;height:2px;margin-top:7px;border-radius:2px;background:linear-gradient(90deg,#f4d98f,#f4d98f00)}
+.hero .logo{text-shadow:0 4px 18px #0000004d}
+.twinkles i{position:absolute;font-style:normal;color:#f6dfa0;pointer-events:none;animation:twinkle 2.4s ease-in-out infinite}
+.hero .twinkles{position:static}
+section>h2::after,.head>h2::after{content:'';display:block;width:34px;height:3px;margin-top:5px;border-radius:3px;background:linear-gradient(90deg,#b8862b,#efd28a)}
+.btn:not(.line){background:linear-gradient(135deg,#5a7a5c,#2f4a37);border-color:transparent;box-shadow:0 8px 18px #2f4a3738}
+.btn.shine{position:relative;overflow:hidden}
+.btn.shine::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:38%;background:linear-gradient(100deg,#fff0,#ffffff57,#fff0);animation:shine 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,62%{left:-60%}100%{left:130%}}
+.cats img{border:2px solid #fff;box-shadow:0 6px 14px #22362a24}
+.promo{box-shadow:0 12px 24px #1d332438}
+.trust{border-color:#eadfc0;background:linear-gradient(180deg,#fff,#fffaf0)}
+.card,.row,.pack{border-color:#e4eadd;box-shadow:0 6px 18px #22362a0f}
+#nav{border-top:0;border-radius:22px 22px 0 0;box-shadow:0 -10px 28px #1d33241f}
+#nav a.on .st{background:linear-gradient(135deg,#d3e3ce,#f4e7bf)}
+.wel .doll{margin-bottom:4px}
+.wel .floaters .fsk .st{width:34px;height:34px}
+@media (prefers-reduced-motion:reduce){.d-bob,.d-eye,.d-wave,.d-spark,.spinbtn,#spinfab,.bulb,.btn.shine::after,.twinkles i{animation:none}}
+.spinhint{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card small.won{display:block;margin-top:4px;color:#8c2546}

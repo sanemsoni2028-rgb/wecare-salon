@@ -27,14 +27,18 @@ const HEAD = ['ID', 'Token', 'Created', 'Status', 'Name', 'Phone', 'Mode', 'Addr
 const OFFER_HEAD = ['ID', 'Title', 'Details', 'Price', 'Valid till'];
 const STATUSES = ['New', 'Confirmed', 'Completed', 'Cancelled'];
 const RATE_HEAD = ['ID (mat badlein)', 'Category', 'Service', 'Price (yahan badlein)'];
+const REVIEW_HEAD = ['ID', 'Date', 'Name', 'Phone', 'Stars', 'Service', 'Review', 'Client ki ijazat', 'App mein dikhayein (yes)'];
+const SPIN_HEAD = ['Code', 'Date', 'Name', 'Phone', 'Prize', 'Offer'];
 
 function setup() {
   sheet_('Bookings', HEAD);
   sheet_('Offers', OFFER_HEAD);
+  sheet_('Reviews', REVIEW_HEAD);
+  sheet_('Spins', SPIN_HEAD);
 }
 
 function doGet() {
-  return json_({ok: true, offers: offers_(), rates: rates_()});
+  return json_({ok: true, offers: offers_(), rates: rates_(), reviews: reviews_()});
 }
 
 function doPost(e) {
@@ -46,6 +50,8 @@ function doPost(e) {
     if (d.action === 'book') return json_(book_(d, false));
     if (d.action === 'status') return json_(status_(d));
     if (d.action === 'cancel') return json_(cancel_(d));
+    if (d.action === 'review') return json_(review_(d));
+    if (d.action === 'spin') return json_(spin_(d));
     if (d.action === 'admin') return json_(admin_(d));
     return json_({ok: false, error: 'Unknown request'});
   } finally {
@@ -151,7 +157,7 @@ function admin_(d) {
       id: r[0], status: r[3], name: r[4], phone: r[5], mode: r[6], address: r[7],
       date: r[8], time: r[9], services: r[10], total: Number(r[11]) || 0, note: r[12]
     }));
-    return {ok: true, bookings: bookings, offers: offers_()};
+    return {ok: true, bookings: bookings, offers: offers_(), reviews: allReviews_(), spins: spins_()};
   }
   if (d.op === 'status') {
     const sh = sheet_('Bookings', HEAD);
@@ -170,6 +176,14 @@ function admin_(d) {
     return {ok: true};
   }
   if (d.op === 'walkin') return book_(d.booking || {}, true);
+  if (d.op === 'showReview') {
+    const sh = sheet_('Reviews', REVIEW_HEAD);
+    const i = rows_(sh).findIndex(r => r[0] === d.id);
+    if (i < 0) return {ok: false, error: 'Review not found'};
+    if (d.show && rows_(sh)[i][7] !== 'yes') return {ok: false, error: 'The client did not allow this review to be shown.'};
+    sh.getRange(i + 2, 9).setValue(d.show ? 'yes' : '');
+    return {ok: true};
+  }
   if (d.op === 'addOffer') {
     const o = d.offer || {};
     if (!clean_(o.title, 60)) return {ok: false, error: 'Enter the offer name'};
@@ -213,6 +227,66 @@ function addRates_(list) {
     sh.getRange(row, 1, add.length, RATE_HEAD.length).setNumberFormat('@').setValues(add);
   }
   return {ok: true, added: add.length};
+}
+
+function today_() {
+  return Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd');
+}
+
+function phone_(v) {
+  const p = String(v || '').replace(/\D/g, '').slice(-10);
+  return /^[6-9]\d{9}$/.test(p) ? p : '';
+}
+
+// true when this kind of public request has not passed its limit for the hour
+function allow_(kind, limit) {
+  const cache = CacheService.getScriptCache();
+  const key = kind + '-' + Utilities.formatDate(new Date(), TZ, 'yyyyMMddHH');
+  const n = Number(cache.get(key) || 0);
+  if (n >= limit) return false;
+  cache.put(key, String(n + 1), 3600);
+  return true;
+}
+
+function review_(d) {
+  const name = clean_(d.name, 60), stars = Number(d.rating);
+  if (!name || [1, 2, 3, 4, 5].indexOf(stars) < 0) return {ok: false, error: 'Please add your name and stars.'};
+  if (!allow_('reviews', 20)) return {ok: false, error: 'Too many reviews right now. Please try later.'};
+  const sh = sheet_('Reviews', REVIEW_HEAD);
+  write_(sh, sh.getLastRow() + 1, ['RV' + Utilities.getUuid().replace(/-/g, '').slice(0, 8), today_(), name, phone_(d.phone),
+    String(stars), clean_(d.tags, 100), clean_(d.text, 400), d.consent === true ? 'yes' : 'no', '']);
+  return {ok: true};
+}
+
+function allReviews_() {
+  return rows_(sheet_('Reviews', REVIEW_HEAD)).map(r => ({
+    id: r[0], date: r[1], name: r[2], phone: r[3], rating: Number(r[4]) || 0, tags: r[5], text: r[6],
+    consent: r[7] === 'yes', show: String(r[8]).trim().toLowerCase() === 'yes'
+  })).reverse().slice(0, 100);
+}
+
+// What everyone sees: only reviews the client allowed AND the salon chose, with the first name only.
+function reviews_() {
+  if (!SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Reviews')) return [];
+  return allReviews_().filter(r => r.consent && r.show).slice(0, 30)
+    .map(r => ({name: r.name.split(' ')[0], rating: r.rating, text: r.text, date: r.date}));
+}
+
+// One lucky spin for each mobile number: a second try gets the first result back.
+function spin_(d) {
+  const phone = phone_(d.phone);
+  if (!phone || !/^[a-z0-9]{1,20}$/.test(d.prize)) return {ok: false, error: 'Please check your mobile number.'};
+  const sh = sheet_('Spins', SPIN_HEAD);
+  const had = rows_(sh).filter(r => r[3] === phone)[0];
+  if (had) return {ok: true, already: true, code: had[0], date: had[1], prize: had[4]};
+  if (!allow_('spins', 40)) return {ok: false, error: 'Too many spins right now. Please try later.'};
+  const code = 'WCS' + Utilities.getUuid().replace(/-/g, '').slice(0, 5).toUpperCase();
+  write_(sh, sh.getLastRow() + 1, [code, today_(), clean_(d.name, 60), phone, d.prize, clean_(d.label, 80)]);
+  return {ok: true, already: false, code: code, date: today_(), prize: d.prize};
+}
+
+function spins_() {
+  return rows_(sheet_('Spins', SPIN_HEAD)).map(r => ({code: r[0], date: r[1], name: r[2], phone: r[3], label: r[5]}));
 }
 
 function offers_() {

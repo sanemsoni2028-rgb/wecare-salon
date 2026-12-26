@@ -67,7 +67,9 @@ const FX = (() => {
     coin() { tone(1319, 0, .06, 'triangle', .11); tone(1760, .06, .3, 'sine', .11); tone(2637, .07, .14, 'sine', .04); },
     cheer() { tone(vary(520, .03), 0, .09, 'triangle', .1, 700); tone(vary(780, .03), .08, .12, 'triangle', .1, 1050); tone(1318, .18, .26, 'sine', .08); },
     medal() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .35, 'triangle', .11)); },
-    party() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, i * .08, .5, 'triangle', .1)); for (let i = 0; i < 24; i++) noise(.3 + Math.random() * .9, .05, {f:vary(1900, .45), q:.7, v:.13}); }
+    party() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, i * .08, .5, 'triangle', .1)); for (let i = 0; i < 24; i++) noise(.3 + Math.random() * .9, .05, {f:vary(1900, .45), q:.7, v:.13}); },
+    // a party popper: the pop, then a little fanfare and falling crackles
+    blast() { noise(0, .09, {f:900, q:.6, v:.7}); tone(190, 0, .17, 'sine', .25, 60); noise(.04, .28, {f:3400, type:'highpass', v:.17}); [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, .14 + i * .07, .5, 'triangle', .09)); for (let i = 0; i < 34; i++) noise(.2 + Math.random() * 1.3, .04, {f:vary(2600, .5), q:1, v:.12}); }
   };
   function play(name) {
     if (!on || !SND[name]) return;
@@ -121,17 +123,20 @@ const FX = (() => {
     e.querySelector('b').textContent = text; e.querySelector('span').textContent = sub;
     setTimeout(() => e.classList.add('out'), 2600);
   }
-  function confetti(big = 1) {
+  // bits fly out in a circle from the middle, or in a spray when a source has a direction (a)
+  function confetti(big = 1, from = [{x:innerWidth / 2, y:innerHeight * .42}], life = 2600) {
     if (calm()) return;
     const cv = document.getElementById('confetti'), g = cv.getContext('2d'), dpr = devicePixelRatio || 1;
     cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const bits = Array.from({length:Math.round(130 * big)}, (_, i) => {
-      const a = Math.random() * 6.2832, v = 4 + Math.random() * 11 * big;
-      return {x:innerWidth / 2, y:innerHeight * .42, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 6, w:6 + Math.random() * 8, h:4 + Math.random() * 5, r:Math.random() * 6, vr:(Math.random() - .5) * .45, c:COLS[i % COLS.length], round:i % 5 === 0};
-    });
-    const t0 = performance.now();
+    const bits = from.flatMap(s => Array.from({length:Math.round(130 * big / Math.max(1, from.length * .7))}, (_, i) => {
+      const spray = s.a !== undefined;
+      const a = spray ? s.a + rnd(-.38, .38) : Math.random() * 6.2832, v = spray ? rnd(9, 25) : 4 + Math.random() * 11 * big;
+      return {x:s.x, y:s.y, vx:Math.cos(a) * v, vy:Math.sin(a) * v - (spray ? 0 : 6), w:6 + Math.random() * 8, h:4 + Math.random() * 5, r:Math.random() * 6, vr:(Math.random() - .5) * .45, c:COLS[i % COLS.length], round:i % 5 === 0};
+    }));
+    const t0 = performance.now(), mine = cv.dataset.run = String(Number(cv.dataset.run || 0) + 1);
     (function step(t) {
-      const k = Math.max(0, t - t0) / 2600;
+      const k = Math.max(0, t - t0) / life;
+      if (cv.dataset.run !== mine) return;   // a newer burst has taken over the canvas
       g.clearRect(0, 0, innerWidth, innerHeight);
       if (k >= 1) return;
       for (const p of bits) {
@@ -142,6 +147,13 @@ const FX = (() => {
       }
       requestAnimationFrame(step);
     })(t0);
+  }
+  // party poppers blast from both bottom corners, with a burst in the middle
+  function poppers() {
+    if (calm()) return;
+    const W = innerWidth, H = innerHeight;
+    confetti(2, [{x:0, y:H * .9, a:-1.1}, {x:W, y:H * .9, a:-2.04}, {x:W / 2, y:H * .38}], 3400);
+    for (const side of ['popl', 'popr']) add('img', 'popper ' + side, '', 2200).src = 'img/3d/party.webp';
   }
 
   /* the pop: the sticker inside el jumps, throws sparkles and makes its own sound */
@@ -159,5 +171,5 @@ const FX = (() => {
     try { navigator.vibrate?.(10); } catch { /* not supported */ }
   }
 
-  return {play, pop, burst, float, ribbon, confetti, st, setOn:v => { on = v; }};
+  return {play, pop, burst, float, ribbon, confetti, poppers, st, setOn:v => { on = v; }};
 })();

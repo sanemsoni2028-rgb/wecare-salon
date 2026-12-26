@@ -3,7 +3,7 @@
    It runs on the client's phone: no cost, no key, works offline, and it never makes up a price.
    app.js shows the chat; helpReply() here decides what to say. */
 
-const HELP_CHIPS = ['Rate list', 'Timing', 'Address', 'Offers', 'Bridal package', 'Home service', 'Booking kaise karein'];
+const HELP_CHIPS = ['Rate list', 'Timing', 'Address', 'Offers', 'Bridal package', 'Home service', 'Booking kaise karein', 'Review dena hai'];
 
 // the way clients actually type: Hinglish and spelling slips, turned into rate-list words
 const HELP_WORDS = {
@@ -40,6 +40,8 @@ const HELP_INTENTS = {
   offer: / (offer|offers|discount|deal|combo|combos|package|packages|saving|savings) /,
   cheap: / (sasta|sasti|saste|cheap|budget|lowest) /,
   insta: / (insta|instagram|photo|photos|work|portfolio|video|reel) /,
+  review: / (review|reviews|rating|feedback|tareef) /,
+  spin: / (spin|wheel|lucky|coupon) /,
   list: / (list|menu|rates|sab|saari|sari) /,
   complaint: / (complaint|kharab|bekar|refund|shikayat|worst|angry) /,
   safety: / (pregnant|pregnancy|allergy|allergic|infection|burn|rash|rashes|medicine) | skin problem /,
@@ -135,6 +137,15 @@ function helpReply(question) {
   }
   if (is('pay')) { say('Payment service ke baad, cash ya UPI se. App mein koi online payment nahi hota. Bridal advance ke baare mein salon se puchein.'); }
   if (is('insta')) { say(`Salon ka kaam Instagram par dekhein: @${SALON.instagram}`); link('Instagram kholein', `https://www.instagram.com/${SALON.instagram}`); }
+  if (is('review')) { say('Aapka review humare liye bahut khaas hai 💕 Neeche dabayein, ek minute lagega.'); link('Review likhein', '#reviews'); }
+  if (is('spin')) {
+    const won = liveSpin();
+    say(won ? `Aapka lucky spin offer: ${won.label}, ${niceDate(won.till)} tak (code ${won.code}).`
+      : savedSpin() ? 'Aapka lucky spin ho chuka hai. Yeh ek hi baar milta hai.'
+      : WHEEL.on ? 'Pehli baar We Care ID banane wale client ko ek Lucky Spin milta hai, sirf ek baar.'
+      : 'Abhi koi lucky spin chalu nahi hai. Offers yahan dekhein.');
+    link(won ? 'Cart dekhein' : 'Saare offers', won ? '#cart' : '#offers');
+  }
 
   if ((is('offer') || (is('cheap') && !helpServices(words).length)) && !bridal) {
     const lines = offers.map(o => `• ${o.title}${o.details ? ': ' + o.details : ''}`);
@@ -146,7 +157,7 @@ function helpReply(question) {
     link('Saare offers', '#offers');
   }
 
-  const found = bridal || concern || unlisted ? [] : helpServices(words);
+  const found = bridal || concern || unlisted || is('review') || is('spin') ? [] : helpServices(words);
   if (is('cheap')) found.sort((a, b) => a.price - b.price);
   if (found.length && is('safety')) {
     // no "Add +" next to a health question: only a way to the rate list

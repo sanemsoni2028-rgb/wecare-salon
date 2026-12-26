@@ -16,6 +16,21 @@ const SALON = {
   reviewUrl: ''      // Google par review dene ka link (Google Business Profile ho to)
 };
 
+// ---- Lucky spin: pehli baar ID banane wale client ko, sirf ek baar ----
+// on: true = chalu, false = band. Wheel ke hisse yahin badlein. weight = kitni baar aaye (sab barabar = 1).
+// type: 'item' = rate list ki service price rupaye mein (0 = free), 'gift' = salon par free, 'none' = koi offer nahi.
+const WHEEL = {
+  on: true,
+  days: 30,    // offer itne din tak chalega
+  prizes: [
+    {id:'cleanup', lines:['FREE', 'Clean-up'], label:'Free Clean-up', type:'item', item:'clean-up-regular', name:'Regular Clean-up', price:0, weight:1},
+    {id:'massage', lines:['FREE', 'Head Massage'], label:'Free Head Massage', type:'gift', weight:1},
+    {id:'spa', lines:['₹300', 'Hair Spa'], label:'₹1000 wala Hair Spa sirf ₹300 mein', type:'item', item:'hair-cut-spa-hair-spa-matrix', name:'Matrix Hair Spa', price:300, weight:1},
+    {id:'haircut', lines:['FREE', 'Haircut'], label:'Free Haircut', type:'item', item:'hair-cut-spa-wash-cut-hair-cut-starting', name:'Hair Cut', price:0, weight:1},
+    {id:'none', lines:['Better luck', 'next time'], label:'Better luck next time', type:'none', weight:1}
+  ]
+};
+
 // ---- Rates: edit here. [name, price, price, ...] ----
 const CATS = [
  {name:'Threading', img:'threading', tables:[{rows:[['Eyebrows',30],['Forehead',20],['Upper Lip',20],['Chin',20],['Jawline',50],['Side Lock',50],['Combo: Eyebrows + Forehead + Upper Lip',50],['Combo: Eyebrows + Forehead + Upper Lip + Chin',70],['1 Year Membership: Full Face Threading (one-time)',500]]}]},
