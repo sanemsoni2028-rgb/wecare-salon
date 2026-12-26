@@ -18,6 +18,11 @@ const SALON = {
   upi: {id: 'shraddha29111-1@okicici', name: 'Shraddha Soni', qr: 'img/upi-qr.png'}
 };
 
+// ---- Saal bhar free threading pass: ek baar payment, 12 mahine. on: false karein to offer band ----
+// daam rate list ke item se aata hai (Threading > 1 Year Membership)
+const PASS = {on: true, months: 12, item: 'threading-1-year-membership-full-face-threading-one-time',
+  includes: ['आइब्रो', 'फ़ोरहेड (माथा)', 'अपर लिप', 'फुल फेस थ्रेडिंग']};
+
 // ---- Lucky spin: pehli baar ID banane wale client ko, sirf ek baar ----
 // on: true = chalu, false = band. Wheel ke hisse yahin badlein. weight = kitni baar aaye (sab barabar = 1).
 // type: 'item' = rate list ki service price rupaye mein (0 = free), 'gift' = salon par free, 'none' = koi offer nahi.

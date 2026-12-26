@@ -145,6 +145,7 @@ const ext = 'target="_blank" rel="noopener"';
 const bar = (title, back = '#home') => `<header class="bar"><a href="${back}" aria-label="Back">${icon('back')}</a><h1>${esc(title)}</h1></header>`;
 const ctl = id => cart[id]
   ? `<span class="step" data-ctl="${id}"><button type="button" data-qty="${id}" data-d="-1" aria-label="Remove one">−</button><b>${cart[id]}</b><button type="button" data-qty="${id}" data-d="1" aria-label="Add one">+</button></span>`
+  : PASS.on && id === PASS.item ? '<a class="add" href="#pass">देखें ›</a>'
   : `<button type="button" class="add" data-ctl="${id}" data-qty="${id}" data-d="1">Add +</button>`;
 const row = (i, showCat) => `<div class="row"><div><b>${esc(showCat ? i.label : i.short || i.label)}</b><small>${showCat ? esc(i.cat) + ' · ' : ''}${i.was ? `<span class="was">${inr(i.was)}</span>` : ''}${i.from ? 'from ' : ''}${inr(i.price)}</small>${save(i) ? `<span class="savetag">Save ${inr(save(i))}</span>` : ''}</div>${ctl(i.id)}</div>`;
 const packCard = (p, img) => `<article class="pack">${img ? `<img src="img/${img}.jpg" alt="" loading="lazy">` : ''}<div>${save(ITEMS[p.id]) ? `<span class="savetag">Save ${inr(save(ITEMS[p.id]))}</span>` : ''}<h3>${esc(p.name)}</h3><span class="price">${p.old > p.price ? `<s>${inr(p.old)}</s>` : ''}${inr(p.price)}</span><p class="inc">${esc(p.includes)}</p>${ctl(p.id)}</div></article>`;
@@ -228,6 +229,7 @@ function homeBody() {
   const savers = Object.values(ITEMS).filter(i => save(i) && i.cat !== 'Bridal').sort((a, b) => save(b) - save(a));
   const slides = promos();
   return `${nextVisit()}${spinCard()}
+  ${passCard()}
   ${payBanner()}
   <section class="edge"><div class="promos">${slides.map(promoCard).join('')}</div><div class="dots">${slides.map((_, n) => `<i class="${n ? '' : 'on'}"></i>`).join('')}</div></section>
   <section><h2>Categories</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"></span>${esc(t.label)}</a>`).join('')}</div></section>
@@ -293,7 +295,7 @@ function category(id) {
   const c = CATS.find(x => x.id === id);
   if (!c) return home();
   const all = Object.values(ITEMS).filter(i => i.cat === c.name);
-  view.innerHTML = tabHead(c.name, 'cat-' + c.id) + `<div class="coverbox"><img src="img/${c.img}.jpg" alt=""><div><h2>${esc(c.name)}</h2><span>${all.length} services · from ${inr(lowest(c.name))}</span></div></div>` + c.tables.map(t => `<section>${t.title ? `<h2>${esc(t.title)}</h2>` : ''}${t.rows.map(([name], r) => t.cols
+  view.innerHTML = tabHead(c.name, 'cat-' + c.id) + `<div class="coverbox"><img src="img/${c.img}.jpg" alt=""><div><h2>${esc(c.name)}</h2><span>${all.length} services · from ${inr(lowest(c.name))}</span></div></div>` + (c.name === 'Threading' ? passCard() : '') + c.tables.map(t => `<section>${t.title ? `<h2>${esc(t.title)}</h2>` : ''}${t.rows.map(([name], r) => t.cols
     ? `<div class="card multi"><b>${esc(name)}</b><div class="vars">${t.cols.map((v, i) => `<div><span>${esc(v)}</span><em>${inr(ITEMS[t.ids[r][i]].price)}</em>${ctl(t.ids[r][i])}</div>`).join('')}</div></div>`
     : row(ITEMS[t.ids[r][0]])).join('')}</section>`).join('') + (c.note ? `<section><p class="note">${esc(c.note)}</p></section>` : '');
 }
@@ -305,11 +307,32 @@ function combos() {
 }
 function offersView() {
   const threading = Object.values(ITEMS).filter(i => i.cat === 'Threading' && /^(Combo|1 Year)/.test(i.label));
-  view.innerHTML = bar('Offers', '#home') +
+  view.innerHTML = bar('Offers', '#home') + passCard() +
     (offers.length ? `<section><h2>Latest offers</h2>${offers.map(o => `<article class="card"><div class="top"><h3>${esc(o.title)}</h3><span class="price">${o.price ? (/^\d+$/.test(o.price) ? inr(o.price) : esc(o.price)) : ''}</span></div><p>${esc(o.details)}</p>${o.till ? `<small>Valid till ${esc(niceDate(o.till))}</small>` : ''}<a class="btn line" href="${wa(SALON.whatsapp, 'Hello, I want to book the offer: ' + o.title)}" ${ext}>Book on WhatsApp</a></article>`).join('')}</section>` : '') +
     `<section class="list"><h2>Combo offers</h2>${COMBOPACKS.map(p => packCard(p)).join('')}</section>
     <section><h2>Threading offers</h2>${threading.map(i => row(i)).join('')}</section>
     <section class="list"><h2>Bridal packages</h2>${BRIDALS.map(p => packCard(p)).join('')}</section>`;
+}
+
+/* ---------- Saal bhar free threading pass ---------- */
+const passItem = () => PASS.on ? ITEMS[PASS.item] : null;
+const passEnd = date => { const x = new Date(date + 'T00:00:00Z'); x.setUTCMonth(x.getUTCMonth() + PASS.months); return x.toISOString().slice(0, 10); };
+const hiDate = d => new Date(d + 'T00:00:00Z').toLocaleDateString('hi-IN', {timeZone:'UTC', day:'numeric', month:'long', year:'numeric'});
+// a pass bought through this phone that is still running
+const myPass = () => bookings.find(b => b.pass === 'new' && b.status !== 'Cancelled' && passEnd(b.date) >= nowIST().date);
+const passCard = () => passItem() ? `<section><a class="passcard" href="#pass" lang="hi"><span class="ptxt"><small>ख़ास ऑफ़र</small><b>पूरे साल थ्रेडिंग फ्री!</b><span>सिर्फ़ ${inr(passItem().price)} एक बार, फिर जितनी बार चाहें</span><em>अभी बुक करें ›</em></span><img src="img/threading.jpg" alt="थ्रेडिंग"></a></section>` : '';
+function passView() {
+  const item = passItem();
+  if (!item) return home();
+  const mine = myPass(), price = inr(item.price);
+  view.innerHTML = bar('थ्रेडिंग ऑफ़र', '#home') + `<div lang="hi">
+    <div class="passhead"><img src="img/threading.jpg" alt="थ्रेडिंग करवाते हुए"><div><h2>पूरे साल थ्रेडिंग फ्री!</h2><p>सिर्फ़ एक बार ${price}</p></div></div>
+    <section><div class="card"><p>बार-बार पैसे देने की झंझट खत्म! बस <b>एक बार ${price}</b> दीजिए और <b>पूरे एक साल</b> तक थ्रेडिंग मुफ़्त करवाइए। महीने में चाहे जितनी बार आइए, थ्रेडिंग का कोई दूसरा चार्ज नहीं।</p></div></section>
+    <section><h2>क्या-क्या शामिल है</h2><ul class="ticks">${PASS.includes.map(x => `<li>${x}</li>`).join('')}</ul></section>
+    <section><h2>ऑफ़र कैसे लें</h2><ol class="howpass"><li>नीचे बटन दबाकर अपना पहला स्लॉट बुक करें।</li><li>शुरू में बस एक बार ${price} का पेमेंट करें, सैलून पर${upiOn() ? ' या UPI QR से' : ''}।</li><li>फिर साल भर हर बार सिर्फ़ स्लॉट बुक करें और आ जाइए।</li></ol></section>
+    <section>${mine ? `<p class="note">आपका पास: <b>${esc(mine.id)}</b> · ${hiDate(passEnd(mine.date))} तक${mine.status === 'New' ? ' (सैलून की पुष्टि बाकी)' : ''}</p><a class="btn" href="#pass-visit">फ्री थ्रेडिंग स्लॉट बुक करें</a><a class="btn line" href="#pass-new">किसी और के लिए नया पास लें</a>`
+      : `<a class="btn pulse" href="#pass-new">${price} में पास लें · स्लॉट बुक करें</a><a class="btn line" href="#pass-visit">पास पहले से है? फ्री स्लॉट बुक करें</a>`}
+    <p class="note">पास 1 साल (12 महीने) के लिए है। पेमेंट मिलने पर पास चालू होता है और हर स्लॉट की पुष्टि सैलून करता है।</p></section></div>`;
 }
 
 /* ---------- Cart and booking ---------- */
@@ -345,23 +368,26 @@ function picks() {
   $('#bdate').value = draft.date;
   $('#times').innerHTML = slots(draft.date).map(s => `<button type="button" data-time="${s.t}" ${s.off ? 'disabled' : ''} class="${s.t === draft.time ? 'on' : ''}">${t12(s.t)}</button>`).join('');
 }
-function bookView() {
-  if (!count()) { location.replace('#cart'); return; }
+function bookView(kind = '') {   // '' = cart, 'new' = buy the pass, 'visit' = free visit on a pass
+  const pass = kind ? passItem() : null, mode = kind ? 'Salon' : draft.mode;
+  if (kind && !pass) return home();
+  if (!kind && !count()) { location.replace('#cart'); return; }
   const today = nowIST().date;
   if (!draft.date || draft.date < today) draft.date = slots(today).some(s => !s.off) ? today : addDays(today, 1);
   const step = (n, label, cls) => `<span class="${cls}"><b>${cls === 'ok' ? '✓' : n}</b>${label}</span>`;
-  view.innerHTML = bar('Book Appointment', '#cart') + `
-    <div class="steps">${step(1, 'Services', 'ok')}<i></i>${step(2, 'Time', 'on')}<i></i>${step(3, 'Slot confirm', '')}</div>
-    <section><h2>Preferred date</h2><div class="dates" id="dates"></div><label class="moredate">📅 Aage ki koi bhi date<input type="date" id="bdate" min="${today}" max="${addDays(today, 365)}"></label></section>
-    <section><h2>Preferred time</h2><div class="times" id="times"></div><p class="hint">${li('calendar')}<span>Yeh aapka pasand ka time hai. Salon khali slot dekh kar time pakka karega.</span></p></section>
-    <form id="bf" class="card" novalidate>
-      ${field('name', 'Your name', profile.name, 'autocomplete="name"')}
-      ${field('phone', 'Mobile number', profile.phone, 'type="tel" inputmode="numeric" maxlength="16" autocomplete="tel-national"')}
-      ${draft.mode === 'Home' ? field('address', 'Home address', profile.address, 'autocomplete="street-address"') : ''}
-      ${field('note', 'Note (optional)', draft.note, 'maxlength="200"')}
-      <p class="note">Your details are used only for your booking. If your plan changes, please cancel at least 2 hours before.</p>
+  view.innerHTML = (kind ? bar(kind === 'new' ? 'थ्रेडिंग पास' : 'फ्री थ्रेडिंग स्लॉट', '#pass') : bar('Book Appointment', '#cart')) + `
+    <div class="steps">${step(1, kind ? 'Pass' : 'Services', 'ok')}<i></i>${step(2, 'Time', 'on')}<i></i>${step(3, 'Slot confirm', '')}</div>
+    ${kind ? `<section><div class="card passsum" lang="hi"><b>${kind === 'new' ? 'पूरे साल थ्रेडिंग पास' : 'पास वाली थ्रेडिंग'}</b><span>${kind === 'new' ? inr(pass.price) + ' · एक बार' : 'फ्री · ₹0'}</span><small>${PASS.includes.join(' · ')}</small></div></section>` : ''}
+    <section><h2>${kind ? 'दिन चुनें' : 'Preferred date'}</h2><div class="dates" id="dates"></div><label class="moredate">📅 ${kind ? 'आगे की कोई भी तारीख़' : 'Aage ki koi bhi date'}<input type="date" id="bdate" min="${today}" max="${addDays(today, 365)}"></label></section>
+    <section><h2>${kind ? 'समय चुनें' : 'Preferred time'}</h2><div class="times" id="times"></div><p class="hint">${li('calendar')}<span>${kind ? 'सैलून खाली स्लॉट देखकर समय पक्का करेगा।' : 'Yeh aapka pasand ka time hai. Salon khali slot dekh kar time pakka karega.'}</span></p></section>
+    <form id="bf" class="card" data-kind="${kind}" novalidate>
+      ${field('name', kind ? 'आपका नाम' : 'Your name', profile.name, 'autocomplete="name"')}
+      ${field('phone', kind ? 'मोबाइल नंबर' : 'Mobile number', profile.phone, 'type="tel" inputmode="numeric" maxlength="16" autocomplete="tel-national"')}
+      ${mode === 'Home' ? field('address', 'Home address', profile.address, 'autocomplete="street-address"') : ''}
+      ${field('note', kind ? 'कोई बात लिखनी हो तो' : 'Note (optional)', draft.note, 'maxlength="200"')}
+      <p class="note">${kind ? 'आपकी जानकारी सिर्फ़ आपकी बुकिंग के लिए है। प्लान बदले तो कम से कम 2 घंटे पहले कैंसल करें।' : 'Your details are used only for your booking. If your plan changes, please cancel at least 2 hours before.'}</p>
       <p class="err" id="err" hidden></p>
-      <button class="btn" type="submit" id="go">Send booking request · ${inr(bill().pay)}</button>
+      <button class="btn" type="submit" id="go">${kind === 'new' ? `स्लॉट बुक करें · ${inr(pass.price)}` : kind === 'visit' ? 'फ्री स्लॉट बुक करें' : `Send booking request · ${inr(bill().pay)}`}</button>
     </form>`;
   picks();
 }
@@ -370,10 +396,12 @@ async function submitBooking(form) {
   const name = v('name'), phone = v('phone').replace(/\D/g, '').slice(-10), address = v('address');
   const fail = m => { const e = $('#err'); e.textContent = m; e.hidden = false; };
   const need = (field, m) => { form.elements[field].focus(); fail(m); };
+  const kind = form.dataset.kind || '', pass = kind ? passItem() : null, mine = kind === 'visit' ? myPass() : null, mode = kind ? 'Salon' : draft.mode;
+  if (mine && draft.date > passEnd(mine.date)) return fail(`आपका पास ${hiDate(passEnd(mine.date))} तक है। उससे पहले की तारीख़ चुनें।`);
   if (!draft.time || slots(draft.date).find(s => s.t === draft.time)?.off !== false) { $('#times').scrollIntoView({block:'center', behavior:'smooth'}); return fail('Please choose a time slot.'); }
   if (!name) return need('name', 'Please enter your name.');
   if (!/^[6-9]\d{9}$/.test(phone)) return need('phone', 'Please enter a valid 10-digit mobile number.');
-  if (draft.mode === 'Home' && !address) return need('address', 'Please enter your home address.');
+  if (mode === 'Home' && !address) return need('address', 'Please enter your home address.');
   profile = {name, phone, address:address || profile.address};
   store.set('profile', profile);
   const B = bill();
@@ -384,6 +412,9 @@ async function submitBooking(form) {
     coupon:B.spin.off || B.spin.gift ? savedSpin().code : '',
     total:B.pay, saved:B.saved, note:v('note'), items:{...cart}
   };
+  if (kind) Object.assign(b, {mode:'Salon', address:'', pass:kind, coupon:'', saved:0, items:{}, total:kind === 'new' ? pass.price : 0,
+    services:kind === 'new' ? `NEW Threading Pass: 1 saal free threading (Eyebrows, Forehead, Upper Lip, Full Face) - ek baar ${inr(pass.price)}`
+      : `Threading Pass visit (FREE): Eyebrows, Forehead, Upper Lip, Full Face - ${mine ? 'Pass ID ' + mine.id : 'pass pehle se hai, mobile number se check karein'}`});
   if (SALON.apiUrl) {
     const go = $('#go'), label = go.textContent;
     go.disabled = true; go.textContent = 'Sending…';
@@ -396,17 +427,18 @@ async function submitBooking(form) {
   bookings = [b, ...bookings].slice(0, 30);
   store.set('bookings', bookings);
   if (b.coupon) store.set('spin', {...savedSpin(), used:true});
-  cart = {}; store.set('cart', cart);
+  if (!kind) { cart = {}; store.set('cart', cart); }
   draft = {mode:draft.mode, date:'', time:'', note:''};
   location.replace('#done');
   setTimeout(() => {
     FX.ribbon(b.synced ? 'REQUEST SENT' : 'ALMOST DONE', b.synced ? 'Salon aapka slot pakka karega' : 'Send it on WhatsApp');
     FX.confetti();
-    play('party');
+    play('booked');
+    try { navigator.vibrate?.([150, 80, 150, 80, 300]); } catch { /* not supported */ }
   }, 200);
 }
 const bookingText = b => ['Hello We Care Salon, I would like to book an appointment.', `Booking ID: ${b.id}`, `Name: ${b.name}`, `Mobile: ${b.phone}`, `Preferred time: ${when(b)}`,
-  b.mode === 'Home' ? `At home: ${b.address}` : 'At the salon', b.services, `Total: ${inr(b.total)}`, b.saved && `You save: ${inr(b.saved)}`, b.note && `Note: ${b.note}`, 'Please confirm my slot.'].filter(Boolean).join('\n');
+  b.mode === 'Home' ? `At home: ${b.address}` : 'At the salon', b.services, b.pass === 'visit' ? 'Total: FREE (threading pass)' : `Total: ${inr(b.total)}`, b.saved && `You save: ${inr(b.saved)}`, b.note && `Note: ${b.note}`, 'Please confirm my slot.'].filter(Boolean).join('\n');
 function calendarLink(b) {
   const stamp = m => b.date.replace(/-/g, '') + 'T' + hhmm(m).replace(':', '') + '00';
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent('We Care Salon appointment') +
@@ -415,13 +447,15 @@ function calendarLink(b) {
 const badge = (status, label) => `<span class="badge ${String(status).toLowerCase()}">${esc(label || status)}</span>`;
 const customerBadge = b => ['New','Confirmed'].includes(b.status) && b.date < nowIST().date ? badge('Past')
   : badge(b.status, b.status === 'New' ? (b.synced ? 'Slot pending' : b.sent === false ? 'Bheji nahi' : 'Via WhatsApp') : b.status === 'Confirmed' ? 'Slot confirmed' : b.status);
-const bookingCard = (b, actions = '') => `<article class="card"><div class="top"><b>${esc(when(b))}</b>${customerBadge(b)}</div><small>${b.status === 'New' ? 'Preferred time · ' : ''}${esc(b.id)} · ${b.mode === 'Home' ? 'At home' : 'At salon'}</small><p class="pre">${esc(b.services)}</p><div class="top"><span>Total</span><b>${inr(b.total)}</b></div>${b.saved ? `<p class="yousaved">You saved ${inr(b.saved)} 🎉</p>` : ''}${actions}</article>`;
+const bookingCard = (b, actions = '') => `<article class="card"><div class="top"><b>${esc(when(b))}</b>${customerBadge(b)}</div><small>${b.status === 'New' ? 'Preferred time · ' : ''}${esc(b.id)} · ${b.mode === 'Home' ? 'At home' : 'At salon'}</small><p class="pre">${esc(b.services)}</p><div class="top"><span>Total</span><b>${b.pass === 'visit' ? 'FREE' : inr(b.total)}</b></div>${b.saved ? `<p class="yousaved">You saved ${inr(b.saved)} 🎉</p>` : ''}${actions}</article>`;
 function done() {
   const b = bookings[0];
   if (!b) return home();
+  const other = SALON.phones.find(p => '91' + p !== SALON.whatsapp);
   view.innerHTML = `<div class="done"><div class="tickrow"><div class="tick">✓</div></div><h1>${b.synced ? 'Request sent! 🎉' : 'One last step ✨'}</h1><p>${b.synced ? 'Now send the details to the salon on WhatsApp.' : 'Send your request on WhatsApp so that the salon receives it.'}</p><p class="note">Neeche wala button dabayein, phir WhatsApp mein <b>Send</b> karein.</p></div>
     <section><a class="btn pulse" data-sent="${esc(b.id)}" href="${wa(SALON.whatsapp, bookingText(b))}" ${ext}>${b.synced ? 'Send details on WhatsApp' : 'Send booking on WhatsApp'}</a>
-    ${upiOn() && b.total > 0 ? `<a class="btn line" href="#pay-${esc(b.id)}">UPI QR se payment (service ke baad)</a>` : ''}
+    ${other ? `<a class="btn line" data-sent="${esc(b.id)}" href="${wa('91' + other, bookingText(b))}" ${ext}>Dusre number (${other}) par bhi bhejein</a>` : ''}
+    ${upiOn() && b.total > 0 ? `<a class="btn line" href="#pay-${esc(b.id)}">${b.pass === 'new' ? `${inr(b.total)} UPI QR se pay karein` : 'UPI QR se payment (service ke baad)'}</a>` : ''}
     <ol class="timeline"><li class="ok">Request ${b.synced ? 'sent to the salon' : 'ready to send'}</li><li>Salon checks and confirms your free slot</li><li>Visit and enjoy your glow</li></ol>
     ${bookingCard(b)}<a class="btn line" href="#bookings">My bookings</a></section>`;
 }
@@ -516,7 +550,7 @@ function payView(id) {
       <li>Apna UPI app kholein (Google Pay, PhonePe, Paytm…).</li>
       <li>UPI ID paste karein, ya “Scan QR” mein gallery se save kiya hua QR chunein.</li>
       <li>Naam <b>${esc(u.name)}</b> dikhe, tabhi Pay dabayein.</li>
-    </ol><p class="note">Payment service ke baad karein. Advance tabhi dein jab salon khud maange.</p></div></section>
+    </ol><p class="note">${b?.pass === 'new' ? 'Threading pass ka payment shuru mein ek baar hota hai.' : 'Payment service ke baad karein. Advance tabhi dein jab salon khud maange.'}</p></div></section>
     <section><a class="btn line" href="${wa(SALON.whatsapp, `Hello We Care Salon, ${sent} Screenshot saath mein bhej rahe hain.`)}" ${ext}>Payment screenshot WhatsApp par bhejein</a><p class="note" style="text-align:center">WhatsApp khulne par 📎 dabakar screenshot jodein.</p></section>`;
 }
 async function copyUpi() {
@@ -604,8 +638,45 @@ function wipeData(button) {
   toast('Is phone se aapka data hata diya');
 }
 
+/* ---------- Booking alarm on the salon's own phone ---------- */
+// rings like a delivery app while the app is open on that phone; needs the Google Sheet, which carries the bookings
+const alarm = {on:false, seen:new Set(), list:[], timer:0, beat:0, stop:0, lock:null};
+async function keepAwake() { try { alarm.lock = await navigator.wakeLock?.request('screen'); } catch { /* not supported */ } }
+function setAlarm(on) {
+  alarm.on = on; clearInterval(alarm.timer);
+  if (on) {
+    FX.ring();   // phones only allow sound after a tap: this tap switches it on
+    alarm.seen = new Set((owner.data?.bookings || []).map(b => b.id));
+    alarm.timer = setInterval(refreshOwner, 20000);
+    keepAwake();
+    try { if (window.Notification?.permission === 'default') Notification.requestPermission(); } catch { /* not supported */ }
+  } else { alarm.lock?.release().catch(() => {}); alarm.lock = null; stopRinging(); }
+}
+function ringFor(list) {
+  if (!alarm.on) return;
+  const fresh = list.filter(b => b.status === 'New' && !alarm.seen.has(b.id));
+  list.forEach(b => alarm.seen.add(b.id));
+  if (fresh.length) startRinging(fresh);
+}
+function startRinging(fresh) {
+  alarm.list = [...fresh, ...alarm.list];
+  let box = $('#alarmbox');
+  if (!box) { box = document.createElement('div'); box.id = 'alarmbox'; document.body.appendChild(box); }
+  box.innerHTML = `<div class="card" role="alertdialog" aria-label="Nayi booking"><div class="bellbig">🔔</div><h2>Nayi booking!</h2>${alarm.list.map(b => `<p><b>${esc(b.name)}</b> · ${esc(b.phone)}<br>${esc(when(b))}<br><small>${esc(b.services)}</small></p>`).join('')}<button type="button" class="btn" data-alarmok>Dekh liya (ghanti band)</button></div>`;
+  const beat = () => { FX.ring(); try { navigator.vibrate?.([500, 250, 500]); } catch { /* not supported */ } };
+  clearInterval(alarm.beat); clearTimeout(alarm.stop);
+  beat(); alarm.beat = setInterval(beat, 2200);
+  alarm.stop = setTimeout(() => clearInterval(alarm.beat), 120000);
+  // a phone notification too, if allowed
+  if (window.Notification?.permission === 'granted') navigator.serviceWorker?.ready
+    .then(r => r.showNotification('Nayi booking!', {body:`${fresh[0].name} · ${when(fresh[0])}`, tag:'wecare-booking', renotify:true, vibrate:[500, 250, 500]})).catch(() => {});
+}
+function stopRinging() { clearInterval(alarm.beat); clearTimeout(alarm.stop); alarm.list = []; $('#alarmbox')?.remove(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && alarm.on) keepAwake(); });
+
 /* ---------- Owner panel ---------- */
 function signOut() {
+  if (alarm.on) setAlarm(false);
   pw = ''; owner.data = null; owner.pick = null; owner.done = ''; owner.open = '';
   try { sessionStorage.removeItem('wc_pw'); } catch { /* ignore */ }
 }
@@ -634,6 +705,7 @@ async function ownerAction(op, extra, message) {
     await ownerCall(op, extra);
     const r = await ownerCall('list');
     owner.data = r; offers = r.offers;
+    ringFor(r.bookings);
     toast(message);
   } catch (e) { toast(e.message); return false; }
   if (route() === 'admin') ownerView();
@@ -642,17 +714,18 @@ async function ownerAction(op, extra, message) {
 // new bookings appear on their own, with a sound, while the owner panel is open
 async function refreshOwner() {
   const before = owner.data;
-  if (route() !== 'admin' || !pw || !before || owner.polling || document.hidden) return;
+  if (!pw || !before || owner.polling || (!alarm.on && (route() !== 'admin' || document.hidden))) return;
   owner.polling = true;
   try {
     const r = await ownerCall('list');
+    ringFor(r.bookings);
     if (owner.data !== before) return;   // already reloaded by a button meanwhile
     const known = new Set(before.bookings.map(b => b.id));
     const fresh = r.bookings.filter(b => b.status === 'New' && !known.has(b.id));
     const changed = JSON.stringify(r) !== JSON.stringify(before);
     owner.data = r; offers = r.offers;
     if (changed && route() === 'admin' && ['Bookings','Clients','Reviews'].includes(owner.tab) && document.activeElement?.tagName !== 'INPUT') ownerView();
-    if (fresh.length) { play('party'); toast(`New booking: ${fresh[0].name}`); try { navigator.vibrate?.(200); } catch { /* not supported */ } }
+    if (fresh.length && !alarm.on) { play('party'); toast(`New booking: ${fresh[0].name}`); try { navigator.vibrate?.(200); } catch { /* not supported */ } }
   } catch (e) {
     if (e.message === 'Wrong password') { signOut(); if (route() === 'admin') ownerView(); }
   } finally { owner.polling = false; }
@@ -708,7 +781,7 @@ ${won ? `<small class="won">🎡 Lucky spin: ${esc(won.label)} · ${esc(won.code
 function ownerView() {
   const head = bar('Owner Panel', '#account');
   if (!SALON.apiUrl) {
-    view.innerHTML = head + '<section><div class="card"><h3>Pehle Google Sheet jodni hogi</h3><p>Is panel mein bookings aur client ki details aapki apni free Google Sheet se aati hain. Sheet judne tak bookings aapke WhatsApp par aati rahengi.</p></div></section>';
+    view.innerHTML = head + '<section><div class="card"><h3>Pehle Google Sheet jodni hogi</h3><p>Is panel mein bookings aur client ki details aapki apni free Google Sheet se aati hain. Sheet judne tak bookings aapke WhatsApp par aati rahengi.</p></div><div class="card alarmcard"><b>🔔 Booking alarm</b><p class="note">Sheet judne ke baad yahan alarm chalu hoga: nayi booking aate hi ghanti bajegi. Awaaz abhi sun sakti hain.</p><button type="button" class="btn line" data-alarmtest>Alarm ki awaaz sunein</button></div></section>';
     return;
   }
   if (!pw) {
@@ -743,7 +816,8 @@ function ownerView() {
   }
   const given = all.find(b => b.id === owner.done);
   const okbox = given ? `<div class="card okbox"><b>✓ ${esc(given.name)}: ${esc(when(given))}</b><p class="note">Slot save ho gaya. Ab client ko batayein.</p><a class="btn" href="${wa('91' + String(given.phone).replace(/\D/g, ''), ownerText(given))}" ${ext}>Send confirmation on WhatsApp</a></div>` : '';
-  view.innerHTML = head + `<section><div class="stats">${stats.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div></section>
+  const alarmCard = `<div class="card alarmcard ${alarm.on ? 'on' : ''}"><b>🔔 Booking alarm ${alarm.on ? 'CHALU hai' : 'band hai'}</b><p class="note">${alarm.on ? 'Nayi booking aate hi ghanti bajegi. Is phone par app khuli rakhein, charger laga rahe to behtar.' : 'Chalu karein: nayi booking aate hi is phone par zor se ghanti bajegi.'}</p><button type="button" class="btn ${alarm.on ? 'line' : ''}" data-alarm="${alarm.on ? '' : '1'}">${alarm.on ? 'Alarm band karein' : 'Alarm chalu karein'}</button></div>`;
+  view.innerHTML = head + `<section>${alarmCard}<div class="stats">${stats.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div></section>
     <section>${chips(['Bookings','Clients','Reviews','Offers','Rates','Walk-in'], owner.tab, 'tab', 'wrap')}${okbox}${body}<div class="acts"><button type="button" data-refresh>Refresh</button><button type="button" data-logout>Log out</button></div></section>`;
 }
 
@@ -768,13 +842,13 @@ function closeWelcome(button) {
 
 /* ---------- Routing and events ---------- */
 const route = () => location.hash.slice(1) || 'home';
-const VIEWS = {home, reviews:reviewsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy};
+const VIEWS = {home, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy};
 function chrome() {
   const h = route();
-  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || ['bridal','combos','reviews','spin-demo','pay'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
+  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','reviews','spin-demo','pay'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + section));
   const cartbar = $('#cartbar'), n = count();
-  cartbar.hidden = !n || h.startsWith('pay') || ['cart','book','done','admin','account','privacy','reviews','spin-demo'].includes(h);
+  cartbar.hidden = !n || h.startsWith('pay') || h.startsWith('pass') || ['cart','book','done','admin','account','privacy','reviews','spin-demo'].includes(h);
   document.body.classList.toggle('has-cart', !cartbar.hidden);
   const B = bill();
   cartbar.innerHTML = `<span class="sum">${li('bag')}<span><span><b>${inr(B.pay)}</b>${B.saved ? `<s>${inr(B.regular)}</s>` : ''}</span><small>${n} service${n === 1 ? '' : 's'}${B.saved ? ` · You save ${inr(B.saved)}` : ''}</small></span></span><span class="go">View cart →</span>`;
@@ -877,6 +951,7 @@ document.addEventListener('click', e => {
   }
   else if (d.again) {
     const b = bookings.find(x => x.id === d.again);
+    if (b?.pass) { location.hash = 'pass-visit'; return; }
     cart = Object.fromEntries(Object.entries(b?.items || {}).filter(([id]) => ITEMS[id]));
     store.set('cart', cart);
     location.hash = 'cart';
@@ -889,6 +964,9 @@ document.addEventListener('click', e => {
   else if (d.noinstall !== undefined) { store.set('noinstall', true); showInstall(); }
   else if (d.share !== undefined) shareApp();
   else if (d.copyupi !== undefined) copyUpi();
+  else if (d.alarm !== undefined) { setAlarm(d.alarm === '1'); ownerView(); }
+  else if (d.alarmok !== undefined) stopRinging();
+  else if (d.alarmtest !== undefined) FX.ring();
   else if (d.wipe !== undefined) wipeData(el);
   else if (d.syncrates !== undefined) { el.disabled = true; ownerAction('rates', {list:rateList()}, 'Rate list sheet ke Rates tab mein hai').then(() => { el.disabled = false; }); }
   else if (d.pick) {
@@ -994,7 +1072,7 @@ if (SALON.apiUrl) api().then(r => {
 if ('serviceWorker' in navigator && window.top === window.self && location.protocol === 'https:') {
   const sw = navigator.serviceWorker, hadVersion = Boolean(sw.controller);   // none on the very first visit
   let stale = false;
-  const apply = () => { if (stale && !spinning && !['book','help','account','reviews','admin'].includes(route())) location.reload(); };
+  const apply = () => { if (stale && !spinning && !alarm.on && !['book','pass-new','pass-visit','help','account','reviews','admin'].includes(route())) location.reload(); };
   sw.addEventListener('controllerchange', () => { if (hadVersion) { stale = true; if (document.hidden) apply(); } });
   sw.register('sw.js').then(reg => document.addEventListener('visibilitychange', () => {
     if (document.hidden) apply(); else reg.update().catch(() => {});

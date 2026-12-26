@@ -45,6 +45,10 @@ const FX = (() => {
   }
 
   const SND = {
+    // booking done: a bright double bell
+    booked() { [1047, 1319, 1568, 2093].forEach((f, i) => { tone(f, i * .11, .4, 'triangle', .14); tone(f, .75 + i * .11, .55, 'triangle', .14); }); },
+    // the salon's alarm: two loud trills, like a phone ringing
+    ring() { for (const t of [0, .5]) for (let i = 0; i < 6; i++) { tone(1568, t + i * .06, .06, 'square', .16); tone(2093, t + i * .06 + .03, .05, 'square', .12); } },
     tap() { tone(vary(1250, .04), 0, .035, 'sine', .08); },
     tick() { tone(660, 0, .12, 'triangle', .08); tone(990, .06, .14, 'triangle', .08); },
     un() { tone(330, 0, .1, 'sine', .08); },
@@ -171,5 +175,8 @@ const FX = (() => {
     try { navigator.vibrate?.(10); } catch { /* not supported */ }
   }
 
-  return {play, pop, burst, float, ribbon, confetti, poppers, st, setOn:v => { on = v; }};
+  // the alarm was switched on by hand, so it rings even when the app's tap sounds are off
+  const ring = () => { try { SND.ring(); } catch { /* this phone cannot play sound */ } };
+
+  return {play, ring, pop, burst, float, ribbon, confetti, poppers, st, setOn:v => { on = v; }};
 })();

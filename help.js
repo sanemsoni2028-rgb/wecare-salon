@@ -3,7 +3,7 @@
    It runs on the client's phone: no cost, no key, works offline, and it never makes up a price.
    app.js shows the chat; helpReply() here decides what to say. */
 
-const HELP_CHIPS = ['Rate list', 'Timing', 'Address', 'Offers', 'Bridal package', 'Home service', 'Booking kaise karein', 'Review dena hai'];
+const HELP_CHIPS = ['Threading offer', 'Rate list', 'Timing', 'Address', 'Offers', 'Bridal package', 'Home service', 'Booking kaise karein', 'Review dena hai'];
 
 // the way clients actually type: Hinglish and spelling slips, turned into rate-list words
 const HELP_WORDS = {
@@ -36,6 +36,7 @@ const HELP_INTENTS = {
   book: / (book|booking|appointment|slot|reserve) /,
   cancel: / (cancel|reschedule|postpone|badalna) /,
   home: / (home|ghar|doorstep) /,
+  pass: / (pass|membership|member|yearly|saal|annual|पास|साल) /,
   pay: / (pay|payment|upi|cash|card|paytm|gpay|phonepe|advance|online|qr|scan|scanner) /,
   offer: / (offer|offers|discount|deal|combo|combos|package|packages|saving|savings) /,
   cheap: / (sasta|sasti|saste|cheap|budget|lowest) /,
@@ -100,6 +101,13 @@ function helpReply(question) {
   if (is('bot')) { say('Yeh We Care ka automatic helper hai, insaan nahi. Jawab salon ki rate list aur details se aate hain. Insaan se baat karni ho to WhatsApp ya call karein.'); askSalon(); call(); return reply(); }
 
   if (is('safety')) { say('Pregnancy, allergy ya koi skin problem ho to service se pehle salon ko zaroor batayein. Naya product lagwane se pehle patch test karwayein, aur medical baat ke liye doctor se salah lein.'); askSalon(); }
+
+  const asked = passItem();
+  if (asked && (is('pass') || (words.includes('threading') && (is('offer') || words.includes('free'))))) {
+    say(`पूरे साल थ्रेडिंग फ्री! सिर्फ़ एक बार ${inr(asked.price)} दीजिए, फिर 1 साल तक आइब्रो, फ़ोरहेड, अपर लिप और फुल फेस थ्रेडिंग जितनी बार चाहें करवाइए।`);
+    link('ऑफ़र देखें और बुक करें', '#pass');
+    return reply();
+  }
 
   const unlisted = is('unlisted');
   if (unlisted) { say('Yeh service rate list mein nahi hai. Salon se WhatsApp par puch lein.'); askSalon(); call(); }

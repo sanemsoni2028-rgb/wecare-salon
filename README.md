@@ -27,6 +27,19 @@ Install on the home screen (Android and iPhone), works offline, share button, re
 change or cancel a booking, and a privacy page with a button that deletes the client's data from
 the phone.
 
+## Saal bhar threading pass
+
+One payment, then free threading (eyebrows, forehead, upper lip, full face) for 12 months. The page is
+`#pass`: the first visit books the pass, later visits book a free slot. The price is the "1 Year
+Membership" row of the Threading rate list. In `data.js`, `PASS = {on: false, ...}` hides the offer.
+The app cannot check who has paid: confirm the pass from the salon's own records.
+
+## Booking alarm
+
+Account > Owner login > "Alarm chalu karein" rings the salon's phone for every new booking while the
+app stays open there. It needs the Google Sheet below. Without it, a booking reaches the salon only
+when the client presses Send in WhatsApp (both salon numbers have a button).
+
 ## Help chat
 
 The "Help" tab answers client questions (rates, timing, address, booking, offers) in Hinglish. It
