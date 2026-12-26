@@ -67,13 +67,12 @@ const OFFER = SALON.offer || {off:0, min:0};   // extra app discount set in data
 const SHORT = {'Face Waxing':'Face Wax','Body Waxing':'Body Wax','D-Tan Pack':'D-Tan','Facials & Masks':'Facials','Advanced Skin Treatments':'Skin Care','Hair Treatments':'Treatments','Manicure & Pedicure':'Mani Pedi','Body Massage & Polishing':'Massage'};
 const TABS = [...CATS.map(c => ({hash:'cat-' + c.id, label:SHORT[c.name] || c.name, img:c.img})),
   {hash:'bridal', label:'Bridal', img:'g3'}, {hash:'combos', label:'Combos', img:'g1'}];
-const st = FX.st;
 
 /* ---------- Sound and bounce (engine in fx.js) ---------- */
 let soundOn = store.get('sound', true);
 FX.setOn(soundOn);
 const play = FX.play;
-const soundLabel = long => (soundOn ? '🔊' : '🔇') + (long ? ` Sound: ${soundOn ? 'On' : 'Off'}` : '');
+const soundLabel = long => li(soundOn ? 'sound' : 'mute') + (long ? ` Sound: ${soundOn ? 'On' : 'Off'}` : '');
 function boing(selector) {
   document.querySelectorAll(selector).forEach(x => { x.classList.remove('boing'); void x.offsetWidth; x.classList.add('boing'); });
 }
@@ -137,7 +136,16 @@ const ICONS = {
   qr:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21h.01M17 21h4v-4"/>',
   chat:'<path d="M20.500 11.500a8.500 8.500 0 01-12.300 7.6L3.500 20.500l1.400-4.700a8.500 8.500 0 1115.600-4.3z"/>',
   gift:'<rect x="3.500" y="9" width="17" height="11.500" rx="1.5"/><path d="M3.500 13h17M12 9v11.500M12 9C10 9 7.500 8 7.500 6S10.500 3.500 12 9zM12 9c2 0 4.500-1 4.500-3S13.500 3.500 12 9z"/>',
-  bag:'<path d="M5.500 8.500h13l-1 12h-11z"/><path d="M9 11V7a3 3 0 016 0v4"/>'
+  bag:'<path d="M5.500 8.500h13l-1 12h-11z"/><path d="M9 11V7a3 3 0 016 0v4"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c.5-4 3.600-6 7.500-6s7 2 7.500 6"/>',
+  tag:'<path d="M3.500 11.500v-7a1 1 0 011-1h7l9 9-8 8z"/><circle cx="8" cy="8" r="1.300"/>',
+  sound:'<path d="M4 9.500h3l5-4v13l-5-4H4z"/><path d="M15.500 9a4 4 0 010 6M18 6.500a7.500 7.500 0 010 11"/>',
+  mute:'<path d="M4 9.500h3l5-4v13l-5-4H4z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>',
+  phone:'<path d="M5 3.500h3.500l1.800 4.500-2.300 1.500a12 12 0 006.500 6.500l1.500-2.300 4.500 1.800V19a1.500 1.500 0 01-1.500 1.500A15.500 15.500 0 013.500 5 1.500 1.500 0 015 3.500z"/>',
+  wa:'<path d="M3.500 20.500l1.200-4.300a8.500 8.500 0 113.100 3.100z"/><path d="M8.800 8.200c.3-.6 1.200-.7 1.500 0l.7 1.700-.8 1c.7 1.300 1.700 2.300 3 3l1-.8 1.700.7c.7.3.6 1.200 0 1.600-1 .7-2.300.7-4.100-.3a11 11 0 01-3-3c-1-1.700-.8-3 0-3.900z"/>',
+  insta:'<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="3.800"/><path d="M17 7h.01" stroke-width="2.600"/>',
+  send:'<path d="M20.500 3.500l-17 7 6.500 2.500 2.500 6.500z"/><path d="M10 13l10.500-9.500"/>',
+  bell:'<path d="M6 10a6 6 0 0112 0c0 5.500 2 7 2 7H4s2-1.500 2-7z"/><path d="M10 20.500a2.200 2.200 0 004 0"/>'
 };
 const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 const li = n => `<svg class="li" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -152,15 +160,14 @@ const packCard = (p, img) => `<article class="pack">${img ? `<img src="img/${img
 const tabStrip = on => `<nav class="tabs" aria-label="Service categories">${TABS.map(t => `<a href="#${t.hash}" class="${t.hash === on ? 'on' : ''}">${esc(t.label)}</a>`).join('')}</nav>`;
 const tabHead = (title, on) => `<div class="stick">${bar(title, '#home')}${tabStrip(on)}</div>`;
 const field = (name, label, value, attrs = '') => `<label class="field">${label}<input name="${name}" value="${esc(value)}" ${attrs}></label>`;
-const timeChip = () => `<span class="chip">${t12(SALON.open)} – ${t12(SALON.close)}</span>`;
 // UPI goes straight from the client's UPI app to the salon: this app never sees or checks the money
 const upiOn = () => Boolean(SALON.upi?.id);
 // paying is offered on every booking still to come, and for a week after the visit
 const payable = b => upiOn() && b.total > 0 && b.status !== 'Cancelled' && b.date >= addDays(nowIST().date, -7);
 const payDue = b => b.status !== 'New' || b.date <= nowIST().date;   // highlighted once confirmed, or on the day
-const payBanner = () => upiOn() ? `<section><a class="paybanner" href="#pay">${li('qr')}<span><b>Payment karein (UPI QR)</b><small>Google Pay · PhonePe · Paytm</small></span><em>›</em></a></section>` : '';
+const quickRow = () => `<section><div class="quickrow">${upiOn() ? `<a class="paybanner" href="#pay">${li('qr')}<span>UPI Payment</span></a>` : ''}<a href="tel:+91${SALON.phones[0]}">${li('phone')}<span>Call</span></a><a class="q-wa" href="${wa(SALON.whatsapp)}" ${ext}>${li('wa')}<span>WhatsApp</span></a><a class="q-map" href="${SALON.mapUrl}" ${ext}>${li('pin')}<span>Raasta</span></a></div></section>`;
 const visitCard = () => `<div class="card"><h3>${esc(SALON.name)}</h3><p>${esc(SALON.address)}<br>${esc(SALON.landmark)}</p><p class="note">Open all 7 days · ${t12(SALON.open)} – ${t12(SALON.close)}</p>
-<div class="quick"><a href="tel:+91${SALON.phones[0]}">${st('phone')}Call</a><a href="${wa(SALON.whatsapp)}" ${ext}>${st('whatsapp')}WhatsApp</a><a href="${SALON.mapUrl}" ${ext}>${st('maps')}Map</a><a href="https://www.instagram.com/${SALON.instagram}" ${ext}>${st('instagram')}Instagram</a></div>
+<div class="quick"><a href="tel:+91${SALON.phones[0]}">${li('phone')}Call</a><a class="q-wa" href="${wa(SALON.whatsapp)}" ${ext}>${li('wa')}WhatsApp</a><a class="q-map" href="${SALON.mapUrl}" ${ext}>${li('pin')}Map</a><a class="q-ig" href="https://www.instagram.com/${SALON.instagram}" ${ext}>${li('insta')}Instagram</a></div>
 <p class="note">${SALON.phones.map(p => `<a href="tel:+91${p}">${p}</a>`).join(' &nbsp;|&nbsp; ')}</p>${upiOn() ? '<a class="btn line" href="#pay">UPI QR se payment</a>' : ''}</div>`;
 
 let toastTimer;
@@ -228,22 +235,24 @@ function homeBody() {
     .map(([c, l]) => findItem(c, l)).filter(Boolean);
   const savers = Object.values(ITEMS).filter(i => save(i) && i.cat !== 'Bridal').sort((a, b) => save(b) - save(a));
   const slides = promos();
+  const why = [SALON.homeService && ['home', 'Salon ya ghar', 'Salon aaiye, ya home service bulaiye'], ['tag', 'Rate pehle se saaf', 'Har service ka rate app mein likha hai'],
+    ['calendar', 'Har din khula', `${t12(SALON.open)} se ${t12(SALON.close)} tak`], ['wallet', 'Payment baad mein', 'Service ke baad, cash ya UPI se']].filter(Boolean);
   return `${nextVisit()}${spinCard()}
+  ${quickRow()}
   ${passCard()}
-  ${payBanner()}
-  <section class="edge"><div class="promos">${slides.map(promoCard).join('')}</div><div class="dots">${slides.map((_, n) => `<i class="${n ? '' : 'on'}"></i>`).join('')}</div></section>
-  <section><h2>Categories</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"></span>${esc(t.label)}</a>`).join('')}</div></section>
-  <section><div class="trust">${[['home','Home service'],['calendar','Open all 7 days'],['wallet','Pay after service'],['pin','Near Astha Hospital']].map(([k, t]) => `<div>${li(k)}${t}</div>`).join('')}</div></section>
+  <section class="band"><h2>Services</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"></span>${esc(t.label)}</a>`).join('')}</div></section>
+  <section class="band edge"><div class="promos">${slides.map(promoCard).join('')}</div><div class="dots">${slides.map((_, n) => `<i class="${n ? '' : 'on'}"></i>`).join('')}</div></section>
   <div id="install">${installCard()}</div>
-  <section><div class="head"><h2>Save with combos</h2><a href="#offers">See all</a></div><div class="hscroll">${savers.map(dealCard).join('')}</div></section>
+  <section class="band"><div class="head"><h2>Save with combos</h2><a href="#offers">See all</a></div><div class="hscroll">${savers.map(dealCard).join('')}</div></section>
   <section><h2>Popular services</h2><div class="hscroll">${popular.map(popCard).join('')}</div></section>
   ${pariCard()}
   <section><a class="askcard" href="#help">${li('chat')}<span><b>Koi sawal? We Care Helper se puchein</b><small>Rate, timing, booking · 24 ghante turant jawab</small></span><em>›</em></a></section>
-  <section><h2>Bridal packages</h2><div class="hscroll">${BRIDALS.map((p, n) => packCard(p, ['g3','g2','g5'][n])).join('')}</div></section>
-  <section><h2>How booking works</h2><div class="how"><div><b>1. Choose</b><span>Services cart mein daalein</span></div><div><b>2. Request</b><span>Pasand ka time bhejein</span></div><div><b>3. Confirm</b><span>Salon khali slot pakka karega</span></div></div></section>
-  <section><h2>Our work</h2><div class="shots">${['g2','g3','g5','g7','g1','g6'].map(g => `<button type="button" class="shot" data-zoom="${g}" aria-label="Open photo"><img src="img/${g}.jpg" alt="Work at We Care Salon" loading="lazy"></button>`).join('')}</div></section>
-  <section><a class="insta" href="https://www.instagram.com/${SALON.instagram}" ${ext}>${st('instagram')}<span><b>Follow us on Instagram</b><small>@${SALON.instagram} · new looks and offers</small></span><em>›</em></a></section>
-  <section><h2>Visit us</h2>${visitCard()}</section>
+  <section class="band"><h2>Bridal packages</h2><div class="hscroll">${BRIDALS.map((p, n) => packCard(p, ['g3','g2','g5'][n])).join('')}</div></section>
+  <section class="band"><h2>How booking works</h2><ol class="how"><li><b>Service chunein</b><span>Services cart mein daalein</span></li><li><b>Time bhejein</b><span>Apni pasand ka din aur time</span></li><li><b>Slot pakka</b><span>Salon khali slot confirm karta hai</span></li></ol></section>
+  <section class="band"><h2>Why We Care</h2><div class="trust">${why.map(([k, t, d]) => `<div>${li(k)}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div></section>
+  <section class="band"><h2>Our work</h2><div class="shots">${['g2','g3','g5','g7','g1','g6'].map(g => `<button type="button" class="shot" data-zoom="${g}" aria-label="Open photo"><img src="img/${g}.jpg" alt="Work at We Care Salon" loading="lazy"></button>`).join('')}</div></section>
+  <section><a class="insta" href="https://www.instagram.com/${SALON.instagram}" ${ext}>${li('insta')}<span><b>Follow us on Instagram</b><small>@${SALON.instagram} · new looks and offers</small></span><em>›</em></a></section>
+  <section class="band"><h2>Visit us</h2>${visitCard()}</section>
   <footer class="brandfoot"><b>We Care Salon</b>Ashiyana, Lucknow · @${SALON.instagram}<div class="footlinks"><a href="#reviews">Write a review</a>${upiOn() ? '<a href="#pay">UPI payment</a>' : ''}<button type="button" data-share>Share the app</button><a href="#privacy">Privacy &amp; booking rules</a></div></footer>`;
 }
 const fold = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -268,9 +277,9 @@ function results() {
 function home() {
   const first = profile.name.trim().split(' ')[0];
   view.innerHTML = `<header class="hero">
-    <div class="topline"><a class="loc" href="${SALON.mapUrl}" ${ext}>📍 Ashiyana, Lucknow</a><span class="tools">${timeChip()}<button type="button" class="chip" data-sound="" aria-label="Tap sound on or off">${soundLabel()}</button></span></div>
+    <div class="topline"><a class="loc" href="${SALON.mapUrl}" ${ext}>${li('pin')}<span><b>Ashiyana, Lucknow</b><small>${t12(SALON.open)} – ${t12(SALON.close)} · Har din</small></span></a><button type="button" class="iconbtn" data-sound="" aria-label="Tap sound on or off">${soundLabel()}</button></div>
     <h1 class="logo">We Care Salon</h1><p class="tag">&amp; Cosmetology Centre</p>
-    <p class="greet">Namaste${first ? ' ' + esc(first) : ''} 🙏 Aaj kya karwana hai?</p>
+    <p class="greet">Namaste${first ? ' ' + esc(first) : ''}, aaj kya karwana hai?</p>
     <label class="search">${icon('search')}<input id="q" type="search" placeholder="Search facial, wax, makeup…" value="${esc(query)}" aria-label="Search services"></label>
   </header><div id="body">${query ? results() : homeBody()}</div>`;
 }
@@ -295,7 +304,7 @@ function category(id) {
   const c = CATS.find(x => x.id === id);
   if (!c) return home();
   const all = Object.values(ITEMS).filter(i => i.cat === c.name);
-  view.innerHTML = tabHead(c.name, 'cat-' + c.id) + `<div class="coverbox"><img src="img/${c.img}.jpg" alt=""><div><h2>${esc(c.name)}</h2><span>${all.length} services · from ${inr(lowest(c.name))}</span></div></div>` + (c.name === 'Threading' ? passCard() : '') + c.tables.map(t => `<section>${t.title ? `<h2>${esc(t.title)}</h2>` : ''}${t.rows.map(([name], r) => t.cols
+  view.innerHTML = tabHead(c.name, 'cat-' + c.id) + `<img class="cover" src="img/${c.img}.jpg" alt=""><section class="cathead"><h2>${esc(c.name)}</h2><span>${all.length} services · from ${inr(lowest(c.name))}</span></section>` + (c.name === 'Threading' ? passCard(false) : '') + c.tables.map(t => `<section>${t.title ? `<h2>${esc(t.title)}</h2>` : ''}${t.rows.map(([name], r) => t.cols
     ? `<div class="card multi"><b>${esc(name)}</b><div class="vars">${t.cols.map((v, i) => `<div><span>${esc(v)}</span><em>${inr(ITEMS[t.ids[r][i]].price)}</em>${ctl(t.ids[r][i])}</div>`).join('')}</div></div>`
     : row(ITEMS[t.ids[r][0]])).join('')}</section>`).join('') + (c.note ? `<section><p class="note">${esc(c.note)}</p></section>` : '');
 }
@@ -320,7 +329,7 @@ const passEnd = date => { const x = new Date(date + 'T00:00:00Z'); x.setUTCMonth
 const hiDate = d => new Date(d + 'T00:00:00Z').toLocaleDateString('hi-IN', {timeZone:'UTC', day:'numeric', month:'long', year:'numeric'});
 // a pass bought through this phone that is still running
 const myPass = () => bookings.find(b => b.pass === 'new' && b.status !== 'Cancelled' && passEnd(b.date) >= nowIST().date);
-const passCard = () => passItem() ? `<section><a class="passcard" href="#pass" lang="hi"><span class="ptxt"><small>ख़ास ऑफ़र</small><b>पूरे साल थ्रेडिंग फ्री!</b><span>सिर्फ़ ${inr(passItem().price)} एक बार, फिर जितनी बार चाहें</span><em>अभी बुक करें ›</em></span><img src="img/threading.jpg" alt="थ्रेडिंग"></a></section>` : '';
+const passCard = (photo = true) => passItem() ? `<section><a class="passcard" href="#pass" lang="hi"><span class="ptxt"><small>ख़ास ऑफ़र</small><b>पूरे साल थ्रेडिंग फ्री!</b><span>सिर्फ़ ${inr(passItem().price)} एक बार, फिर जितनी बार चाहें</span><em>अभी बुक करें ›</em></span>${photo ? '<img src="img/threading.jpg" alt="थ्रेडिंग">' : ''}</a></section>` : '';
 function passView() {
   const item = passItem();
   if (!item) return home();
@@ -350,9 +359,9 @@ function cartView() {
       ${line(B.saved ? 'Regular price' : 'Service total', inr(B.regular) + plus)}
       ${B.packSave ? line('Package / combo saving', '−' + inr(B.packSave), 'good') : ''}
       ${B.offer ? line('App booking offer', '−' + inr(B.offer), 'good') : ''}
-      ${B.spin.off ? line('🎡 Lucky spin offer', '−' + inr(B.spin.off), 'good') : ''}
-      ${B.spin.gift ? line('🎡 ' + esc(B.spin.label), 'FREE', 'good') : ''}
-      ${B.spin.hint ? `<div class="spinhint"><span>🎡 ${esc(B.spin.label)}: ${esc(B.spin.hint)}</span>${ctl(B.spin.add)}</div>` : ''}
+      ${B.spin.off ? line('Lucky spin offer', '−' + inr(B.spin.off), 'good') : ''}
+      ${B.spin.gift ? line(esc(B.spin.label), 'FREE', 'good') : ''}
+      ${B.spin.hint ? `<div class="spinhint"><span>${esc(B.spin.label)}: ${esc(B.spin.hint)}</span>${ctl(B.spin.add)}</div>` : ''}
       ${line('To pay', inr(B.pay) + plus, 'pay')}
       ${B.saved ? `<div class="saved"><span>Aap <b>${inr(B.saved)}</b> bacha rahe hain!</span></div>` : ''}
       <small>Pay after your service, by cash or UPI.</small></div><a class="btn" href="#book">Choose your time</a>${upiOn() ? '<a class="btn line" href="#pay">UPI QR se payment</a>' : ''}</section>`;
@@ -378,7 +387,7 @@ function bookView(kind = '') {   // '' = cart, 'new' = buy the pass, 'visit' = f
   view.innerHTML = (kind ? bar(kind === 'new' ? 'थ्रेडिंग पास' : 'फ्री थ्रेडिंग स्लॉट', '#pass') : bar('Book Appointment', '#cart')) + `
     <div class="steps">${step(1, kind ? 'Pass' : 'Services', 'ok')}<i></i>${step(2, 'Time', 'on')}<i></i>${step(3, 'Slot confirm', '')}</div>
     ${kind ? `<section><div class="card passsum" lang="hi"><b>${kind === 'new' ? 'पूरे साल थ्रेडिंग पास' : 'पास वाली थ्रेडिंग'}</b><span>${kind === 'new' ? inr(pass.price) + ' · एक बार' : 'फ्री · ₹0'}</span><small>${PASS.includes.join(' · ')}</small></div></section>` : ''}
-    <section><h2>${kind ? 'दिन चुनें' : 'Preferred date'}</h2><div class="dates" id="dates"></div><label class="moredate">📅 ${kind ? 'आगे की कोई भी तारीख़' : 'Aage ki koi bhi date'}<input type="date" id="bdate" min="${today}" max="${addDays(today, 365)}"></label></section>
+    <section><h2>${kind ? 'दिन चुनें' : 'Preferred date'}</h2><div class="dates" id="dates"></div><label class="moredate"><span>${li('calendar')}${kind ? 'आगे की कोई भी तारीख़' : 'Aage ki koi bhi date'}</span><input type="date" id="bdate" min="${today}" max="${addDays(today, 365)}"></label></section>
     <section><h2>${kind ? 'समय चुनें' : 'Preferred time'}</h2><div class="times" id="times"></div><p class="hint">${li('calendar')}<span>${kind ? 'सैलून खाली स्लॉट देखकर समय पक्का करेगा।' : 'Yeh aapka pasand ka time hai. Salon khali slot dekh kar time pakka karega.'}</span></p></section>
     <form id="bf" class="card" data-kind="${kind}" novalidate>
       ${field('name', kind ? 'आपका नाम' : 'Your name', profile.name, 'autocomplete="name"')}
@@ -452,7 +461,7 @@ function done() {
   const b = bookings[0];
   if (!b) return home();
   const other = SALON.phones.find(p => '91' + p !== SALON.whatsapp);
-  view.innerHTML = `<div class="done"><div class="tickrow"><div class="tick">✓</div></div><h1>${b.synced ? 'Request sent! 🎉' : 'One last step ✨'}</h1><p>${b.synced ? 'Now send the details to the salon on WhatsApp.' : 'Send your request on WhatsApp so that the salon receives it.'}</p><p class="note">Neeche wala button dabayein, phir WhatsApp mein <b>Send</b> karein.</p></div>
+  view.innerHTML = `<div class="done"><div class="tickrow"><div class="tick">✓</div></div><h1>${b.synced ? 'Request sent!' : 'One last step'}</h1><p>${b.synced ? 'Now send the details to the salon on WhatsApp.' : 'Send your request on WhatsApp so that the salon receives it.'}</p><p class="note">Neeche wala button dabayein, phir WhatsApp mein <b>Send</b> karein.</p></div>
     <section><a class="btn pulse" data-sent="${esc(b.id)}" href="${wa(SALON.whatsapp, bookingText(b))}" ${ext}>${b.synced ? 'Send details on WhatsApp' : 'Send booking on WhatsApp'}</a>
     ${other ? `<a class="btn line" data-sent="${esc(b.id)}" href="${wa('91' + other, bookingText(b))}" ${ext}>Dusre number (${other}) par bhi bhejein</a>` : ''}
     ${upiOn() && b.total > 0 ? `<a class="btn line" href="#pay-${esc(b.id)}">${b.pass === 'new' ? `${inr(b.total)} UPI QR se pay karein` : 'UPI QR se payment (service ke baad)'}</a>` : ''}
@@ -586,7 +595,7 @@ function ask(question) {
 function helpView() {
   view.innerHTML = bar('We Care Helper', '#home') + `<section class="chat"><p class="chatnote">Turant jawab, 24 ghante. Yeh automatic helper hai, salon ki rate list se.</p><div id="msgs"></div></section>
     <form id="hf" class="chatbar"><div class="chips">${HELP_CHIPS.map(c => `<button type="button" data-ask="${c}">${c}</button>`).join('')}</div>
-    <div class="askrow"><input name="q" placeholder="Apna sawal likhein…" maxlength="200" autocomplete="off" aria-label="Your question" enterkeyhint="send"><button type="submit" aria-label="Send">➤</button></div></form>`;
+    <div class="askrow"><input name="q" placeholder="Apna sawal likhein…" maxlength="200" autocomplete="off" aria-label="Your question" enterkeyhint="send"><button type="submit" aria-label="Send">${li('send')}</button></div></form>`;
   drawChat();
 }
 
@@ -662,7 +671,7 @@ function startRinging(fresh) {
   alarm.list = [...fresh, ...alarm.list];
   let box = $('#alarmbox');
   if (!box) { box = document.createElement('div'); box.id = 'alarmbox'; document.body.appendChild(box); }
-  box.innerHTML = `<div class="card" role="alertdialog" aria-label="Nayi booking"><div class="bellbig">🔔</div><h2>Nayi booking!</h2>${alarm.list.map(b => `<p><b>${esc(b.name)}</b> · ${esc(b.phone)}<br>${esc(when(b))}<br><small>${esc(b.services)}</small></p>`).join('')}<button type="button" class="btn" data-alarmok>Dekh liya (ghanti band)</button></div>`;
+  box.innerHTML = `<div class="card" role="alertdialog" aria-label="Nayi booking"><div class="bellbig">${li('bell')}</div><h2>Nayi booking!</h2>${alarm.list.map(b => `<p><b>${esc(b.name)}</b> · ${esc(b.phone)}<br>${esc(when(b))}<br><small>${esc(b.services)}</small></p>`).join('')}<button type="button" class="btn" data-alarmok>Dekh liya (ghanti band)</button></div>`;
   const beat = () => { FX.ring(); try { navigator.vibrate?.([500, 250, 500]); } catch { /* not supported */ } };
   clearInterval(alarm.beat); clearTimeout(alarm.stop);
   beat(); alarm.beat = setInterval(beat, 2200);
@@ -774,14 +783,14 @@ function clientCards() {
     const history = open ? `<ul class="history">${[...c.list].sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).map(visitRow).join('')}</ul>` : '';
     const won = (owner.data.spins || []).find(x => x.phone === c.phone);
     return `<article class="card"><div class="top"><b>${esc(c.name)}</b><b>${inr(c.spent)}</b></div><small>${esc(c.phone)} · ${c.visits} visit${c.visits === 1 ? '' : 's'} · ${n} booking${n === 1 ? '' : 's'}${c.last ? ' · last ' + esc(niceDate(c.last)) : ''}</small>
-${won ? `<small class="won">🎡 Lucky spin: ${esc(won.label)} · ${esc(won.code)}</small>` : ''}
+${won ? `<small class="won">Lucky spin: ${esc(won.label)} · ${esc(won.code)}</small>` : ''}
     <div class="acts"><button type="button" class="go" data-history="${esc(c.phone)}" aria-expanded="${open}">${open ? 'History band karein ▴' : 'Poori history ▾'}</button><a href="${wa('91' + c.phone, `Hello ${c.name}, `)}" ${ext}>WhatsApp</a><a href="tel:+91${c.phone}">Call</a></div>${history}</article>`;
   }).join('') || '<p class="empty">No clients found.</p>';
 }
 function ownerView() {
   const head = bar('Owner Panel', '#account');
   if (!SALON.apiUrl) {
-    view.innerHTML = head + '<section><div class="card"><h3>Pehle Google Sheet jodni hogi</h3><p>Is panel mein bookings aur client ki details aapki apni free Google Sheet se aati hain. Sheet judne tak bookings aapke WhatsApp par aati rahengi.</p></div><div class="card alarmcard"><b>🔔 Booking alarm</b><p class="note">Sheet judne ke baad yahan alarm chalu hoga: nayi booking aate hi ghanti bajegi. Awaaz abhi sun sakti hain.</p><button type="button" class="btn line" data-alarmtest>Alarm ki awaaz sunein</button></div></section>';
+    view.innerHTML = head + `<section><div class="card"><h3>Pehle Google Sheet jodni hogi</h3><p>Is panel mein bookings aur client ki details aapki apni free Google Sheet se aati hain. Sheet judne tak bookings aapke WhatsApp par aati rahengi.</p></div><div class="card alarmcard"><b>${li('bell')}Booking alarm</b><p class="note">Sheet judne ke baad yahan alarm chalu hoga: nayi booking aate hi ghanti bajegi. Awaaz abhi sun sakti hain.</p><button type="button" class="btn line" data-alarmtest>Alarm ki awaaz sunein</button></div></section>`;
     return;
   }
   if (!pw) {
@@ -816,7 +825,7 @@ function ownerView() {
   }
   const given = all.find(b => b.id === owner.done);
   const okbox = given ? `<div class="card okbox"><b>✓ ${esc(given.name)}: ${esc(when(given))}</b><p class="note">Slot save ho gaya. Ab client ko batayein.</p><a class="btn" href="${wa('91' + String(given.phone).replace(/\D/g, ''), ownerText(given))}" ${ext}>Send confirmation on WhatsApp</a></div>` : '';
-  const alarmCard = `<div class="card alarmcard ${alarm.on ? 'on' : ''}"><b>🔔 Booking alarm ${alarm.on ? 'CHALU hai' : 'band hai'}</b><p class="note">${alarm.on ? 'Nayi booking aate hi ghanti bajegi. Is phone par app khuli rakhein, charger laga rahe to behtar.' : 'Chalu karein: nayi booking aate hi is phone par zor se ghanti bajegi.'}</p><button type="button" class="btn ${alarm.on ? 'line' : ''}" data-alarm="${alarm.on ? '' : '1'}">${alarm.on ? 'Alarm band karein' : 'Alarm chalu karein'}</button></div>`;
+  const alarmCard = `<div class="card alarmcard ${alarm.on ? 'on' : ''}"><b>${li('bell')}Booking alarm ${alarm.on ? 'CHALU hai' : 'band hai'}</b><p class="note">${alarm.on ? 'Nayi booking aate hi ghanti bajegi. Is phone par app khuli rakhein, charger laga rahe to behtar.' : 'Chalu karein: nayi booking aate hi is phone par zor se ghanti bajegi.'}</p><button type="button" class="btn ${alarm.on ? 'line' : ''}" data-alarm="${alarm.on ? '' : '1'}">${alarm.on ? 'Alarm band karein' : 'Alarm chalu karein'}</button></div>`;
   view.innerHTML = head + `<section>${alarmCard}<div class="stats">${stats.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div></section>
     <section>${chips(['Bookings','Clients','Reviews','Offers','Rates','Walk-in'], owner.tab, 'tab', 'wrap')}${okbox}${body}<div class="acts"><button type="button" data-refresh>Refresh</button><button type="button" data-logout>Log out</button></div></section>`;
 }
@@ -827,7 +836,7 @@ function welcome() {
   const w = document.createElement('div');
   w.id = 'welcome';
   w.innerHTML = `<div class="wel" role="dialog" aria-label="Welcome">${doll('wave', 'mid')}
-    <h2>Welcome 🙏</h2><p><b>We Care Salon</b> mein aapka swagat hai. Kuch hi steps mein appointment book karein.</p>
+    <h2>Welcome</h2><p><b>We Care Salon</b> mein aapka swagat hai. Kuch hi steps mein appointment book karein.</p>
     <button type="button" class="btn" data-go>Shuru karein</button></div>`;
   document.body.appendChild(w);
 }
@@ -899,7 +908,7 @@ document.addEventListener('click', e => {
   if (d.sound !== undefined) {
     soundOn = !soundOn; store.set('sound', soundOn);
     FX.setOn(soundOn);
-    document.querySelectorAll('[data-sound]').forEach(x => { x.textContent = soundLabel(x.dataset.sound); });
+    document.querySelectorAll('[data-sound]').forEach(x => { x.innerHTML = soundLabel(x.dataset.sound); });
     play('chime'); boing('[data-sound]');
     return;
   }
@@ -911,7 +920,6 @@ document.addEventListener('click', e => {
     if (b) { b.sent = true; store.set('bookings', bookings); setTimeout(() => { if (route() === 'bookings') myBookings(); }, 600); }
   }
   if (engageClick(el, d)) return;
-  if (d.sticker) { FX.pop(el, d.sticker); return; }
   if (d.ask) { play('tick'); ask(d.ask); return; }
   if (d.go !== undefined) return closeWelcome(el);
   if (d.zoom) {
@@ -924,8 +932,8 @@ document.addEventListener('click', e => {
     return;
   }
   if (d.close !== undefined) return play('tap');
-  if (el.querySelector('img.st') && el.id !== 'cartbar') FX.pop(el);
-  else if (d.qty) {
+  if (d.qty) {
+    // adding and removing have their own sounds
     play(Number(d.d) > 0 ? 'coin' : 'un');
     if (Number(d.d) > 0) {   // sparkles and the price fly from the button
       const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -936,7 +944,7 @@ document.addEventListener('click', e => {
     const savedBefore = bill().saved, at = el.getBoundingClientRect();
     setQty(d.qty, (cart[d.qty] || 0) + Number(d.d));
     const saved = bill().saved;
-    if (saved > savedBefore) setTimeout(() => { FX.float(at.left + at.width / 2, at.top - 8, `You save ${inr(saved)}! 🎉`); FX.burst(at.left + at.width / 2, at.top, 'star', 10); play('sparkle'); }, 450);
+    if (saved > savedBefore) setTimeout(() => { FX.float(at.left + at.width / 2, at.top - 8, `You save ${inr(saved)}!`); FX.burst(at.left + at.width / 2, at.top, 'star', 10); play('sparkle'); }, 450);
     if (route() === 'cart') cartView();
     else document.querySelectorAll(`[data-ctl="${d.qty}"]`).forEach(x => { x.outerHTML = ctl(d.qty); });
     chrome();
@@ -1046,7 +1054,7 @@ addEventListener('beforeinstallprompt', e => {
   installEvent = e;
   showInstall();
 });
-addEventListener('appinstalled', () => { installEvent = null; store.set('noinstall', true); showInstall(); toast('App install ho gaya 🎉'); });
+addEventListener('appinstalled', () => { installEvent = null; store.set('noinstall', true); showInstall(); toast('App install ho gaya'); });
 
 const showNet = () => { const note = $('#offline'); if (note) note.hidden = navigator.onLine; };
 addEventListener('online', showNet);

@@ -80,22 +80,6 @@ const FX = (() => {
     try { SND[name](); } catch { /* this phone cannot play sound */ }
   }
 
-  /* ---------- 3D stickers ---------- */
-  const st = (key, cls = '') => `<img class="st ${cls}" src="img/3d/${key}.webp" alt="" data-sk="${key}" draggable="false">`;
-  // what each sticker does when touched: [movement, what flies out, sound]
-  const REACT = {
-    thread:['spin', 'sparkle', 'boing'], honey:['drip', 'bubble', 'bloop'], lotion:['wiggle', 'bubble', 'spray'], glow:['shine', 'star', 'shine'],
-    sun:['spin', 'sparkle', 'sparkle'], soap:['wiggle', 'bubble', 'bubbles'], lotus:['sway', 'leaf', 'chime'], gem:['shine', 'sparkle', 'sparkle'],
-    scissors:['snip', 'sparkle', 'snip'], palette:['flip', 'star', 'boop'], shower:['drip', 'bubble', 'splash'], nails:['wiggle', 'sparkle', 'kiss'],
-    massage:['sway', 'heart', 'chime'], lipstick:['hop', 'heart', 'kiss'], crown:['shine', 'star', 'medal'], bags:['wob', 'star', 'zip'],
-    gift:['hop', 'star', 'cheer'], house:['hop', 'heart', 'door'], calendar:['flip', 'star', 'tick'], girl:['happy', 'heart', 'bloop'],
-    blossom:['spin', 'leaf', 'bubbles'], sparkles:['shine', 'sparkle', 'sparkle'], star:['spin', 'star', 'sparkle'], ring:['shine', 'sparkle', 'clink'],
-    camera:['hop', 'sparkle', 'shutter'], pin:['hop', 'heart', 'boop'], phone:['jingle', 'sparkle', 'jingle'], map:['wob', 'sparkle', 'boop'],
-    party:['hop', 'star', 'cheer'], haircut:['happy', 'sparkle', 'snip'], mirror:['flip', 'sparkle', 'shine'], heart:['beat', 'heart', 'kiss'],
-    bouquet:['sway', 'leaf', 'bubbles'], whatsapp:['hop', 'heart', 'bubbles'], instagram:['happy', 'sparkle', 'shutter'],
-    maps:['wob', 'sparkle', 'boop']
-  };
-
   /* ---------- sparkles, floating text, ribbon, confetti ---------- */
   const COLS = ['#C99A3B', '#D96C87', '#8fa98c', '#4f6b50', '#E8BCC0', '#F0C94A'];
   const GLYPH = {
@@ -160,23 +144,8 @@ const FX = (() => {
     for (const side of ['popl', 'popr']) add('img', 'popper ' + side, '', 2200).src = 'img/3d/party.webp';
   }
 
-  /* the pop: the sticker inside el jumps, throws sparkles and makes its own sound */
-  function pop(el, key) {
-    const img = el.matches('img.st') ? el : el.querySelector('img.st');
-    const [move, kind, sound] = REACT[key || img?.dataset.sk] || ['happy', 'sparkle', 'bloop'];
-    const box = (img || el).getBoundingClientRect();
-    if (img && !calm()) {
-      img.style.animation = 'none'; void img.offsetWidth;
-      img.style.animation = `rx-${move} .8s cubic-bezier(.3,.8,.4,1)`;
-      clearTimeout(img._t); img._t = setTimeout(() => { img.style.animation = ''; }, 850);
-    }
-    burst(box.left + box.width / 2, box.top + box.height / 2, kind, 9);
-    play(sound);
-    try { navigator.vibrate?.(10); } catch { /* not supported */ }
-  }
-
   // the alarm was switched on by hand, so it rings even when the app's tap sounds are off
   const ring = () => { try { SND.ring(); } catch { /* this phone cannot play sound */ } };
 
-  return {play, ring, pop, burst, float, ribbon, confetti, poppers, st, setOn:v => { on = v; }};
+  return {play, ring, burst, float, ribbon, confetti, poppers, setOn:v => { on = v; }};
 })();

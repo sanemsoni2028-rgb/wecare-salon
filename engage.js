@@ -92,7 +92,7 @@ async function submitReview(form) {
 function reviewThanks(r, saved) {
   const low = r.rating <= 3;
   view.innerHTML = bar('Reviews', '#home') + `<div class="done thanks">${doll(low ? 'sorry' : 'happy', 'big')}
-    <h1>${low ? 'Aapke feedback ke liye dhanyavaad' : 'Aapke review ke liye dhanyavaad'} 🙏</h1>
+    <h1>${low ? 'Aapke feedback ke liye dhanyavaad' : 'Aapke review ke liye dhanyavaad'}</h1>
     <p>${low ? 'Hum sudhaar zaroor karenge. ' : ''}${saved ? 'Aapka review salon ko mil gaya.' : 'Aakhri step: WhatsApp par <b>Send</b> dabayein, tabhi review salon tak pahunchega.'}</p></div>
     <section>${saved ? '' : `<a class="btn pulse" href="${wa(SALON.whatsapp, reviewText(r))}" ${ext}>WhatsApp par review bhejein</a>`}
     ${SALON.reviewUrl ? `<a class="btn line" href="${esc(SALON.reviewUrl)}" ${ext}>Google par bhi review dein ⭐</a>` : ''}
@@ -155,7 +155,7 @@ function spinShell(html) {
 function openJoin() {
   if (!spinDemo && hasId()) return openWheel();
   spinShell(`<button type="button" class="shut" data-spinclose aria-label="Close">✕</button>${doll('namaste', 'mid')}
-    <h2>Namaste! 🙏</h2><p>Apni <b>We Care ID</b> banayein aur pehli baar ka <b>Lucky Spin</b> paayein 🎡</p>
+    <h2>Namaste!</h2><p>Apni <b>We Care ID</b> banayein aur pehli baar ka <b>Lucky Spin</b> paayein</p>
     <form id="jf" novalidate>${field('name', 'Your name', spinDemo ? '' : profile.name, 'autocomplete="name" maxlength="60"')}
     ${field('phone', 'Mobile number', spinDemo ? '' : profile.phone, 'type="tel" inputmode="numeric" maxlength="16" autocomplete="tel-national"')}
     <p class="err" id="jerr" hidden></p><button class="btn shine" type="submit">ID banayein & spin karein</button></form>
@@ -185,7 +185,7 @@ function wheelSvg() {
 // step 2: the wheel
 function openWheel() {
   spinShell(`<button type="button" class="shut" data-spinclose aria-label="Close">✕</button>
-    <h2>Lucky Spin 🎡</h2><p>Sirf <b>ek baar</b> ka mauka. SPIN dabayein!</p>
+    <h2>Lucky Spin</h2><p>Sirf <b>ek baar</b> ka mauka. SPIN dabayein!</p>
     <div class="wheelbox"><i class="pointer" aria-hidden="true"></i>${wheelSvg()}<button type="button" class="spinbtn" data-spingo>SPIN</button></div>
     <div class="cheer">${doll('wave', 'mini')}<span>Best of luck! 🍀</span></div>
     <button type="button" class="later" data-spinclose>Baad mein</button>`);
@@ -231,7 +231,7 @@ function showPrize(prize, result) {
   if (!$('#spinbox')) return;
   $('#spinbox').classList.remove('going');
   const won = prize.type !== 'none';
-  spinShell(won ? `${doll('happy', 'mid')}<h2>Badhai ho! 🎉</h2><p>Aapko mila</p><p class="prize">${esc(prize.label)}</p>
+  spinShell(won ? `${doll('happy', 'mid')}<h2>Badhai ho!</h2><p>Aapko mila</p><p class="prize">${esc(prize.label)}</p>
     <p class="fine">${esc(spinWhen(prize))} · ${esc(niceDate(result.till))} tak</p>
     <p class="code">Code <b>${esc(result.code)}</b></p>
     <p class="fine">${spinDemo ? 'Yeh sirf dikhane ke liye hai.' : 'App se book karte waqt apne aap lag jayega, ya salon par code dikhayein.'}</p>
