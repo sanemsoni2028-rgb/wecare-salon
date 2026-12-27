@@ -52,3 +52,4 @@ SERVICE PHOTOS
   29916602, 32894759, 33580445, 37356602.
 
 img/kit/ - Kanpeki facial kit product photos, (c) the Kanpeki brand, from kanpekicare.com (cropped).
+img/kit/box-o3s.webp - O3+ Shine & Glow kit photo, (c) the O3+ brand, from o3plus.com (cropped).

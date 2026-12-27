@@ -1,7 +1,7 @@
 /* What the Details page of a facial shows.
-   The Kanpeki entries follow the brand's own product pages (kanpekicare.com); nothing is added to their claims.
+   The kit entries follow the brand's own product pages (kanpekicare.com, o3plus.com); nothing is added to their claims.
    The other facials get the general flow, marked as general: the salon has not given steps for each kit.
-   A Kanpeki step is [photo in img/kit, name, what it is, how it is applied].
+   A kit step is [photo in img/kit (or p/... for an illustration from img/p), name, what it is, how it is applied].
    A general phase is [heading, photo in img/p, [steps]]. */
 const FACIAL = {
   'Kanpeki Anti-Tan Facial': {
@@ -55,6 +55,23 @@ const FACIAL = {
     ],
     ingredients: [['Argan oil', 'Skin ko naram rakhta hai, nami bachata hai'], ['Hyaluronic acid', 'Skin ki upari parat mein paani rokta hai'], ['Lactic & Salicylic acid', 'Dull parat hatane mein madad']],
     results: ['Glass jaisa dewy glow', 'Smooth texture', 'Hydrated skin']
+  },
+  'O3 Shine & Glow': {
+    points: ['7-step express glow facial', 'Lactic acid aur Alpha Arbutin'],
+    about: 'O3+ ka 7-step glow facial. Company ke mutabik dead skin hatata hai, rang ek jaisa karta hai, daag-dhabbe kam karne mein madad karta hai aur shine deta hai.',
+    skin: 'Sabhi skin types', kit: '7-step kit', box: 'box-o3s', brand: 'O3+',
+    stepNote: 'Steps O3+ kit ke dabbe se. Company ne har packet ki alag photo nahi di, isliye step wali photos sirf samjhane ke liye hain.',
+    steps: [
+      ['p/cream-smile', 'Brightening Cleansing Foam', 'Cleanser', 'Gol-gol halki massage, phir dhona.'],
+      ['p/peel', 'Lactic Peel', 'Dead skin hatane wala halka peel', 'Patli parat, 3–4 minute, phir saaf.'],
+      ['p/cream-side', 'Purifying Tonic', 'Nami dene wala tonic', 'Lagakar absorb hone tak thapthapate hain.'],
+      ['p/serum', 'Arbutin Serum', 'Daag-dhabbon ke liye serum', 'Absorb hone tak massage.'],
+      ['p/massage-face', 'Dermomelan Cream', 'Massage cream', 'Chehre aur gale par 10–15 minute massage.'],
+      ['p/peeloff', 'Arbutin Powder Mask', 'Peel-off mask', 'Paani ke saath paste (1:2) banakar 10–15 minute, phir peel off.'],
+      ['p/moisturizer', 'Brightening Cream SPF 30', 'Dhoop se suraksha', 'Aakhir mein patli parat.']
+    ],
+    ingredients: [['Lactic acid', 'Dead skin hatane mein madad'], ['Alpha Arbutin', 'Dark spots kam karne mein madad'], ['Aloe vera', 'Skin ko aaram'], ['Tomato', 'Rang nikhaarne ke liye'], ['Shea butter', 'Skin ko naram rakhta hai']],
+    results: ['Shine aur glow', 'Naram aur nami wali skin', 'Ek jaisa rang']
   }
 };
 const FACIAL_GENERAL = [
@@ -72,9 +89,9 @@ const ticks = list => `<ul class="ticks one">${list.map(x => `<li>${x}</li>`).jo
 const kitSteps = (i, f) => `<h3>Kit aur products</h3>
   <img class="kitbox" src="img/kit/${f.box}.webp" alt="${i.row} ki kit" loading="lazy">
   <h3>Kaise hota hai · ${f.kit}</h3>
-  <ol class="kitsteps">${f.steps.map(([photo, name, what, how], n) => `<li><img src="img/kit/${photo}.webp" alt="${name}" width="84" height="84" loading="lazy">
+  <ol class="kitsteps">${f.steps.map(([photo, name, what, how], n) => `<li><img src="img/${photo.includes('/') ? photo : 'kit/' + photo}.webp" alt="${name}" width="84" height="84" loading="lazy">
     <div><small>Step ${n + 1}</small><b>${name}</b><i>${what}</i><p>${how}</p></div></li>`).join('')}</ol>
-  <p class="note">Product photos aur steps: Kanpeki company ki website se.</p>`;
+  <p class="note">${f.stepNote || 'Product photos aur steps: Kanpeki company ki website se.'}</p>`;
 function facialDetails(i) {
   const f = facialOf(i);
   if (!f) return '';
