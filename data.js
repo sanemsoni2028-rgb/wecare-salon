@@ -60,6 +60,25 @@ const GLOW = {reward: ''};
 // Dost bulaayein (referral): 'need' naye dost, har ek ka bill 'min' se zyada ho, to 'reward' tak ki service free.
 // Salon ki haan ke saath rakhein. on: false se offer poori app se chhup jayega.
 const REFER = {on: true, need: 5, min: 500, reward: 1500};
+// Dulhan Countdown: shaadi se kitne din pehle kya karwana hai. Yeh aam salah hai, salon apne hisaab se badal sakta hai.
+// 'from' se 'to' = shaadi se kitne din pehle tak. 'pick' = rate list ki category aur service ka naam.
+const BRIDE_PLAN = [
+  {id:'plan', from:999, to:61, title:'Salon se milein, plan banayein', note:'Skin aur baal dikha kar plan banwayein. Har mahine ek facial aur hair spa shuru karein.',
+    pick:[['Clean-up', 'Regular'], ['Facials & Masks', 'Fruits Regular'], ['Hair Cut & Spa', 'Regular · Hair Spa']]},
+  {id:'hair', from:60, to:31, title:'Baalon ka treatment', note:'Keratin jaisa koi bada treatment karwana ho to abhi, shaadi se kaafi pehle.',
+    pick:[['Hair Treatments', 'Keratin Treatment'], ['Hair Treatments', 'Glass Treatment'], ['Hair Cut & Spa', 'Matrix · Hair Spa']]},
+  {id:'package', from:30, to:15, title:'Package aur makeup trial', note:'Bridal package pakka karein, aur makeup trial ke baare mein salon se baat karein.', pick:[], link:['Bridal packages dekhein', '#bridal']},
+  {id:'colour', from:14, to:8, title:'Hair colour aur D-Tan', note:'Colour ya D-Tan se pehle patch test karwayein. Shaadi ke paas koi naya product pehli baar na lagwayein.',
+    pick:[['Hair Colour', 'Root Touch-up · L’Oréal'], ['D-Tan Pack', 'Face & Neck (Raga)'], ['D-Tan Pack', 'Full Front (Raga)']]},
+  {id:'facial', from:7, to:4, title:'Bridal facial', note:'4 se 7 din pehle, taaki skin ko settle hone ka time mile.',
+    pick:[['Facials & Masks', 'Kanpeki Bridal Facial'], ['Facials & Masks', 'Bridal Glow']]},
+  {id:'finish', from:3, to:1, title:'Waxing, threading, mani-pedi', note:'Waxing 2 se 3 din pehle karayein, taaki laali utar jaye.',
+    pick:[['Body Waxing', 'Full Hand + Full Leg (Rica)'], ['Threading', 'Combo: Eyebrows + Forehead + Upper Lip'], ['Manicure & Pedicure', 'Raga (Mani)'], ['Manicure & Pedicure', 'Raga (Pedi)']]},
+  {id:'day', from:0, to:0, title:'Shaadi ka din', note:'Bridal makeup, aur aap tayyar. Bahut saari badhai!', pick:[], link:['Bridal makeup ke rate', '#cat-makeup']}
+];
+// "Care ka time ho gaya?" yaad dilana: pichhli booking ke kitne din baad. Yeh bhi aam salah hai, salon badal sakta hai.
+const CARE_CYCLE = {'Threading':21, 'Face Waxing':25, 'Body Waxing':28, 'Bleach':30, 'D-Tan Pack':30, 'Clean-up':30, 'Facials & Masks':30,
+  'Hair Cut & Spa':35, 'Hair Colour':35, 'Manicure & Pedicure':25, 'Body Massage & Polishing':30};
 const PASS = {on: true, months: 12, item: 'threading-1-year-membership-full-face-threading-one-time',
   includes: ['आइब्रो', 'फ़ोरहेड (माथा)', 'अपर लिप', 'फुल फेस थ्रेडिंग']};
 

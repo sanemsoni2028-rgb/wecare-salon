@@ -863,3 +863,57 @@ body:has(#sheet){overflow:hidden}
 .qpick>p{font-size:12px;font-weight:800;color:var(--sage-d);margin-bottom:2px}
 @keyframes qrise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.qpick{animation:none}}
+/* Dulhan Countdown and care reminders */
+.reftile.bride{background:linear-gradient(120deg,#fbe3e6,#fff3f4);border-color:#efc3ca}
+.reftile.bride i,.reftile.bride em{color:#a23b55}
+.reftile.bride small{color:#8a3348}
+.bridecard{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(120deg,#fbe3e6,#fff3f4);border:1px solid #efc3ca;color:var(--ink);text-decoration:none}
+.bridecard i{flex:none;width:56px;height:56px;border-radius:50%;background:#fff;color:#a23b55;display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal;line-height:1}
+.bridecard i b{font-size:20px}
+.bridecard i small{font-size:10px;font-weight:700}
+.bridecard i .li{width:28px;height:28px}
+.bridecard span{flex:1;min-width:0}
+.bridecard span b{display:block;font-size:15px}
+.bridecard span small{display:block;font-size:12.500px;font-weight:700;color:#8a3348}
+.bridecard em{font-style:normal;font-size:24px;color:#a23b55}
+.bridehero{text-align:center;background:linear-gradient(160deg,#2f3626,#46583a);color:#fff;border:0}
+.bridehero i{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:#f6cdd4;color:#8a3348}
+.bridehero i .li{width:36px;height:36px}
+.bridehero h2{font-size:22px;margin:0 0 6px}
+.bridehero p{font-size:13px;color:#dfe5da}
+.bridehero small{display:block;font-size:12px;font-weight:700;color:#c9d3c2}
+.bridehero .days{display:block;font-size:56px;line-height:1.1;color:#f6cdd4}
+.bridehero span{font-size:13px;font-weight:700}
+.bridehero .qbar{background:rgba(255,255,255,.18);margin:14px 0 6px}
+.bridehero .qbar i{background:#e9c46a}
+.plan{list-style:none;margin:0;padding:0}
+.plan>li{position:relative;padding:0 0 10px 26px}
+.plan>li::before{content:'';position:absolute;left:4px;top:18px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #c6ccbf}
+.plan>li::after{content:'';position:absolute;left:9px;top:32px;bottom:-16px;width:2px;background:var(--line)}
+.plan>li:last-child::after{display:none}
+.plan>li.now::before{background:#e9c46a;border-color:#c99a2e}
+.plan>li.done::before{background:var(--sage-d);border-color:var(--sage-d)}
+.plan details{border:1px solid var(--line);border-radius:12px;background:#fff;padding:0 12px}
+.plan details[open]{padding-bottom:12px}
+.plan>li.now details{border-color:#efd58f;background:#fffdf5}
+.plan summary{display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;list-style:none}
+.plan summary::-webkit-details-marker{display:none}
+.plan summary span{flex:1;min-width:0}
+.plan summary b{display:block;font-size:14px}
+.plan summary small{display:block;font-size:11.500px;color:var(--muted);font-weight:700}
+.plan summary em{flex:none;font-style:normal;font-size:11px;font-weight:800;border-radius:20px;padding:4px 9px;background:#eef0ea;color:var(--muted)}
+.plan>li.now summary em{background:#e9c46a;color:#2f3626}
+.plan>li.done summary em{background:#eef3ea;color:var(--sage-d)}
+.plan .note{margin-top:0}
+.redate summary{list-style:none;text-align:center;color:var(--sage-d);font-weight:800;font-size:13px;padding:14px 4px 4px;cursor:pointer}
+.redate summary::-webkit-details-marker{display:none}
+.redate form{margin-top:8px}
+.carecard{border-color:#cddac5;background:#f7faf5}
+.chead{display:flex;align-items:center;gap:8px;font-size:15px}
+.chead .li{width:20px;height:20px;color:var(--sage-d)}
+.carecard ul{list-style:none;margin:8px 0 0;padding:0}
+.carecard li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid #e2eadc;font-size:13px}
+.carecard li span{color:var(--muted);font-weight:700;font-size:12px;text-align:right}
+.careacts{display:flex;gap:8px;margin-top:8px}
+.careacts button{flex:1;border:1px solid var(--sage-d);border-radius:9px;padding:10px;font-weight:800;font-size:13px;background:var(--sage-d);color:#fff}
+.careacts button+button{flex:none;background:#fff;color:var(--sage-d);border-color:#d5dbd3}

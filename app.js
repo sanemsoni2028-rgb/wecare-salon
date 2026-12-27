@@ -172,6 +172,7 @@ const ICONS = {
   back:'<path d="M15 5l-7 7 7 7"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300"/>',
   home:'<path d="M3 11l9-7.5 9 7.5"/><path d="M5.5 9.5V20h13V9.5"/>',
+  rings:'<circle cx="9" cy="14.500" r="5.500"/><circle cx="15" cy="14.500" r="5.500"/><path d="M9 3.500l2 2.500-2 2.500-2-2.500z"/>',
   calendar:'<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
   wallet:'<path d="M17 7V5.5A1.5 1.5 0 0015.5 4H5a2 2 0 000 4h14a1.5 1.5 0 011.5 1.5V19a1.5 1.5 0 01-1.5 1.5H5A2 2 0 013 18V6"/><circle cx="16.5" cy="14" r="1"/>',
   pin:'<path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -316,7 +317,7 @@ function nextVisit() {
 }
 // only when nothing is coming up and the cart is empty, so it never replaces what the client has picked
 function againCard() {
-  if (count() || bookings.some(isLive)) return '';
+  if (count() || bookings.some(isLive) || careDue().length) return '';
   const b = bookings.find(x => !x.pass && x.status !== 'Cancelled' && Object.keys(x.items || {}).some(id => ITEMS[id]));
   if (!b) return '';
   const names = Object.keys(b.items).filter(id => ITEMS[id]).map(id => ITEMS[id].label);
@@ -328,7 +329,7 @@ function homeBody() {
   const savers = Object.values(ITEMS).filter(i => save(i) && i.cat !== 'Bridal').sort((a, b) => save(b) - save(a));
   const why = [SALON.homeService && ['home', 'Salon ya ghar', 'Salon aaiye, ya home service bulaiye'], ['tag', 'Rate pehle se saaf', 'Har service ka rate app mein likha hai'],
     ['calendar', 'Har din khula', `${t12(SALON.open)} se ${t12(SALON.close)} tak`], ['wallet', 'Payment baad mein', 'Service ke baad, cash ya UPI se']].filter(Boolean);
-  return `${nextVisit()}${invitedCard()}${againCard()}${spinCard()}
+  return `${nextVisit()}${brideCard()}${invitedCard()}${careCard()}${againCard()}${spinCard()}
   ${quickRow()}
   <section class="band"><h2>Services</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"></span>${esc(t.label)}</a>`).join('')}</div></section>
   ${playTiles()}
@@ -387,7 +388,7 @@ function category(id) {
     : row(ITEMS[t.ids[r][0]])).join('')}</section>`).join('') + (c.note ? `<section><p class="note">${esc(c.note)}</p></section>` : '');
 }
 function bridal() {
-  view.innerHTML = tabHead('Bridal Packages', 'bridal') + `<section class="list">${BRIDALS.map((p, n) => packCard(p, ['g3','g2','g5'][n])).join('')}<a class="btn line" href="#cat-makeup">Bridal, engagement and party makeup rates</a></section>`;
+  view.innerHTML = tabHead('Bridal Packages', 'bridal') + `<section class="list">${brideTile()}${BRIDALS.map((p, n) => packCard(p, ['g3','g2','g5'][n])).join('')}<a class="btn line" href="#cat-makeup">Bridal, engagement and party makeup rates</a></section>`;
 }
 function combos() {
   view.innerHTML = tabHead('Combo Offers', 'combos') + `<section class="list">${COMBOPACKS.map(p => packCard(p)).join('')}</section>`;
@@ -629,6 +630,7 @@ function done() {
     <section><a class="btn pulse" data-sent="${esc(b.id)}" href="${wa(SALON.whatsapp, bookingText(b))}" ${ext}>${b.synced ? 'Send details on WhatsApp' : 'Send booking on WhatsApp'}</a>
     ${other ? `<a class="btn line" data-sent="${esc(b.id)}" href="${wa('91' + other, bookingText(b))}" ${ext}>Dusre number (${other}) par bhi bhejein</a>` : ''}
     <div class="quick two"><a href="tel:+${SALON.whatsapp}">${li('phone')}Call karke pakka karein</a><a href="${calendarLink(b)}" ${ext}>${li('calendar')}Reminder lagayein</a></div>
+    ${careReminder(b)}
     ${upiOn() && b.total > 0 ? `<a class="btn line" href="#pay-${esc(b.id)}">${b.pass === 'new' ? `${inr(b.total)} UPI QR se pay karein` : 'UPI QR se payment (service ke baad)'}</a>` : ''}
     <ol class="timeline"><li class="ok">Request ${b.synced ? 'sent to the salon' : 'ready to send'}</li><li>Salon checks and confirms your free slot</li><li>Visit and enjoy your glow</li></ol>
     ${bookingCard(b)}<a class="btn line" href="#bookings">My bookings</a></section><section>${referTile()}</section>`;
@@ -799,6 +801,7 @@ function privacy() {
     'Review dene par naam, rating aur review salon ko jaata hai. App mein woh tabhi dikhta hai jab aap haan karein aur salon chune.',
     ...(WHEEL.on ? ['Lucky spin ek hi baar milta hai. Isliye uska record “data hatayein” ke baad bhi is phone mein rehta hai.'] : []),
     'Glow Challenge ki progress sirf isi phone mein rehti hai.',
+    'Dulhan Countdown ki date aur care reminder sirf isi phone mein rehte hain.',
     ...(REFER.on ? ['Dost bulaane wale link mein aapka pehla naam aur number ke aakhri 4 ank jaate hain.', 'Kisi ke link se aane par unka naam aapki booking ke saath salon ko jaata hai.'] : []),
     'App mein koi ads ya tracking nahi, aur aapki jaankari bechi nahi jaati.',
     'App GitHub Pages par chalta hai, jo security ke liye visitor ka IP address record kar sakta hai.',
@@ -1024,10 +1027,10 @@ function closeWelcome(button) {
 
 /* ---------- Routing and events ---------- */
 const route = () => location.hash.slice(1) || 'home';
-const VIEWS = {home, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, treatments:treatmentsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy, glow:glowView, quiz:quizView, refer:referView};
+const VIEWS = {home, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, treatments:treatmentsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy, glow:glowView, quiz:quizView, refer:referView, dulhan:brideView};
 function chrome() {
   const h = route();
-  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','spin-demo','pay','glow','quiz','refer'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
+  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','spin-demo','pay','glow','quiz','refer','dulhan'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + section));
   const cartbar = $('#cartbar'), n = count();
   cartbar.hidden = !n || h.startsWith('pay') || h.startsWith('pass') || ['cart','book','done','admin','account','privacy','reviews','spin-demo'].includes(h);
@@ -1211,6 +1214,7 @@ document.addEventListener('submit', async e => {
   else if (form.id === 'rf') submitReview(form);
   else if (form.id === 'jf') submitJoin(form);
   else if (form.id === 'mf') submitReferral(values);
+  else if (form.id === 'wed') submitWedding(values);
   else if (form.id === 'hf') { const q = values.q.trim(); if (q) { form.reset(); ask(q); } }
   else if (form.id === 'pf') {
     if (values.phone.trim() && !/^[6-9]\d{9}$/.test(values.phone.replace(/\D/g, '').slice(-10))) { form.elements.phone.focus(); return toast('10 ank ka sahi mobile number likhein'); }
@@ -1269,7 +1273,7 @@ if (SALON.apiUrl) api().then(r => {
 if ('serviceWorker' in navigator && window.top === window.self && location.protocol === 'https:') {
   const sw = navigator.serviceWorker, hadVersion = Boolean(sw.controller);   // none on the very first visit
   let stale = false;
-  const apply = () => { if (stale && !spinning && !alarm.on && !$('#sheet') && !['book','pass-new','pass-visit','help','account','reviews','admin','quiz','refer'].includes(route())) location.reload(); };
+  const apply = () => { if (stale && !spinning && !alarm.on && !$('#sheet') && !['book','pass-new','pass-visit','help','account','reviews','admin','quiz','refer','dulhan'].includes(route())) location.reload(); };
   sw.addEventListener('controllerchange', () => { if (hadVersion) { stale = true; if (document.hidden) apply(); } });
   sw.register('sw.js').then(reg => document.addEventListener('visibilitychange', () => {
     if (document.hidden) apply(); else reg.update().catch(() => {});

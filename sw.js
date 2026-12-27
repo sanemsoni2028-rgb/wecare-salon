@@ -1,9 +1,9 @@
 // Everything is saved on the first visit, so the app then opens without internet.
 // Pages and code: newest first, so updates show at once. Photos, stickers and fonts: the saved copy at once.
-const CACHE = 'wecare-v30';
+const CACHE = 'wecare-v31';
 const FILES = [
-  './', 'index.html', 'styles.css', 'data.js', 'facials.js', 'treat.js', 'glow.js', 'refer.js', 'fx.js', 'help.js', 'doll.js', 'engage.js', 'app.js',
-  'manifest.webmanifest', 'sheet-setup.html', 'google-sheet/Code.gs', 'icon-192.png', 'icon-512.png', 'CREDITS.txt', 'fonts/OFL.txt',
+  './', 'index.html', 'styles.css', 'data.js', 'facials.js', 'treat.js', 'glow.js', 'refer.js', 'plan.js', 'fx.js', 'help.js', 'doll.js', 'engage.js',
+  'app.js', 'manifest.webmanifest', 'sheet-setup.html', 'google-sheet/Code.gs', 'icon-192.png', 'icon-512.png', 'CREDITS.txt', 'fonts/OFL.txt',
   'fonts/jakarta-ext.woff2', 'fonts/jakarta-latin.woff2', 'fonts/playfair-500.woff2', 'fonts/OFL-Playfair.txt', 'img/facewax.jpg', 'img/g1.jpg',
   'img/g2.jpg', 'img/g3.jpg', 'img/g4.jpg', 'img/g5.jpg', 'img/g6.jpg', 'img/g7.jpg', 'img/makeup.jpg', 'img/massage.jpg', 'img/skin.jpg',
   'img/threading.jpg', 'img/upi-qr.png', 'img/c/bleach.jpg', 'img/c/bodywax.jpg', 'img/c/cleanup.jpg', 'img/c/color.jpg', 'img/c/combos.jpg',

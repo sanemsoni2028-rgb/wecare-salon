@@ -122,7 +122,7 @@ function helpReply(question) {
       say('Yeh hain bridal packages. Har package mein kya milta hai, "Bridal packages" page par likha hai.');
       out.ids.push(...BRIDALS.map(p => p.id));
     }
-    link('Bridal packages', '#bridal'); link('Makeup rates', '#cat-makeup');
+    link('Bridal packages', '#bridal'); link('Makeup rates', '#cat-makeup'); link('Dulhan Countdown', '#dulhan');
   }
 
   let concern = false;
