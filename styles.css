@@ -755,16 +755,15 @@ body:has(#sheet){overflow:hidden}
 .trlist{scroll-margin-top:56px}
 .trgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .trcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line);background:#fbfcf7;border-radius:14px;padding:0 0 12px;overflow:hidden;color:#2b3320}
-.trcard img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:top}
+.trcard img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
 .trcard b{font-family:'Playfair',Georgia,serif;font-weight:500;font-size:16px;line-height:1.2;padding:4px 10px 0}
 .trcard span{font-size:11px;color:var(--muted);padding:0 10px;line-height:1.35}
 .trcard em{font-style:normal;font-weight:800;font-size:14px;padding:0 10px;margin-top:auto}
-.trpage{background:#fbfcf7;color:#2b3320;padding:26px 18px 22px}
-.trpage h2{font-family:'Playfair',Georgia,serif;font-weight:500;font-size:31px;line-height:1.1;margin:0 40px 8px 0;color:#2b3320}
+.trpage{background:#fbfcf7;color:#2b3320;padding:18px 18px 22px}
+.trpage h2{font-family:'Playfair',Georgia,serif;font-weight:500;font-size:31px;line-height:1.1;margin:0 0 8px;color:#2b3320}
 .trpage header small{display:block;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#525c45}
 .trpage header p{font-family:'Playfair',Georgia,serif;font-size:19px;margin:14px 0}
-.trimg{display:block;width:100%;height:auto;max-height:440px;object-fit:cover;object-position:top;border-radius:4px}
-.trcap{font-size:11px;font-style:italic;color:var(--muted);margin:6px 0 0}
+.trimg{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#eef0ea}
 .trpage h3{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:#525c45;margin:22px 0 8px}
 .trpage ul{list-style:none;margin:0;padding:0}
 .trgood li,.trcare li{position:relative;padding:9px 0 9px 28px;border-bottom:1px solid #d9ddd2;font-size:13.5px;line-height:1.45}

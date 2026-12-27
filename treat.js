@@ -8,7 +8,7 @@ const NEEDLE_CARE = ['Do not touch or wash your face for the first few hours, or
 const NEEDLE_NOTE = ['A consultation is needed first', 'Tell us if you are pregnant or diabetic, have a blood disorder, take blood thinners, or have an infection or cold sores',
   'Ask for a new sealed needle to be opened in front of you'];
 
-// items = names exactly as in the rate list (data.js). demo = a before/after style picture, shown as an illustration
+// items = names exactly as in the rate list (data.js). Photos: img/t/<k>-2.webp, one whole 4:5 picture each
 const TREATMENTS = [
   {k:'hydra', g:'skin', name:'Hydra Facial', items:['Hydra Facial – Basic', 'Hydra Facial – Advance'], sizes:['Basic', 'Advance'], tag:'Hydrate. Cleanse. Glow.',
     good:['Deep cleansing & gentle exfoliation', 'Intense hydration & moisture', 'Unclogs pores & removes blackheads', 'Smoother, softer skin texture', 'Instant glow, no downtime'],
@@ -32,17 +32,17 @@ const TREATMENTS = [
   {k:'glow', g:'skin', name:'Glow Peel Treatment', items:['Glow Peel'], tag:'Peel away dullness. Reveal the glow.',
     good:['Gentle exfoliation of dead skin cells', 'Brighter, more even skin tone', 'Fades tan & dullness', 'Smoother, softer skin texture', 'Fresh, radiant glow'],
     best:['Dull, tired skin', 'Tanned skin', 'Uneven skin tone', 'Rough skin texture'], care:PEEL_CARE, note:PEEL_NOTE},
-  {k:'acne', g:'skin', demo:true, name:'Acne Peel Treatment', items:['Acne Peel'], tag:'Clearer skin. Fresh confidence.',
+  {k:'acne', g:'skin', name:'Acne Peel Treatment', items:['Acne Peel'], tag:'Clearer skin. Fresh confidence.',
     good:['Helps reduce active acne & breakouts', 'Unclogs pores & controls excess oil', 'Fades acne marks & dark spots', 'Smoother, clearer skin texture', 'Fresh, healthy-looking skin'],
     best:['Acne-prone skin', 'Oily skin', 'Acne marks & spots', 'Clogged pores'], care:PEEL_CARE, note:PEEL_NOTE},
-  {k:'blemish', g:'skin', demo:true, name:'Blemishes Peel Treatment', items:['Blemishes Peel'], tag:'Even tone. Spotless glow.',
+  {k:'blemish', g:'skin', name:'Blemishes Peel Treatment', items:['Blemishes Peel'], tag:'Even tone. Spotless glow.',
     good:['Helps fade blemishes & dark spots', 'Reduces pigmentation & uneven tone', 'Lightens acne marks', 'Smoother, clearer skin texture', 'Brighter, even-toned glow'],
     best:['Blemished skin', 'Pigmentation & dark spots', 'Acne marks', 'Uneven skin tone'], care:PEEL_CARE, note:PEEL_NOTE},
-  {k:'underarm', g:'skin', demo:true, name:'Dark Underarms Peel Treatment', items:['Dark Underarms Peel'], tag:'Smooth, even, confident.',
+  {k:'underarm', g:'skin', name:'Dark Underarms Peel Treatment', items:['Dark Underarms Peel'], tag:'Smooth, even, confident.',
     good:['Helps lighten dark underarms', 'Evens out skin tone', 'Reduces pigmentation & dullness', 'Smoother, softer skin', 'Fresh, clean look'],
     best:['Dark underarms', 'Pigmented skin', 'Uneven skin tone', 'Rough, dull skin'],
     care:['No deodorant or perfume for 24 to 48 hours', 'No shaving or waxing for a week', 'Wear loose cotton clothes', 'No scrubbing; moisturise gently', 'Do not pick peeling skin'], note:PEEL_NOTE},
-  {k:'lip', g:'skin', demo:true, name:'Dark Lip Treatment', items:['Dark Lip Treatment'], tag:'Soft, even, rosy lips.',
+  {k:'lip', g:'skin', name:'Dark Lip Treatment', items:['Dark Lip Treatment'], tag:'Soft, even, rosy lips.',
     good:['Helps lighten dark lips', 'Evens out lip tone', 'Reduces pigmentation & dullness', 'Softer, smoother lips', 'Natural pink look'],
     best:['Dark or pigmented lips', 'Uneven lip tone', 'Dull, dry lips', 'Smoker or tea/coffee-stained lips'],
     care:['Use a lip balm with SPF', 'Do not lick or peel your lips', 'Avoid very hot or spicy food for a day', 'Do not smoke; it darkens lips again', 'No lipstick for 24 hours'],
@@ -51,7 +51,7 @@ const TREATMENTS = [
     good:['Helps lighten hand pigmentation', 'Evens out skin tone', 'Fades dark spots & tan', 'Smoother, softer skin', 'Fresh, youthful look'],
     best:['Pigmented hands', 'Tanned skin', 'Dark spots', 'Dull, rough skin'],
     care:['Sunscreen on your hands, again after washing', 'Moisturise often', 'Wear gloves for dishes and cleaning for a few days', 'Do not pick peeling skin', 'Avoid strong sun for 48 hours'], note:PEEL_NOTE},
-  {k:'neck', g:'skin', demo:true, name:'Dark Neck Pigmentation Treatment', items:['Dark Neck Pigmentation'], tag:'Clear, even, radiant neck.',
+  {k:'neck', g:'skin', name:'Dark Neck Pigmentation Treatment', items:['Dark Neck Pigmentation'], tag:'Clear, even, radiant neck.',
     good:['Helps lighten dark neck pigmentation', 'Evens out skin tone', 'Fades dark patches & tan', 'Smoother, softer skin', 'Fresh, clean look'],
     best:['Dark or pigmented neck', 'Tanned skin', 'Dark patches', 'Dull, rough skin'],
     care:['Apply sunscreen on your neck', 'No perfume on the neck for 48 hours', 'No scrubbing for a week', 'Avoid tight collars and rubbing jewellery', 'Moisturise and do not pick peeling skin'],
@@ -61,7 +61,7 @@ const TREATMENTS = [
     best:['Oily skin', 'Acne-prone skin', 'Enlarged pores', 'Dull, uneven texture'],
     care:['Sunscreen is a must; apply again outdoors', 'No strong sun, steam or sauna for 48 hours', 'No scrubs, peels or retinol for 5 days', 'Use only a gentle cleanser and moisturiser'],
     note:['Tell us if you are pregnant or take isotretinoin or medicines that make skin sensitive to light', 'Not on freshly tanned or sunburnt skin', 'Ask for eye protection during the laser']},
-  {k:'derma', g:'skin', demo:true, name:'Dermaplaning Treatment', items:['Dermaplaning'], tag:'Smooth. Fresh. Glowing skin.',
+  {k:'derma', g:'skin', name:'Dermaplaning Treatment', items:['Dermaplaning'], tag:'Smooth. Fresh. Glowing skin.',
     good:['Gently removes dead skin cells', 'Removes fine facial hair (peach fuzz)', 'Smoother, softer skin texture', 'Brighter, fresher complexion', 'Makeup & skincare apply better'],
     best:['Dull, rough skin', 'Peach fuzz on face', 'Uneven skin texture', 'Before makeup or events'],
     care:['Apply moisturiser and sunscreen', 'No scrubs, acids or retinol for 48 hours', 'Skip heavy make-up for the day', 'Touch your face only with clean hands and towels'],
@@ -97,7 +97,7 @@ const TREATMENTS = [
     best:['Wavy or frizzy hair', 'Dull hair', 'Hard-to-manage hair'],
     care:['Wash only when your stylist says', 'Use a sulphate-free shampoo', 'Use heat protection', 'Avoid pool and salt water'],
     note:['Ask what is in the product, and tell us about allergies, pregnancy or breastfeeding', 'Ask for a strand test first']},
-  {k:'dandruff', g:'hair', demo:true, name:'High Frequency Dandruff Treatment', items:['High Frequency Dandruff Treatment'], tag:'Clean scalp. Healthy hair.',
+  {k:'dandruff', g:'hair', name:'High Frequency Dandruff Treatment', items:['High Frequency Dandruff Treatment'], tag:'Clean scalp. Healthy hair.',
     good:['Helps reduce dandruff & flakes', 'Soothes itchy, irritated scalp', 'Deep cleans the scalp', 'Balances excess oil', 'Healthier, fresher-feeling hair'],
     best:['Dandruff & flaky scalp', 'Itchy scalp', 'Oily scalp'],
     care:['Wash your hair only when we advise', 'Use the shampoo we suggest, or a mild one', 'Keep combs and pillow covers clean', 'Do not scratch your scalp', 'Dandruff can return; regular care helps'],
@@ -106,7 +106,7 @@ const TREATMENTS = [
 
 const trItem = (t, label) => findItem(t.g === 'hair' ? 'Hair Treatments' : 'Advanced Skin Treatments', label);
 const treatmentOf = i => TREATMENTS.find(t => t.items.some(label => trItem(t, label)?.id === i.id));
-const trCard = t => `<button type="button" class="trcard" data-treat="${t.k}"><img src="img/t/${t.k}.webp" alt="" loading="lazy">
+const trCard = t => `<button type="button" class="trcard" data-treat="${t.k}"><img src="img/t/${t.k}-2.webp" alt="" width="880" height="1100" loading="lazy">
   <b>${esc(t.name)}</b><span>${esc(t.tag)}</span><em>${t.items.map(label => inr(trItem(t, label).price)).join(' / ')}</em></button>`;
 
 function treatmentsView() {
@@ -120,8 +120,8 @@ function treatmentPage(t) {
   const list = (items, cls) => `<ul class="${cls}">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
   const buy = t.items.map((label, n) => { const i = trItem(t, label);
     return `<div class="trbuy"><span><small>${t.sizes ? esc(t.sizes[n]) : 'Treatment price'}</small><b>${inr(i.price)}/-</b></span>${ctl(i.id)}</div>`; }).join('');
-  return `<div class="trpage"><header><h2>${esc(t.name)}</h2><small>We Care Salon &amp; Cosmetology Centre</small><p>${esc(t.tag)}</p></header>
-    <img class="trimg" src="img/t/${t.k}.webp" alt="${esc(t.name)}">${t.demo ? '<p class="trcap">Illustrative picture, not a promised result.</p>' : ''}
+  return `<img class="trimg" src="img/t/${t.k}-2.webp" alt="${esc(t.name)}" width="880" height="1100">
+    <div class="trpage"><header><h2>${esc(t.name)}</h2><small>We Care Salon &amp; Cosmetology Centre</small><p>${esc(t.tag)}</p></header>
     <h3>5 key benefits</h3>${list(t.good, 'trgood')}
     <div class="trbest"><h3>Best suited for</h3>${list(t.best, '')}</div>
     ${buy}
