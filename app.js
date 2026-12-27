@@ -313,13 +313,21 @@ function nextVisit() {
   const sure = b.status === 'Confirmed', unsent = !b.synced && b.sent === false;
   return `<div id="next"><section><a class="next ${sure ? 'sure' : ''}" href="#bookings">${li('calendar')}<span><b>${sure ? 'Your slot is confirmed' : unsent ? 'Booking abhi salon ko bheji nahi gayi' : b.synced ? 'Waiting for slot confirmation' : 'Salon will confirm on WhatsApp'}</b><small>${unsent ? 'Yahan se WhatsApp par bhejein · ' : ''}${esc(when(b))}</small></span><em>›</em></a></section></div>`;
 }
+// only when nothing is coming up and the cart is empty, so it never replaces what the client has picked
+function againCard() {
+  if (count() || bookings.some(isLive)) return '';
+  const b = bookings.find(x => !x.pass && x.status !== 'Cancelled' && Object.keys(x.items || {}).some(id => ITEMS[id]));
+  if (!b) return '';
+  const names = Object.keys(b.items).filter(id => ITEMS[id]).map(id => ITEMS[id].label);
+  return `<section><div class="card againcard">${li('calendar')}<span><b>Pichhli booking dobara?</b><small>${esc(names.slice(0, 2).join(', '))}${names.length > 2 ? ` +${names.length - 2} aur` : ''}</small></span><button type="button" data-again="${esc(b.id)}">Book again</button></div></section>`;
+}
 function homeBody() {
   const popular = [['Threading','Eyebrows'],['Hair Cut & Spa','Hair Cut with Wash'],['Clean-up','Regular'],['Bleach','Face Bleach'],['Facials & Masks','Fruits Regular'],['Body Waxing','Full Hand (Honey)'],['Manicure & Pedicure','Regular (Mani)']]
     .map(([c, l]) => findItem(c, l)).filter(Boolean);
   const savers = Object.values(ITEMS).filter(i => save(i) && i.cat !== 'Bridal').sort((a, b) => save(b) - save(a));
   const why = [SALON.homeService && ['home', 'Salon ya ghar', 'Salon aaiye, ya home service bulaiye'], ['tag', 'Rate pehle se saaf', 'Har service ka rate app mein likha hai'],
     ['calendar', 'Har din khula', `${t12(SALON.open)} se ${t12(SALON.close)} tak`], ['wallet', 'Payment baad mein', 'Service ke baad, cash ya UPI se']].filter(Boolean);
-  return `${nextVisit()}${spinCard()}
+  return `${nextVisit()}${againCard()}${spinCard()}
   ${quickRow()}
   <section class="band"><h2>Services</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"></span>${esc(t.label)}</a>`).join('')}</div></section>
   <div id="install">${installCard()}</div>
@@ -598,7 +606,7 @@ async function submitBooking(form) {
     try { navigator.vibrate?.([150, 80, 150, 80, 300]); } catch { /* not supported */ }
   }, 200);
 }
-const bookingText = b => ['Hello We Care Salon, I would like to book an appointment.', `Booking ID: ${b.id}`, `Name: ${b.name}`, `Mobile: ${b.phone}`, `Preferred time: ${when(b)}`,
+const bookingText = b => ['🔔 *NAYI BOOKING*', 'Hello We Care Salon, I would like to book an appointment.', `Booking ID: ${b.id}`, `Name: ${b.name}`, `Mobile: ${b.phone}`, `Preferred time: ${when(b)}`,
   b.mode === 'Home' ? `At home: ${b.address}` : 'At the salon', b.services, b.pass === 'visit' ? 'Total: FREE (threading pass)' : `Total: ${inr(b.total)}`, b.saved && `You save: ${inr(b.saved)}`, b.note && `Note: ${b.note}`, 'Please confirm my slot.'].filter(Boolean).join('\n');
 function calendarLink(b) {
   const stamp = m => b.date.replace(/-/g, '') + 'T' + hhmm(m).replace(':', '') + '00';
@@ -616,6 +624,7 @@ function done() {
   view.innerHTML = `<div class="done"><div class="tickrow"><div class="tick">✓</div></div><h1>${b.synced ? 'Request sent!' : 'One last step'}</h1><p>${b.synced ? 'Now send the details to the salon on WhatsApp.' : 'Send your request on WhatsApp so that the salon receives it.'}</p><p class="note">Neeche wala button dabayein, phir WhatsApp mein <b>Send</b> karein.</p></div>
     <section><a class="btn pulse" data-sent="${esc(b.id)}" href="${wa(SALON.whatsapp, bookingText(b))}" ${ext}>${b.synced ? 'Send details on WhatsApp' : 'Send booking on WhatsApp'}</a>
     ${other ? `<a class="btn line" data-sent="${esc(b.id)}" href="${wa('91' + other, bookingText(b))}" ${ext}>Dusre number (${other}) par bhi bhejein</a>` : ''}
+    <div class="quick two"><a href="tel:+${SALON.whatsapp}">${li('phone')}Call karke pakka karein</a><a href="${calendarLink(b)}" ${ext}>${li('calendar')}Reminder lagayein</a></div>
     ${upiOn() && b.total > 0 ? `<a class="btn line" href="#pay-${esc(b.id)}">${b.pass === 'new' ? `${inr(b.total)} UPI QR se pay karein` : 'UPI QR se payment (service ke baad)'}</a>` : ''}
     <ol class="timeline"><li class="ok">Request ${b.synced ? 'sent to the salon' : 'ready to send'}</li><li>Salon checks and confirms your free slot</li><li>Visit and enjoy your glow</li></ol>
     ${bookingCard(b)}<a class="btn line" href="#bookings">My bookings</a></section>`;
@@ -631,12 +640,12 @@ function bookingActions(b) {
   }
   const cancel = b.synced
     ? `<button type="button" data-cancel="${esc(b.id)}">Cancel</button>`
-    : `<a data-cancel="${esc(b.id)}" href="${wa(SALON.whatsapp, `Hello, please cancel my booking ${b.id} on ${when(b)}.`)}" ${ext}>Cancel on WhatsApp</a>`;
+    : `<a data-cancel="${esc(b.id)}" href="${wa(SALON.whatsapp, `❌ *BOOKING CANCEL*\nHello, please cancel my booking ${b.id} on ${when(b)}.`)}" ${ext}>Cancel on WhatsApp</a>`;
   // if the client never pressed Send, the salon has not received the request yet
   return (b.synced ? '' : `<a class="${b.sent ? '' : 'go'}" data-sent="${esc(b.id)}" href="${wa(SALON.whatsapp, bookingText(b))}" ${ext}>Send to salon</a>`)
     + pay
     + link(calendarLink(b), 'Add reminder')
-    + link(wa(SALON.whatsapp, `Hello, I want to change the time of my booking ${b.id} (${when(b)}).`), 'Change time')
+    + link(wa(SALON.whatsapp, `🕒 *TIME BADALNA HAI*\nHello, I want to change the time of my booking ${b.id} (${when(b)}).`), 'Change time')
     + cancel + again;
 }
 function myBookings() {
@@ -943,7 +952,7 @@ ${won ? `<small class="won">Lucky spin: ${esc(won.label)} · ${esc(won.code)}</s
 function ownerView() {
   const head = bar('Owner Panel', '#account');
   if (!SALON.apiUrl) {
-    view.innerHTML = head + `<section><div class="card"><h3>Pehle Google Sheet jodni hogi</h3><p>Is panel mein bookings aur client ki details aapki apni free Google Sheet se aati hain. Sheet judne tak bookings aapke WhatsApp par aati rahengi.</p></div><div class="card alarmcard"><b>${li('bell')}Booking alarm</b><p class="note">Sheet judne ke baad yahan alarm chalu hoga: nayi booking aate hi ghanti bajegi. Awaaz abhi sun sakti hain.</p><button type="button" class="btn line" data-alarmtest>Alarm ki awaaz sunein</button></div></section>`;
+    view.innerHTML = head + `<section><div class="card"><h3>Booking par zor ki ghanti (abhi)</h3><p>Har booking salon ke WhatsApp par <b>NAYI BOOKING</b> likh kar aati hai. Salon ke phone mein WhatsApp → Settings → Notifications → Notification tone mein ek lambi ringtone chun lein. Dhyan rahe, wo har WhatsApp message par bajegi.</p></div><div class="card"><h3>Pehle Google Sheet jodni hogi</h3><p>Is panel mein bookings aur client ki details aapki apni free Google Sheet se aati hain. Sheet judne tak bookings aapke WhatsApp par aati rahengi.</p></div><div class="card alarmcard"><b>${li('bell')}Booking alarm</b><p class="note">Sheet judne ke baad yahan alarm chalu hoga: nayi booking aate hi ghanti bajegi. Awaaz abhi sun sakti hain.</p><button type="button" class="btn line" data-alarmtest>Alarm ki awaaz sunein</button></div></section>`;
     return;
   }
   if (!pw) {
