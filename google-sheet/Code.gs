@@ -1,27 +1,21 @@
 /**
  * We Care Salon: free booking system (Google Sheet + Apps Script)
  *
- * SETUP (computer par sabse aasaan):
- * 1. sheets.google.com par nayi khali sheet banayein. Naam: We Care Bookings
- * 2. Menu: Extensions > Apps Script
- * 3. Wahan jo likha hai sab mita kar yeh POORA code paste karein.
- * 4. Neeche ADMIN_PASSWORD mein apna password likhein: kam se kam 8 akshar, sirf number
- *    nahi (salon ka phone number to bilkul nahi). Yeh password kisi ko na bhejein.
- *    Password sirf Apps Script mein likhein, GitHub wali file mein kabhi nahi (woh public hai).
- * 5. Save karein. Upar function list mein "setup" chunein > Run > permission Allow karein.
- *    "Google hasn't verified this app" aaye to: Advanced > Go to (project name) > Allow.
- *    Yeh warning isliye aati hai ki script aapki apni hai, Google se review nahi hui.
- * 6. Deploy > New deployment > gear icon > Web app
+ * SETUP: saare steps, code copy button ke saath, is page par hain:
+ *   https://sanemsoni2028-rgb.github.io/wecare-salon/sheet-setup.html
+ * 1. Salon wale Gmail se script.new kholein, yeh POORA code paste karein aur Save karein.
+ * 2. Run dabayein ("setup" pehle se chuna hai) aur permission Allow karein.
+ *    Sheet apne aap ban jayegi aur neeche log mein owner password dikhega.
+ *    Password kisi ko na bhejein.
+ * 3. Deploy > New deployment > gear icon > Web app
  *    Execute as: Me    Who has access: Anyone    > Deploy
- * 7. Jo "Web app URL" mile (/exec par khatam hota hai) use copy karke app mein jodne ko bhejein.
+ * 4. "Web app URL" (/exec par khatam) copy karke app mein jodne ko bhejein.
  *
  * Baad mein code badlein to: Deploy > Manage deployments > pencil > Version: New version > Deploy
- *
+ * PASSWORD BADALNA: sheet ke "Password" tab mein likh dein (8 ya zyada akshar, sirf number nahi).
  * RATE BADALNA: app mein Account > Owner login > Rates > "Rate list sheet mein bhejein".
  * Phir sheet ke "Rates" tab mein sirf Price wala column badlein. App apne aap naya rate dikhata hai.
  */
-const ADMIN_PASSWORD = 'CHANGE-THIS-PASSWORD';
-
 const TZ = 'Asia/Kolkata';
 const HEAD = ['ID', 'Token', 'Created', 'Status', 'Name', 'Phone', 'Mode', 'Address', 'Date', 'Time', 'Services', 'Total', 'Note'];
 const OFFER_HEAD = ['ID', 'Title', 'Details', 'Price', 'Valid till'];
@@ -29,16 +23,43 @@ const STATUSES = ['New', 'Confirmed', 'Completed', 'Cancelled'];
 const RATE_HEAD = ['ID (mat badlein)', 'Category', 'Service', 'Price (yahan badlein)'];
 const REVIEW_HEAD = ['ID', 'Date', 'Name', 'Phone', 'Stars', 'Service', 'Review', 'Client ki ijazat', 'App mein dikhayein (yes)'];
 const SPIN_HEAD = ['Code', 'Date', 'Name', 'Phone', 'Prize', 'Offer'];
+const PASS_HEAD = ['Owner password (badalna ho to neeche likhein)'];
 
+// Run once by the owner: makes the sheet, its tabs and a password nobody else knows.
 function setup() {
   sheet_('Bookings', HEAD);
   sheet_('Offers', OFFER_HEAD);
   sheet_('Reviews', REVIEW_HEAD);
   sheet_('Spins', SPIN_HEAD);
+  const sh = sheet_('Password', PASS_HEAD);
+  if (!password_()) write_(sh, 2, ['wc' + Utilities.getUuid().replace(/-/g, '').slice(0, 6)]);
+  const ss = ss_();
+  const blank = ss.getSheetByName('Sheet1');
+  if (blank && !blank.getLastRow()) ss.deleteSheet(blank);
+  PropertiesService.getScriptProperties().setProperty('READY', '1');
+  Logger.log('Owner password: ' + password_());
+  Logger.log('Aapki sheet: ' + ss.getUrl());
+}
+
+// A script made at script.new has no sheet of its own: it makes one the first time and remembers it.
+function ss_() {
+  const bound = SpreadsheetApp.getActiveSpreadsheet();
+  if (bound) return bound;
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('SHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  const ss = SpreadsheetApp.create('We Care Bookings');
+  props.setProperty('SHEET_ID', ss.getId());
+  return ss;
+}
+
+function password_() {
+  return String(sheet_('Password', PASS_HEAD).getRange(2, 1).getDisplayValues()[0][0]).trim();
 }
 
 function doGet() {
-  return json_({ok: true, offers: offers_(), rates: rates_(), reviews: reviews_()});
+  const ready = Boolean(PropertiesService.getScriptProperties().getProperty('READY'));   // has setup been run?
+  return json_({ok: true, ready: ready, offers: offers_(), rates: rates_(), reviews: reviews_()});
 }
 
 function doPost(e) {
@@ -64,7 +85,7 @@ function json_(o) {
 }
 
 function sheet_(name, head) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = ss_();
   let sh = ss.getSheetByName(name);
   if (!sh) {
     sh = ss.insertSheet(name);
@@ -142,11 +163,12 @@ function cancel_(d) {
 function admin_(d) {
   const cache = CacheService.getScriptCache();
   const fails = Number(cache.get('fails') || 0);
-  if (ADMIN_PASSWORD === 'CHANGE-THIS-PASSWORD' || ADMIN_PASSWORD.length < 8 || /^\d+$/.test(ADMIN_PASSWORD)) {
-    return {ok: false, error: 'First set ADMIN_PASSWORD in the script: 8 or more characters, not only numbers.'};
+  const password = password_();
+  if (password.length < 8 || /^\d+$/.test(password)) {
+    return {ok: false, error: 'In the sheet, "Password" tab, set 8 or more characters, not only numbers.'};
   }
   if (fails >= 10) return {ok: false, error: 'Too many wrong attempts. Try again after 15 minutes.'};
-  if (d.password !== ADMIN_PASSWORD) {
+  if (String(d.password || '').trim() !== password) {
     cache.put('fails', String(fails + 1), 900);
     return {ok: false, error: 'Wrong password'};
   }
@@ -204,7 +226,7 @@ function admin_(d) {
 
 // The owner's prices from the "Rates" tab, as {id: price}. A blank or odd cell keeps the app's price.
 function rates_() {
-  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Rates');
+  const sh = ss_().getSheetByName('Rates');
   const out = {};
   if (!sh) return out;
   rows_(sh).forEach(r => {
@@ -267,7 +289,7 @@ function allReviews_() {
 
 // What everyone sees: only reviews the client allowed AND the salon chose, with the first name only.
 function reviews_() {
-  if (!SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Reviews')) return [];
+  if (!ss_().getSheetByName('Reviews')) return [];
   return allReviews_().filter(r => r.consent && r.show).slice(0, 30)
     .map(r => ({name: r.name.split(' ')[0], rating: r.rating, text: r.text, date: r.date}));
 }

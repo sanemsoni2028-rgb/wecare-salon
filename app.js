@@ -128,8 +128,8 @@ let draft = {mode:'Salon', date:'', time:'', note:''};
 let offers = [];               // added by the owner from the owner panel
 let query = '';
 let installEvent = null;
-let pw = '';                   // owner password, kept for this browser tab only
-try { pw = sessionStorage.getItem('wc_pw') || ''; } catch { /* ignore */ }
+let pw = '';                   // owner password: kept for this tab, or on the salon's phone if asked
+try { pw = sessionStorage.getItem('wc_pw') || store.get('ownerpw', ''); } catch { /* ignore */ }
 const owner = {data:null, loading:false, error:'', tab:'Bookings', filter:'New', q:'', pick:null, done:'', open:''};
 
 const lines = () => Object.entries(cart).map(([id, qty]) => ({...ITEMS[id], qty}));
@@ -846,8 +846,10 @@ function stopRinging() { clearInterval(alarm.beat); clearTimeout(alarm.stop); al
 document.addEventListener('visibilitychange', () => { if (!document.hidden && alarm.on) keepAwake(); });
 
 /* ---------- Owner panel ---------- */
-function signOut() {
+const forgetPw = () => { try { localStorage.removeItem('wc_ownerpw'); } catch { /* private mode */ } };
+function signOut(keep) {
   if (alarm.on) setAlarm(false);
+  if (!keep) forgetPw();
   pw = ''; owner.data = null; owner.pick = null; owner.done = ''; owner.open = '';
   try { sessionStorage.removeItem('wc_pw'); } catch { /* ignore */ }
 }
@@ -864,8 +866,10 @@ async function loadOwner() {
     owner.data = r;
     offers = r.offers;
     try { sessionStorage.setItem('wc_pw', pw); } catch { /* ignore */ }
+    if (owner.remember) store.set('ownerpw', pw);
+    else if (owner.remember === false) forgetPw();
   } catch (e) {
-    signOut();
+    signOut(e.message !== 'Wrong password');   // a weak network must not forget the password
     owner.error = e instanceof TypeError || e.name === 'TimeoutError' ? 'Could not connect. Check the internet and try again.' : e.message;
   }
   owner.loading = false;
@@ -952,11 +956,11 @@ ${won ? `<small class="won">Lucky spin: ${esc(won.label)} · ${esc(won.code)}</s
 function ownerView() {
   const head = bar('Owner Panel', '#account');
   if (!SALON.apiUrl) {
-    view.innerHTML = head + `<section><div class="card"><h3>Booking par zor ki ghanti (abhi)</h3><p>Har booking salon ke WhatsApp par <b>NAYI BOOKING</b> likh kar aati hai. Salon ke phone mein WhatsApp → Settings → Notifications → Notification tone mein ek lambi ringtone chun lein. Dhyan rahe, wo har WhatsApp message par bajegi.</p></div><div class="card"><h3>Pehle Google Sheet jodni hogi</h3><p>Is panel mein bookings aur client ki details aapki apni free Google Sheet se aati hain. Sheet judne tak bookings aapke WhatsApp par aati rahengi.</p></div><div class="card alarmcard"><b>${li('bell')}Booking alarm</b><p class="note">Sheet judne ke baad yahan alarm chalu hoga: nayi booking aate hi ghanti bajegi. Awaaz abhi sun sakti hain.</p><button type="button" class="btn line" data-alarmtest>Alarm ki awaaz sunein</button></div></section>`;
+    view.innerHTML = head + `<section><div class="card"><h3>Booking par zor ki ghanti (abhi)</h3><p>Har booking salon ke WhatsApp par <b>NAYI BOOKING</b> likh kar aati hai. Salon ke phone mein WhatsApp → Settings → Notifications → Notification tone mein ek lambi ringtone chun lein. Dhyan rahe, wo har WhatsApp message par bajegi.</p></div><div class="card"><h3>Pehle Google Sheet jodni hogi</h3><p>Is panel mein bookings aur client ki details aapki apni free Google Sheet se aati hain. Sheet judne tak bookings aapke WhatsApp par aati rahengi.</p><a class="btn" href="sheet-setup.html">Sheet jodne ke steps</a></div><div class="card alarmcard"><b>${li('bell')}Booking alarm</b><p class="note">Sheet judne ke baad yahan alarm chalu hoga: nayi booking aate hi ghanti bajegi. Awaaz abhi sun sakti hain.</p><button type="button" class="btn line" data-alarmtest>Alarm ki awaaz sunein</button></div></section>`;
     return;
   }
   if (!pw) {
-    view.innerHTML = head + `<form id="lf" class="card">${field('password', 'Owner password', '', 'type="password" autocomplete="current-password"')}<button class="btn" type="submit">Log in</button>${owner.error ? `<p class="err">${esc(owner.error)}</p>` : ''}</form>`;
+    view.innerHTML = head + `<form id="lf" class="card">${field('password', 'Owner password', store.get('ownerpw', ''), 'type="password" autocomplete="current-password"')}<label class="check"><input type="checkbox" name="remember" checked> Is phone par yaad rakhein</label><button class="btn" type="submit">Log in</button>${owner.error ? `<p class="err">${esc(owner.error)}</p>` : ''}</form>`;
     return;
   }
   if (!owner.data) { view.innerHTML = head + '<p class="empty">Loading…</p>'; loadOwner(); return; }
@@ -1207,7 +1211,7 @@ document.addEventListener('submit', async e => {
     toast('Saved on this phone');
     if (canSpin() && hasId()) startSpin();
   } else if (form.id === 'lf') {
-    pw = values.password; owner.data = null; owner.error = ''; ownerView();
+    pw = values.password.trim(); owner.remember = Boolean(values.remember); owner.data = null; owner.error = ''; ownerView();
   } else if (form.id === 'of') {
     if (!values.title.trim()) return toast('Enter the offer name');
     button.disabled = true;

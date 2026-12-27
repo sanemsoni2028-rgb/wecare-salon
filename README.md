@@ -83,8 +83,10 @@ not a general AI; anything it does not know goes to the salon on WhatsApp. Answe
 
 ## Bookings in your own Google Sheet (free)
 
-Steps are written at the top of `google-sheet/Code.gs`. This repository is public: type your
-owner password only in Google Apps Script, never in this file.
+Open `sheet-setup.html` on the live site: it has the steps, a button that copies
+`google-sheet/Code.gs` and a check for the web app link. The script makes the sheet itself and a
+random owner password, kept in the sheet's "Password" tab, so no password is ever written in code
+or in this public repository. Then put the web app link in `apiUrl` in `data.js`.
 
 ## Credits
 
