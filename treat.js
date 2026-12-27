@@ -113,7 +113,7 @@ function treatmentsView() {
   const group = (g, title) => `<section class="trlist" id="tr-${g}"><h2>${title}</h2><div class="trgrid">${TREATMENTS.filter(t => t.g === g).map(trCard).join('')}</div></section>`;
   const jump = (g, label) => `<button type="button" data-go="#tr-${g}">${label} (${TREATMENTS.filter(t => t.g === g).length})</button>`;
   view.innerHTML = bar('Treatments', '#home') + `<section><div class="trjump">${jump('skin', 'Skin')}${jump('hair', 'Hair')}</div>
-    <p class="note">Tap a treatment for benefits, who it suits, aftercare and price.</p></section>${group('skin', 'Skin Treatments')}${group('hair', 'Hair Treatments')}`;
+    <p class="note">Tap a treatment for benefits, who it suits, aftercare and price.</p><a class="btn line" href="#quiz">Kaunsa sahi hai? Skin Quiz karein</a></section>${group('skin', 'Skin Treatments')}${group('hair', 'Hair Treatments')}`;
 }
 
 function treatmentPage(t) {

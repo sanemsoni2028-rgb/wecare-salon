@@ -54,6 +54,9 @@ const LIKED = [
   ["Skin aur hair ke results", "Prince Singh", "skin and hair treatment se bahut accha result mila mujhe"],
   ["Dobara aane ka mann", "Kirti Shukla", "tbse main yhin aane lgi"],
 ];
+// 7 din Glow Challenge poora karne ka inaam. Salon ki haan ke baad hi likhein, jaise 'Eyebrow threading free'.
+// Khali rahe to sirf "Glow Star" badge dikhta hai.
+const GLOW = {reward: ''};
 const PASS = {on: true, months: 12, item: 'threading-1-year-membership-full-face-threading-one-time',
   includes: ['आइब्रो', 'फ़ोरहेड (माथा)', 'अपर लिप', 'फुल फेस थ्रेडिंग']};
 
