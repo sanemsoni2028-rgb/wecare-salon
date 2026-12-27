@@ -449,7 +449,8 @@ function infoSheet(id) {
   const title = options ? t.rows[line][0] : i.label;
   const pack = [...BRIDALS, ...COMBOPACKS].find(p => p.id === id);
   const price = x => `<span class="price">${x.was ? `<s>${inr(x.was)}</s>` : ''}${x.from ? 'from ' : ''}${inr(x.price)}</span>`;
-  openSheet(`<img class="shimg" src="${photoFor(i)}" alt="">
+  const hero = facialOf(i)?.hero;
+  openSheet(`${hero ? '<div class="shhero">' : ''}<img class="shimg" src="${photoFor(i)}" alt="">${hero ? `<div><b>${hero[0]}</b><span>${hero[1]}</span></div></div>` : ''}
     <div class="shbody"><small class="shcat">${esc(i.cat)}${i.title ? ' · ' + esc(i.title) : ''}</small><h2>${esc(title)}</h2>
     ${options ? `<div class="choices">${options.map((v, n) => `<div><span>${esc(t.cols[n])}</span>${price(ITEMS[v])}${ctl(v)}</div>`).join('')}</div>`
       : `<div class="shprice"><div>${price(i)}${save(i) ? `<span class="savetag">Save ${inr(save(i))}</span>` : ''}</div>${ctl(id)}</div>`}

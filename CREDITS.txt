@@ -54,3 +54,7 @@ SERVICE PHOTOS
 img/kit/ - Kanpeki facial kit product photos, (c) the Kanpeki brand, from kanpekicare.com (cropped).
 img/kit/box-o3s.webp - O3+ Shine & Glow kit photo, (c) the O3+ brand, from o3plus.com (cropped).
 img/kit/a1-a4.webp, box-o3a.webp - O3+ Anti Ageing kit photos, (c) the O3+ brand, from o3plus.com (cropped).
+img/s/ and img/ing/ - free photos from Pexels (pexels.com/license), cropped and resized; they show the kind of
+step or ingredient, not We Care Salon. pexels.com/photo/<number>/:
+6663361, 6663368, 6663369, 6663374, 6663559, 6663563, 6663567, 6663571, 12115040, 12115045, 6220709, 2239676,
+370014, 10487658, 1830454, 16038187, 30229020, 4361644, 4041391, 6690236, 16728138.

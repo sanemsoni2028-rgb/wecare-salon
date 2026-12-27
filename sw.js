@@ -1,6 +1,6 @@
 // Everything is saved on the first visit, so the app then opens without internet.
 // Pages and code: newest first, so updates show at once. Photos, stickers and fonts: the saved copy at once.
-const CACHE = 'wecare-v21';
+const CACHE = 'wecare-v22';
 const FILES = [
   './', 'index.html', 'styles.css', 'data.js', 'facials.js', 'fx.js', 'help.js', 'doll.js', 'engage.js', 'app.js', 'manifest.webmanifest',
   'icon-192.png', 'icon-512.png', 'CREDITS.txt', 'fonts/OFL.txt', 'fonts/jakarta-ext.woff2', 'fonts/jakarta-latin.woff2', 'img/facewax.jpg',
@@ -11,7 +11,10 @@ const FILES = [
   'img/kit/b4.webp', 'img/kit/b5.webp', 'img/kit/b6.webp', 'img/kit/b7.webp', 'img/kit/b8.webp', 'img/kit/b9.webp', 'img/kit/box-b.webp',
   'img/kit/box-g.webp', 'img/kit/box-o3a.webp', 'img/kit/box-o3s.webp', 'img/kit/box-t.webp', 'img/kit/g1.webp', 'img/kit/g10.webp',
   'img/kit/g11.webp', 'img/kit/g2.webp', 'img/kit/g3.webp', 'img/kit/g4.webp', 'img/kit/g5.webp', 'img/kit/g6.webp', 'img/kit/g7.webp',
-  'img/kit/g8.webp', 'img/kit/g9.webp', 'img/kit/t1.webp', 'img/kit/t2.webp', 'img/kit/t3.webp', 'img/kit/t4.webp', 'img/p/arm.webp',
+  'img/kit/g8.webp', 'img/kit/g9.webp', 'img/kit/t1.webp', 'img/kit/t2.webp', 'img/kit/t3.webp', 'img/kit/t4.webp', 'img/s/brush.webp',
+  'img/s/cream.webp', 'img/s/mask.webp', 'img/s/massage.webp', 'img/s/neck.webp', 'img/s/pads.webp', 'img/s/remove.webp', 'img/s/serum.webp',
+  'img/s/tap.webp', 'img/s/wipe.webp', 'img/ing/acid.webp', 'img/ing/aloe.webp', 'img/ing/butter.webp', 'img/ing/chamomile.webp', 'img/ing/drop.webp',
+  'img/ing/haldi.webp', 'img/ing/kesar.webp', 'img/ing/lemon.webp', 'img/ing/oil.webp', 'img/ing/tomato.webp', 'img/ing/vitc.webp', 'img/p/arm.webp',
   'img/p/artist-smile.webp', 'img/p/artist.webp', 'img/p/back.webp', 'img/p/blade.webp', 'img/p/blush.webp', 'img/p/brow-artist.webp',
   'img/p/brow.webp', 'img/p/browsalon.webp', 'img/p/candle.webp', 'img/p/chin.webp', 'img/p/clay.webp', 'img/p/cleanup.webp',
   'img/p/clinic-mirror.webp', 'img/p/clinic.webp', 'img/p/color.webp', 'img/p/colourbowl.webp', 'img/p/comb-dark.webp', 'img/p/cream-side.webp',
