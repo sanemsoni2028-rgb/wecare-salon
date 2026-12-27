@@ -948,7 +948,7 @@ body:has(#sheet){overflow:hidden}
 .bdaycard small{display:block;font-size:12.500px;font-weight:700;color:#5a3e86}
 .bdaycard em{font-style:normal;font-size:24px;color:#6b4a9e}
 .bdayhero{text-align:center;border:0;color:#fff;background-color:#4a3470;background-image:radial-gradient(circle at 9% 20%,#f1c452 0 3px,transparent 3.500px),radial-gradient(circle at 28% 10%,#ffffff77 0 2px,transparent 2.500px),
-  radial-gradient(circle at 76% 13%,#f6cdd4 0 3px,transparent 3.500px),radial-gradient(circle at 92% 44%,#f1c452aa 0 2.500px,transparent 3px),radial-gradient(circle at 6% 84%,#f6cdd4aa 0 2.500px,transparent 3px),linear-gradient(160deg,#4a3470,#7a4a78)}
+  radial-gradient(circle at 76% 13%,#f6cdd4 0 3px,transparent 3.500px),radial-gradient(circle at 92% 44%,#f1c452aa 0 2.500px,transparent 3px),radial-gradient(circle at 3% 95%,#f6cdd4aa 0 2.500px,transparent 3px),linear-gradient(160deg,#4a3470,#7a4a78)}
 .bdayhero i{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:#ffe9b0;color:#4a3470}
 .bdayhero i .li{width:36px;height:36px}
 .bdayhero h2{font-size:22px;margin:0 0 6px}
