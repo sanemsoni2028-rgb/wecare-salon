@@ -268,6 +268,7 @@ function bannerSlides() {
   return [
     ...offers.map(o => ({chip:'Special offer', title:esc(o.title), sub:esc(o.details + (o.till ? ` · ${niceDate(o.till)} tak` : '')), cta:'WhatsApp par puchein',
       href:wa(SALON.whatsapp, 'Hello, I want to know about the offer: ' + o.title), art:['g3.jpg', 'p/facial.webp', 'g2.jpg']})),
+    festiveOn() && {cls:'festive', chip:FESTIVE.chip, title:FESTIVE.title, sub:FESTIVE.sub, cta:'Dekhein', href:'#festive', art:['p/lipbrush.webp', 'p/styling.webp', 'p/nails-red.webp']},
     pass && {lang:'hi', chip:'ख़ास ऑफ़र', title:'पूरे साल थ्रेडिंग फ्री!', sub:`सिर्फ़ ${inr(pass.price)} एक बार, फिर जितनी बार चाहें`, cta:'अभी बुक करें', href:'#pass', art:['threading.jpg', 'p/brow.webp', 'p/face3.webp']},
     REFER.on && {chip:'Dost bulaayein', title:`${REFER.need} dost = ${inr(REFER.reward)} free`, sub:`Har dost ${inr(REFER.min)} se zyada ki service le`, cta:'Apna link lein', href:'#refer', art:['p/facial2.webp', 'p/massager.webp', 'p/nails-art.webp']},
     off > 0 && {chip:'Bridal offer', title:`Bridal packages par ${off}% tak off`, sub:`${inr(Math.min(...BRIDALS.map(p => p.price)))} se shuru`, cta:'Packages dekhein', href:'#bridal', art:['g2.jpg', 'g3.jpg', 'g5.jpg']},
@@ -281,7 +282,7 @@ function banner() {
   const inner = (x, n) => `<span class="hbtext"><span class="hbchip">${x.chip}</span><b>${x.title}</b><small>${x.sub}</small><em>${x.cta} ›</em></span>
     <span class="hbart">${x.art.map(src => `<img src="img/${src}" alt="" ${n ? 'loading="lazy"' : ''}>`).join('')}</span>`;
   return `<div class="hb" data-at="0"><div class="hbtrack">${list.map((x, n) => x.spin ? `<button type="button" class="hbslide" data-spinopen>${inner(x, n)}</button>`
-      : `<a class="hbslide" ${x.lang ? `lang="${x.lang}"` : ''} href="${x.href}" ${x.href.startsWith('https') ? ext : ''}>${inner(x, n)}</a>`).join('')}</div>
+      : `<a class="hbslide${x.cls ? ' ' + x.cls : ''}" ${x.lang ? `lang="${x.lang}"` : ''} href="${x.href}" ${x.href.startsWith('https') ? ext : ''}>${inner(x, n)}</a>`).join('')}</div>
     <div class="hbtools"><button type="button" class="iconbtn" data-sound="" aria-label="Tap sound on or off">${soundLabel()}</button><button type="button" class="iconbtn" data-share aria-label="Share the app">${li('share')}</button></div>
     <div class="hbbars">${list.map((_, n) => `<button type="button" class="${n ? '' : 'on'}" data-slide="${n}" aria-label="Offer ${n + 1} of ${list.length}"><i></i></button>`).join('')}</div></div>`;
 }
@@ -386,6 +387,14 @@ function category(id) {
   view.innerHTML = tabHead(c.name, 'cat-' + c.id) + `<img class="cover" src="img/${c.img}.jpg" alt=""><section class="cathead"><h2>${esc(c.name)}</h2><span>${all.length} services · from ${inr(lowest(c.name))}</span></section>` + (c.name === 'Threading' ? passCard(false) : '') + c.tables.map(t => `<section>${t.title ? `<h2>${esc(t.title)}</h2>` : ''}${t.rows.map(([name], r) => t.cols
     ? `<div class="card multi"><div class="mhead"><div class="info"><b>${esc(name)}</b><small>from ${inr(Math.min(...t.ids[r].map(v => ITEMS[v].price)))}</small>${more(ITEMS[t.ids[r][0]])}</div>${thumb(ITEMS[t.ids[r][0]])}</div><div class="vars">${t.cols.map((v, i) => `<div><span>${esc(v)}</span><em>${inr(ITEMS[t.ids[r][i]].price)}</em>${ctl(t.ids[r][i])}</div>`).join('')}</div></div>`
     : row(ITEMS[t.ids[r][0]])).join('')}</section>`).join('') + (c.note ? `<section><p class="note">${esc(c.note)}</p></section>` : '');
+}
+// a New Year page of services already on the rate list; it goes away by itself after FESTIVE.till
+const festiveOn = () => { const today = nowIST().date; return FESTIVE.on && today >= FESTIVE.from && today <= FESTIVE.till; };
+function festiveView() {
+  if (!festiveOn()) return home();
+  view.innerHTML = bar(FESTIVE.chip, '#home') + `<section><div class="card fhero">${playIcon('spark')}<h2>New Year ki taiyari</h2><p>Salon har din khula hai. Apna time pehle se le lein.</p></div></section>` +
+    FESTIVE.groups.map(([title, picks]) => `<section><h2>${title}</h2>${picks.map(planItem).filter(Boolean).map(i => row(i, true)).join('')}</section>`).join('') +
+    `<section><a class="btn" href="${wa(SALON.whatsapp, 'Hello We Care Salon, New Year ke liye party look karwana hai. Kab ka time khali hai?')}" ${ext}>New Year ka time puchein</a></section>`;
 }
 function bridal() {
   view.innerHTML = tabHead('Bridal Packages', 'bridal') + `<section class="list">${brideTile()}${BRIDALS.map((p, n) => packCard(p, ['g3','g2','g5'][n])).join('')}<a class="btn line" href="#cat-makeup">Bridal, engagement and party makeup rates</a></section>`;
@@ -1027,10 +1036,10 @@ function closeWelcome(button) {
 
 /* ---------- Routing and events ---------- */
 const route = () => location.hash.slice(1) || 'home';
-const VIEWS = {home, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, treatments:treatmentsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy, glow:glowView, quiz:quizView, refer:referView, dulhan:brideView};
+const VIEWS = {home, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, treatments:treatmentsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy, glow:glowView, quiz:quizView, refer:referView, dulhan:brideView, festive:festiveView};
 function chrome() {
   const h = route();
-  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','spin-demo','pay','glow','quiz','refer','dulhan'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
+  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','spin-demo','pay','glow','quiz','refer','dulhan','festive'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + section));
   const cartbar = $('#cartbar'), n = count();
   cartbar.hidden = !n || h.startsWith('pay') || h.startsWith('pass') || ['cart','book','done','admin','account','privacy','reviews','spin-demo'].includes(h);

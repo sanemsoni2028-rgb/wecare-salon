@@ -917,3 +917,18 @@ body:has(#sheet){overflow:hidden}
 .careacts{display:flex;gap:8px;margin-top:8px}
 .careacts button{flex:1;border:1px solid var(--sage-d);border-radius:9px;padding:10px;font-weight:800;font-size:13px;background:var(--sage-d);color:#fff}
 .careacts button+button{flex:none;background:#fff;color:var(--sage-d);border-color:#d5dbd3}
+/* New Year banner and page: the salon's green with gold sparkles */
+.hbslide.festive,.fhero{background-image:radial-gradient(circle at 8% 14%,#f1c45270 0 2.500px,transparent 3px),radial-gradient(circle at 47% 10%,#ffffff55 0 2px,transparent 2.500px),
+  radial-gradient(circle at 56% 44%,#f1c452 0 1.500px,transparent 2px),radial-gradient(circle at 50% 80%,#f1c45288 0 3px,transparent 3.500px),radial-gradient(circle at 36% 93%,#ffffff44 0 2px,transparent 2.500px),
+  radial-gradient(ellipse at 80% 0,#f1c4523a,transparent 62%)}
+.festive .hbchip{background:#e9c46a;border-color:#e9c46a;color:#2f3626}
+.festive .hbtext b{color:#f6d98b}
+.festive .hbtext em{background:#e9c46a;color:#2f3626}
+.fhero{text-align:center;background-color:#24402f;color:#fff;border:0}
+/* on the page the sparkles stay at the edges, clear of the words */
+.card.fhero{background-image:radial-gradient(circle at 8% 18%,#f1c45270 0 2.500px,transparent 3px),radial-gradient(circle at 30% 9%,#ffffff55 0 2px,transparent 2.500px),
+  radial-gradient(circle at 73% 14%,#f1c452 0 2px,transparent 2.500px),radial-gradient(circle at 92% 40%,#f1c45288 0 3px,transparent 3.500px),radial-gradient(circle at 5% 86%,#ffffff44 0 2px,transparent 2.500px),
+  radial-gradient(ellipse at 80% 0,#f1c4523a,transparent 62%)}
+.fhero .li{width:36px;height:36px;color:#f6d98b}
+.fhero h2{font-size:22px;margin:6px 0;color:#f6d98b}
+.fhero p{font-size:13px;color:#dfe9e0}

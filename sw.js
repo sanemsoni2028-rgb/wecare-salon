@@ -1,6 +1,6 @@
 // Everything is saved on the first visit, so the app then opens without internet.
 // Pages and code: newest first, so updates show at once. Photos, stickers and fonts: the saved copy at once.
-const CACHE = 'wecare-v31';
+const CACHE = 'wecare-v32';
 const FILES = [
   './', 'index.html', 'styles.css', 'data.js', 'facials.js', 'treat.js', 'glow.js', 'refer.js', 'plan.js', 'fx.js', 'help.js', 'doll.js', 'engage.js',
   'app.js', 'manifest.webmanifest', 'sheet-setup.html', 'google-sheet/Code.gs', 'icon-192.png', 'icon-512.png', 'CREDITS.txt', 'fonts/OFL.txt',

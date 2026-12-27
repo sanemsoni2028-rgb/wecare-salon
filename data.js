@@ -79,6 +79,15 @@ const BRIDE_PLAN = [
 // "Care ka time ho gaya?" yaad dilana: pichhli booking ke kitne din baad. Yeh bhi aam salah hai, salon badal sakta hai.
 const CARE_CYCLE = {'Threading':21, 'Face Waxing':25, 'Body Waxing':28, 'Bleach':30, 'D-Tan Pack':30, 'Clean-up':30, 'Facials & Masks':30,
   'Hair Cut & Spa':35, 'Hair Colour':35, 'Manicure & Pedicure':25, 'Body Massage & Polishing':30};
+// New Year banner: 'from' se 'till' tak hi dikhta hai, phir apne aap hat jata hai. on: false se turant band.
+// Isme koi discount nahi likha hai. Salon koi offer de to 'sub' mein likhein.
+const FESTIVE = {on:true, from:'2026-12-20', till:'2027-01-01', chip:'New Year 2027', title:'Party look ke liye taiyar?', sub:'Makeup, hair aur nails ka time pehle se lein',
+  groups:[
+    ['Party makeup', [['Makeup', 'Junior Artist · Party Makeup'], ['Makeup', 'Senior Makeup Artist · Party Makeup'], ['Makeup', 'HD Makeup · Party Makeup']]],
+    ['Baal', [['Hair Cut & Spa', 'Hair Cut with Wash'], ['Hair Cut & Spa', 'Regular · Hair Spa'], ['Hair Colour', 'Root Touch-up · L’Oréal']]],
+    ['Chehre par glow', [['Advanced Skin Treatments', 'Hydra Facial – Basic'], ['Facials & Masks', 'O3 Shine & Glow']]],
+    ['Haath aur pair', [['Manicure & Pedicure', 'Regular (Mani)'], ['Manicure & Pedicure', 'Regular (Pedi)']]]
+  ]};
 const PASS = {on: true, months: 12, item: 'threading-1-year-membership-full-face-threading-one-time',
   includes: ['आइब्रो', 'फ़ोरहेड (माथा)', 'अपर लिप', 'फुल फेस थ्रेडिंग']};
 
