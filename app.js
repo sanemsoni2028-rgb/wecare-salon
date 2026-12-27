@@ -268,6 +268,7 @@ function bannerSlides() {
     ...offers.map(o => ({chip:'Special offer', title:esc(o.title), sub:esc(o.details + (o.till ? ` · ${niceDate(o.till)} tak` : '')), cta:'WhatsApp par puchein',
       href:wa(SALON.whatsapp, 'Hello, I want to know about the offer: ' + o.title), art:['g3.jpg', 'p/facial.webp', 'g2.jpg']})),
     pass && {lang:'hi', chip:'ख़ास ऑफ़र', title:'पूरे साल थ्रेडिंग फ्री!', sub:`सिर्फ़ ${inr(pass.price)} एक बार, फिर जितनी बार चाहें`, cta:'अभी बुक करें', href:'#pass', art:['threading.jpg', 'p/brow.webp', 'p/face3.webp']},
+    REFER.on && {chip:'Dost bulaayein', title:`${REFER.need} dost = ${inr(REFER.reward)} free`, sub:`Har dost ${inr(REFER.min)} se zyada ki service le`, cta:'Apna link lein', href:'#refer', art:['p/facial2.webp', 'p/massager.webp', 'p/nails-art.webp']},
     off > 0 && {chip:'Bridal offer', title:`Bridal packages par ${off}% tak off`, sub:`${inr(Math.min(...BRIDALS.map(p => p.price)))} se shuru`, cta:'Packages dekhein', href:'#bridal', art:['g2.jpg', 'g3.jpg', 'g5.jpg']},
     classic && {chip:'Combo deal', title:`Combo par ${inr(classic.old - classic.price)} ki bachat`, sub:`${esc(classic.name)}: ${inr(classic.old)} wala sirf ${inr(classic.price)}`, cta:'Combos dekhein', href:'#combos', art:['p/facial2.webp', 'p/nails-art.webp', 'p/styling.webp']},
     canSpin() ? {chip:'Pehli booking', title:'Pehli baar? Lucky spin ghumayein', sub:`Naye client ke liye ek spin · offer ${WHEEL.days} din tak`, cta:'Spin karein', spin:true, art:['p/massager.webp', 'p/cutwash.webp', 'p/cleanup.webp']}
@@ -327,7 +328,7 @@ function homeBody() {
   const savers = Object.values(ITEMS).filter(i => save(i) && i.cat !== 'Bridal').sort((a, b) => save(b) - save(a));
   const why = [SALON.homeService && ['home', 'Salon ya ghar', 'Salon aaiye, ya home service bulaiye'], ['tag', 'Rate pehle se saaf', 'Har service ka rate app mein likha hai'],
     ['calendar', 'Har din khula', `${t12(SALON.open)} se ${t12(SALON.close)} tak`], ['wallet', 'Payment baad mein', 'Service ke baad, cash ya UPI se']].filter(Boolean);
-  return `${nextVisit()}${againCard()}${spinCard()}
+  return `${nextVisit()}${invitedCard()}${againCard()}${spinCard()}
   ${quickRow()}
   <section class="band"><h2>Services</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"></span>${esc(t.label)}</a>`).join('')}</div></section>
   ${playTiles()}
@@ -393,7 +394,7 @@ function combos() {
 }
 function offersView() {
   const threading = Object.values(ITEMS).filter(i => i.cat === 'Threading' && /^(Combo|1 Year)/.test(i.label));
-  view.innerHTML = bar('Offers', '#home') + passCard() +
+  view.innerHTML = bar('Offers', '#home') + (REFER.on ? `<section>${referTile()}</section>` : '') + passCard() +
     (offers.length ? `<section><h2>Latest offers</h2>${offers.map(o => `<article class="card"><div class="top"><h3>${esc(o.title)}</h3><span class="price">${o.price ? (/^\d+$/.test(o.price) ? inr(o.price) : esc(o.price)) : ''}</span></div><p>${esc(o.details)}</p>${o.till ? `<small>Valid till ${esc(niceDate(o.till))}</small>` : ''}<a class="btn line" href="${wa(SALON.whatsapp, 'Hello, I want to book the offer: ' + o.title)}" ${ext}>Book on WhatsApp</a></article>`).join('')}</section>` : '') +
     `<section class="list"><h2>Combo offers</h2>${COMBOPACKS.map(p => packCard(p)).join('')}</section>
     <section><h2>Threading offers</h2>${threading.map(i => row(i)).join('')}</section>
@@ -585,6 +586,8 @@ async function submitBooking(form) {
   if (kind) Object.assign(b, {mode:'Salon', address:'', pass:kind, coupon:'', saved:0, items:{}, total:kind === 'new' ? pass.price : 0,
     services:kind === 'new' ? `NEW Threading Pass: 1 saal free threading (Eyebrows, Forehead, Upper Lip, Full Face) - ek baar ${inr(pass.price)}`
       : `Threading Pass visit (FREE): Eyebrows, Forehead, Upper Lip, Full Face - ${mine ? 'Pass ID ' + mine.id : 'pass pehle se hai, mobile number se check karein'}`});
+  const ref = referralFor(b);
+  if (ref) { b.ref = ref; b.services += `\nReferral: ${refLabel(ref)} ke kehne par`; }
   if (SALON.apiUrl) {
     const go = $('#go'), label = go.textContent;
     go.disabled = true; go.textContent = 'Sending…';
@@ -628,7 +631,7 @@ function done() {
     <div class="quick two"><a href="tel:+${SALON.whatsapp}">${li('phone')}Call karke pakka karein</a><a href="${calendarLink(b)}" ${ext}>${li('calendar')}Reminder lagayein</a></div>
     ${upiOn() && b.total > 0 ? `<a class="btn line" href="#pay-${esc(b.id)}">${b.pass === 'new' ? `${inr(b.total)} UPI QR se pay karein` : 'UPI QR se payment (service ke baad)'}</a>` : ''}
     <ol class="timeline"><li class="ok">Request ${b.synced ? 'sent to the salon' : 'ready to send'}</li><li>Salon checks and confirms your free slot</li><li>Visit and enjoy your glow</li></ol>
-    ${bookingCard(b)}<a class="btn line" href="#bookings">My bookings</a></section>`;
+    ${bookingCard(b)}<a class="btn line" href="#bookings">My bookings</a></section><section>${referTile()}</section>`;
 }
 const isLive = b => ['New','Confirmed'].includes(b.status) && b.date >= nowIST().date;
 function bookingActions(b) {
@@ -773,6 +776,7 @@ function account() {
     <section><h2>Sound</h2><div class="card"><button type="button" class="btn line" data-sound="long">${soundLabel(true)}</button></div></section>
     <section><h2>Salon</h2>${visitCard()}</section>
     ${isInstalled() ? '' : `<section><h2>Install the app</h2><div class="card"><p>Android: open in Chrome, tap ⋮, then “Add to Home screen”.<br>iPhone: open in Safari, tap Share, then “Add to Home Screen”.</p><button type="button" class="btn line" data-install ${installEvent ? '' : 'hidden'}>Install now</button></div></section>`}
+    ${REFER.on ? `<section>${referTile()}</section>` : ''}
     <section><h2>Share</h2><div class="card"><p>Saheliyon ko We Care app bhejein.</p><button type="button" class="btn line" data-share>Share the app</button></div></section>
     <p class="center"><a href="#privacy">Privacy &amp; booking rules</a></p>
     <p class="center"><a href="#admin">Owner login</a></p>`;
@@ -795,6 +799,7 @@ function privacy() {
     'Review dene par naam, rating aur review salon ko jaata hai. App mein woh tabhi dikhta hai jab aap haan karein aur salon chune.',
     ...(WHEEL.on ? ['Lucky spin ek hi baar milta hai. Isliye uska record “data hatayein” ke baad bhi is phone mein rehta hai.'] : []),
     'Glow Challenge ki progress sirf isi phone mein rehti hai.',
+    ...(REFER.on ? ['Dost bulaane wale link mein aapka pehla naam aur number ke aakhri 4 ank jaate hain.', 'Kisi ke link se aane par unka naam aapki booking ke saath salon ko jaata hai.'] : []),
     'App mein koi ads ya tracking nahi, aur aapki jaankari bechi nahi jaati.',
     'App GitHub Pages par chalta hai, jo security ke liye visitor ka IP address record kar sakta hai.',
     'WhatsApp, Instagram, Google Maps aur Calendar apni privacy policy par chalte hain.'
@@ -1019,10 +1024,10 @@ function closeWelcome(button) {
 
 /* ---------- Routing and events ---------- */
 const route = () => location.hash.slice(1) || 'home';
-const VIEWS = {home, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, treatments:treatmentsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy, glow:glowView, quiz:quizView};
+const VIEWS = {home, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, treatments:treatmentsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy, glow:glowView, quiz:quizView, refer:referView};
 function chrome() {
   const h = route();
-  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','spin-demo','pay','glow','quiz'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
+  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','spin-demo','pay','glow','quiz','refer'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + section));
   const cartbar = $('#cartbar'), n = count();
   cartbar.hidden = !n || h.startsWith('pay') || h.startsWith('pass') || ['cart','book','done','admin','account','privacy','reviews','spin-demo'].includes(h);
@@ -1205,6 +1210,7 @@ document.addEventListener('submit', async e => {
   if (form.id === 'bf') submitBooking(form);
   else if (form.id === 'rf') submitReview(form);
   else if (form.id === 'jf') submitJoin(form);
+  else if (form.id === 'mf') submitReferral(values);
   else if (form.id === 'hf') { const q = values.q.trim(); if (q) { form.reset(); ask(q); } }
   else if (form.id === 'pf') {
     if (values.phone.trim() && !/^[6-9]\d{9}$/.test(values.phone.replace(/\D/g, '').slice(-10))) { form.elements.phone.focus(); return toast('10 ank ka sahi mobile number likhein'); }
@@ -1243,6 +1249,7 @@ addEventListener('online', showNet);
 addEventListener('offline', showNet);
 showNet();
 
+captureRef();
 render();
 if (spinOnOpen()) startSpin(); else if (route() !== 'spin-demo') welcome();
 refreshStatus();
@@ -1262,7 +1269,7 @@ if (SALON.apiUrl) api().then(r => {
 if ('serviceWorker' in navigator && window.top === window.self && location.protocol === 'https:') {
   const sw = navigator.serviceWorker, hadVersion = Boolean(sw.controller);   // none on the very first visit
   let stale = false;
-  const apply = () => { if (stale && !spinning && !alarm.on && !$('#sheet') && !['book','pass-new','pass-visit','help','account','reviews','admin','quiz'].includes(route())) location.reload(); };
+  const apply = () => { if (stale && !spinning && !alarm.on && !$('#sheet') && !['book','pass-new','pass-visit','help','account','reviews','admin','quiz','refer'].includes(route())) location.reload(); };
   sw.addEventListener('controllerchange', () => { if (hadVersion) { stale = true; if (document.hidden) apply(); } });
   sw.register('sw.js').then(reg => document.addEventListener('visibilitychange', () => {
     if (document.hidden) apply(); else reg.update().catch(() => {});

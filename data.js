@@ -57,6 +57,9 @@ const LIKED = [
 // 7 din Glow Challenge poora karne ka inaam. Salon ki haan ke baad hi likhein, jaise 'Eyebrow threading free'.
 // Khali rahe to sirf "Glow Star" badge dikhta hai.
 const GLOW = {reward: ''};
+// Dost bulaayein (referral): 'need' naye dost, har ek ka bill 'min' se zyada ho, to 'reward' tak ki service free.
+// Salon ki haan ke saath rakhein. on: false se offer poori app se chhup jayega.
+const REFER = {on: true, need: 5, min: 500, reward: 1500};
 const PASS = {on: true, months: 12, item: 'threading-1-year-membership-full-face-threading-one-time',
   includes: ['आइब्रो', 'फ़ोरहेड (माथा)', 'अपर लिप', 'फुल फेस थ्रेडिंग']};
 

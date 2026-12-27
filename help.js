@@ -42,6 +42,7 @@ const HELP_INTENTS = {
   cheap: / (sasta|sasti|saste|cheap|budget|lowest) /,
   insta: / (insta|instagram|photo|photos|work|portfolio|video|reel) /,
   review: / (review|reviews|rating|feedback|tareef) /,
+  refer: / (refer|referal|referral|reffer|refferal|रेफर|रेफरल) | (dost|dosto|doston|saheli|saheliyon|saheliyan|friend|friends|दोस्त|दोस्तों|सहेली) (\S+ )*?(bula\S*|bulwa\S*|laane|bhej\S*|suggest|recommend|बुला\S*) | 1500 (\S+ )*?free | free (\S+ )*?1500 /,
   spin: / (spin|wheel|lucky|coupon) /,
   list: / (list|menu|rates|rate|price|prices|kharcha|kitna|kitne|kitni|sab|saari|sari) /,
   visit: / (aana|aau|aaun|aaungi|aaunga|walkin|walk) | aa (sakti|sakta|sakte|jau|jaun|jaungi) /,
@@ -150,6 +151,10 @@ function helpReply(question) {
   }
   if (is('insta')) { say(`Salon ka kaam Instagram par dekhein: @${SALON.instagram}`); link('Instagram kholein', `https://www.instagram.com/${SALON.instagram}`); }
   if (is('review')) { say('Aapka review humare liye important hai. Neeche button dabayein, ek minute lagega.'); link('Review likhein', '#reviews'); }
+  if (REFER.on && is('refer')) {
+    say(`${REFER.need} dost bulaayein: har dost ${inr(REFER.min)} se zyada ki service le, to aapko ${inr(REFER.reward)} tak ki service free. Apna link yahan se bhejein.`);
+    link('Dost bulaayein', '#refer');
+  }
   if (is('spin')) {
     const won = liveSpin();
     say(won ? `Aapka lucky spin offer: ${won.label}, ${niceDate(won.till)} tak (code ${won.code}).`
@@ -161,6 +166,7 @@ function helpReply(question) {
 
   if ((is('offer') || (is('cheap') && !helpServices(words).length)) && !bridal) {
     const lines = offers.map(o => `• ${o.title}${o.details ? ': ' + o.details : ''}`);
+    if (REFER.on) lines.push(`• ${REFER.need} dost bulaayein, ${inr(REFER.reward)} ki service free`);
     if (OFFER.off > 0) lines.push(`• ${inr(OFFER.min)} ya usse upar ke bill par ${inr(OFFER.off)} kam`);
     const best = COMBOPACKS.filter(p => p.old > p.price);
     lines.push(...best.map(p => `• ${p.name}: ${inr(p.old)} ki jagah ${inr(p.price)}`), '• Waxing aur threading combos par bhi bachat');
