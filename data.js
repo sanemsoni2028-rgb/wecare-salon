@@ -21,9 +21,38 @@ const SALON = {
 
 // ---- Saal bhar free threading pass: ek baar payment, 12 mahine. on: false karein to offer band ----
 // daam rate list ke item se aata hai (Threading > 1 Year Membership)
-// Reviews jo asli clients ne diye hain aur app mein dikhane ki haan kahi hai. Sirf asli reviews likhein.
+// Google par salon ki listing: rating aur reviews ki ginti (27 Dec 2026 ke screenshot se). Badle to yahan badlein.
+const GOOGLE = {rating: '5.0', count: 20, url: 'https://www.google.com/maps/search/?api=1&query=We+Care+Salon+and+Cosmetology+Center+Sector+H+Ashiyana+Lucknow'};
+// Reviews jo asli clients ne diye hain, unke apne shabdon mein. Sirf asli reviews likhein.
 // Ek review aise: {name: 'Naam', area: 'Area', rating: 5, text: 'Unke apne shabd', date: '2026-12-26'},
+// Google wale mein date ki jagah source: 'Google'. '…' matlab poora text Google par "More" mein hai.
 const REVIEWS = [
+  {name: "Kritvi Tiwari", rating: 5, tags: "Makeup", source: 'Google', text: "Maine yaha se Service Or make-up kraya bhut hi acha raha Long Lasting and Awsome …"},
+  {name: "Ankita Rajput", rating: 5, tags: "Herbal pack", source: 'Google', text: "Mai Apni Behen k Refrence se eai thi\nBhut acha Experience raha Specially Herbal pack Bhut hi acha Result hai Great 👍"},
+  {name: "Swati Rawat", rating: 5, tags: "Facial, Massage", source: 'Google', text: "Maine waha Facial kraya the massage mujhe bhut achi lge very very relaxing the back massage and all very nice"},
+  {name: "Mahadev Ji", rating: 5, source: 'Google', text: "Bahut acchi service h and owner aur staff ka behaviour bhi bahut accha hai"},
+  {name: "Shalu Prajapati", rating: 5, source: 'Google', text: "Best service"},
+  {name: "Isha Srivastava", rating: 5, source: 'Google', text: "One of the good parlour in Aashiyana\nStaff is so good and kind towards clients and there services are amazing"},
+  {name: "Prince Singh", rating: 5, tags: "Skin & hair treatment", source: 'Google', text: "We care salon ki services bahut acchi lgi yahan k skin and hair treatment se bahut accha result mila mujhe"},
+  {name: "Anshika Upadhyay", rating: 5, tags: "Skin care", source: 'Google', text: "Skin care products very good. …"},
+  {name: "Mayank Rai", rating: 5, tags: "Haircut", source: 'Google', text: "Hair cut bahut accha kiya mujhe bahut pasand aaya"},
+  {name: "Mahvish Khan", rating: 5, source: 'Google', text: "I’m visiting since last three Years AND I really loves IT …"},
+  {name: "Pooja Mistry", rating: 5, tags: "Facial", source: 'Google', text: "Facial service was awesome and very relaxing. Great service"},
+  {name: "Khushboo Verma", rating: 5, tags: "Threading", source: 'Google', text: "Very nice experience threading m koi pain nhi hai bahut light hand hai awsm"},
+  {name: "Multitaskar Shlok", rating: 5, source: 'Google', text: "Ma'am I personally liked it ."},
+  {name: "Nisha Rajpoot", rating: 5, source: 'Google', text: "Kafi achi thi services much better than I previously visited the other salons n yeahh I'll surely like to visit soon . …"},
+  {name: "shreshtha tripathi", rating: 5, source: 'Google', text: "Awsome experience of all the services"},
+  {name: "Techno Game", rating: 5, source: 'Google', text: "Very nice services"},
+  {name: "Kirti Shukla", rating: 5, source: 'Google', text: "Mujhe aapke salon ki services bahut acchi lgi first time aai thi bahut accha lga tbse main yhin aane lgi\nThank you so much ma'am"},
+];
+// Review page ka 'Clients ko kya pasand aaya': [heading, client, unke review ki line jaisi likhi hai]
+const LIKED = [
+  ["Staff ka behaviour", "Isha Srivastava", "Staff is so good and kind towards clients"],
+  ["Relaxing facial aur massage", "Swati Rawat", "very very relaxing the back massage"],
+  ["Threading mein light hand", "Khushboo Verma", "threading m koi pain nhi hai bahut light hand hai"],
+  ["Long lasting make-up", "Kritvi Tiwari", "Long Lasting and Awsome"],
+  ["Skin aur hair ke results", "Prince Singh", "skin and hair treatment se bahut accha result mila mujhe"],
+  ["Dobara aane ka mann", "Kirti Shukla", "tbse main yhin aane lgi"],
 ];
 const PASS = {on: true, months: 12, item: 'threading-1-year-membership-full-face-threading-one-time',
   includes: ['आइब्रो', 'फ़ोरहेड (माथा)', 'अपर लिप', 'फुल फेस थ्रेडिंग']};

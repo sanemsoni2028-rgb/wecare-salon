@@ -330,8 +330,8 @@ function homeBody() {
   <section class="band"><h2>Bridal packages</h2><div class="hscroll">${BRIDALS.map((p, n) => packCard(p, ['g3','g2','g5'][n])).join('')}</div></section>
   <section class="band"><h2>How booking works</h2><ol class="how"><li><b>Service chunein</b><span>Services cart mein daalein</span></li><li><b>Time bhejein</b><span>Apni pasand ka din aur time</span></li><li><b>Slot pakka</b><span>Salon khali slot confirm karta hai</span></li></ol></section>
   <section class="band"><h2>Why We Care</h2><div class="trust">${why.map(([k, t, d]) => `<div>${li(k)}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div></section>
-  <section class="band"><h2>Our work</h2><div class="shots">${['g2','g3','g5','g7','g1','g6'].map(g => `<button type="button" class="shot" data-zoom="${g}" aria-label="Open photo"><img src="img/${g}.jpg" alt="Work at We Care Salon" loading="lazy"></button>`).join('')}</div></section>
-  <section><a class="insta" href="https://www.instagram.com/${SALON.instagram}" ${ext}>${li('insta')}<span><b>Follow us on Instagram</b><small>@${SALON.instagram} · new looks and offers</small></span><em>›</em></a></section>
+  ${ourWork()}
+  ${instaCard()}
   <section class="band"><h2>Visit us</h2>${visitCard()}</section>
   <footer class="brandfoot"><b>We Care Salon</b>Ashiyana, Lucknow · @${SALON.instagram}<div class="footlinks"><a href="#reviews">Write a review</a>${upiOn() ? '<a href="#pay">UPI payment</a>' : ''}<button type="button" data-share>Share the app</button><a href="#privacy">Privacy &amp; booking rules</a></div></footer>`;
 }
@@ -354,11 +354,15 @@ function results() {
   return found.length ? `<section>${near ? '<p class="note">Poora match nahi mila. Yeh milti-julti services hain:</p>' : ''}${found.slice(0, 40).map(x => row(x.i, true)).join('')}</section>`
     : '<p class="empty">No service found. Try another word, or call the salon.</p>';
 }
+const ourWork = () => `<section class="band"><h2>Our work</h2><div class="shots">${['g2','g3','g5','g7','g1','g6'].map(g => `<button type="button" class="shot" data-zoom="${g}" aria-label="Open photo"><img src="img/${g}.jpg" alt="Work at We Care Salon" loading="lazy"></button>`).join('')}</div></section>`;
+const instaCard = () => `<section><a class="insta" href="https://www.instagram.com/${SALON.instagram}" ${ext}>${li('insta')}<span><b>Follow us on Instagram</b><small>@${SALON.instagram} · new looks and offers</small></span><em>›</em></a></section>`;
+
 function home() {
   const first = profile.name.trim().split(' ')[0];
   view.innerHTML = `${banner()}<header class="hero">
     <h1 class="logo">We Care Salon</h1><p class="tag">&amp; Cosmetology Centre</p>
     <a class="loc" href="${SALON.mapUrl}" ${ext}>${li('pin')}<span><b>Ashiyana, Lucknow</b><small>${t12(SALON.open)} – ${t12(SALON.close)} · Har din</small></span></a>
+    <a class="grate" href="#reviews"><b>★ ${GOOGLE.rating}</b> Google · ${GOOGLE.count} reviews ›</a>
     <p class="greet">Namaste${first ? ' ' + esc(first) : ''}, aaj kya karwana hai?</p>
     <label class="search">${icon('search')}<input id="q" type="search" placeholder="Search facial, wax, makeup…" value="${esc(query)}" aria-label="Search services"></label>
   </header><div id="body">${query ? results() : homeBody()}</div>`;
@@ -1227,7 +1231,7 @@ if (spinOnOpen()) startSpin(); else if (route() !== 'spin-demo') welcome();
 refreshStatus();
 if (SALON.apiUrl) api().then(r => {
   offers = r.offers || [];
-  reviews = [...REVIEWS, ...(r.reviews || [])];
+  reviews = [...(r.reviews || []), ...REVIEWS];
   let repriced = false;
   if (r.rates) { store.set('rates', r.rates); repriced = applyRates(r.rates); }
   const h = route();

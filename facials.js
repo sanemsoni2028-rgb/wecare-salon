@@ -164,17 +164,20 @@ function storyStep(el) {
 const facialReviews = () => reviews.filter(r => /facial/i.test(`${r.tags || ''} ${r.text || ''}`));
 const avg = list => (list.reduce((a, r) => a + Number(r.rating || 0), 0) / list.length).toFixed(2);
 const day = d => { const t = d && new Date(d + 'T12:00:00'); return t && !isNaN(t) ? t.toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''; };
-const reviewRow = r => `<article class="rv" data-stars="${Number(r.rating)}"><div><b>${esc(r.name)}</b><span class="badge">★ ${Number(r.rating)}</span></div>
-  <small>${[day(r.date), r.tags && `For ${esc(r.tags)}`].filter(Boolean).join(' • ')}</small>${r.text ? `<p>${esc(r.text)}</p>` : ''}</article>`;
-function ratingBlocks(i) {
-  const list = facialReviews(), n = list.length;
+const reviewRow = r => `<article class="rv" data-stars="${Number(r.rating)}"><div><b>${esc(r.name)}${r.area ? `, ${esc(r.area)}` : ''}</b><span class="badge">★ ${Number(r.rating)}</span></div>
+  <small>${[day(r.date), r.source && `${esc(r.source)} review`, r.tags && `For ${esc(r.tags)}`].filter(Boolean).join(' • ')}</small>${r.text ? `<p>${esc(r.text)}</p>` : ''}</article>`;
+const ratingSummary = (list, extra = '') => {
+  const n = list.length;
   const bars = [5, 4, 3, 2, 1].map(s => { const c = list.filter(r => Number(r.rating) === s).length;
     return `<li><span>★ ${s}</span><i><u style="width:${n ? Math.round(c / n * 100) : 0}%"></u></i><em>${c}</em></li>`; }).join('');
-  const write = `<a class="btn line" href="#reviews" data-review-for="${esc(i.row)}">Write a review</a>`;
-  return `<section class="fsec" id="frate"><p class="score">★ ${n ? avg(list) : '—'}</p><p class="count">${n ? `${n} review${n === 1 ? '' : 's'}` : 'No reviews yet'}</p><ul class="bars5">${bars}</ul></section>
-    ${block('', `<div class="rvhead"><h3>All reviews</h3>${n ? '<button type="button" data-rfilter aria-pressed="false">Filter</button>' : ''}</div>
-      ${n ? `<div class="rfilter" hidden>${[0, 5, 4, 3].map(s => `<button type="button" data-rstars="${s}"${s ? '' : ' class="on"'}>${s ? '★ ' + s : 'All'}</button>`).join('')}</div>${list.slice(0, 30).map(reviewRow).join('')}`
-        : '<p>Had this facial with us? Be the first to share how it went.</p>'}${write}`)}`;
+  return `<section class="fsec" id="frate"><p class="score">★ ${n ? avg(list) : '—'}</p><p class="count">${n ? `${n} review${n === 1 ? '' : 's'}` : 'No reviews yet'}</p><ul class="bars5">${bars}</ul>${extra}</section>`;
+};
+const allReviews = (list, foot, title = 'All reviews') => block('', `<div class="rvhead"><h3>${title}</h3>${list.length ? '<button type="button" data-rfilter aria-pressed="false">Filter</button>' : ''}</div>
+  ${list.length ? `<div class="rfilter" hidden>${[0, 5, 4, 3].map(s => `<button type="button" data-rstars="${s}"${s ? '' : ' class="on"'}>${s ? '★ ' + s : 'All'}</button>`).join('')}</div>${list.slice(0, 30).map(reviewRow).join('')}`
+    : '<p>Had this facial with us? Be the first to share how it went.</p>'}${foot}`);
+function ratingBlocks(i) {
+  const list = facialReviews();
+  return ratingSummary(list) + allReviews(list, `<a class="btn line" href="#reviews" data-review-for="${esc(i.row)}">Write a review</a>`, 'Facial reviews');
 }
 
 const HOMESETUP = `<svg class="setup" viewBox="0 0 360 215" role="img" aria-label="A beautician seated at the head of a bed with a power point nearby">
@@ -199,7 +202,7 @@ function facialPage(i, top) {
   const list = facialReviews();
   return `${facialStory(f)}
     <div class="fpage">
-    <section class="fsec ftop">${top}<button type="button" class="stars1" data-go="#frate">${list.length ? `★ <u>${avg(list)} (${list.length} review${list.length === 1 ? '' : 's'})</u>` : '☆ <u>No ratings yet</u>'}</button></section>
+    <section class="fsec ftop">${top}<button type="button" class="stars1" data-go="#frate">${list.length ? `★ <u>${avg(list)} (${list.length} facial review${list.length === 1 ? '' : 's'})</u>` : '☆ <u>No ratings yet</u>'}</button></section>
     ${block('', `<p class="kicker">✦ HIGHLIGHTS</p><p class="best">Best for: ${f.best}</p><p>${f.about}</p>${ticks([f.skin, f.kit, f.extra])}`)}
     <section class="diff">${pic('f/diff', 900, 470)}<div><h3>We Care difference</h3><ul>
       <li>${li('calendar')}Time confirmed by the salon</li><li>${li('wallet')}Price shown before you book</li><li>${li('home')}${SALON.homeService ? 'Salon or home visit' : 'Open all 7 days'}</li></ul></div></section>
@@ -209,14 +212,14 @@ function facialPage(i, top) {
       <button type="button" data-kit aria-expanded="false">View kit ›</button></section>
     <section class="fsec kitlist" hidden><h3>${f.brand}<br>${f.kit.replace('facial', 'facial kit')}</h3>
       <ol class="kitsteps">${f.steps.map(([photo, name, title], n) => `<li>${photo ? pic(`kit/${photo}`, 92, 92, name) : ''}<div><span class="no">${num(n)}</span><b>${name}</b><p>${title}</p></div></li>`).join('')}</ol></section>` : ''}
-    ${block('How it works', `<ol class="how">${steps.map((x, n) => `<li><span class="dot">${n + 1}</span><div><b>${x.title}</b>${x.name ? `<small>${x.name}</small>` : ''}<p>${x.text}</p>
+    ${block('How it works', `<ol class="fhow">${steps.map((x, n) => `<li><span class="dot">${n + 1}</span><div><b>${x.title}</b>${x.name ? `<small>${x.name}</small>` : ''}<p>${x.text}</p>
       <figure>${pic(`s/${x.shot}`, 640, 400)}${x.time ? `<span class="time">${x.time.replace(' ', '<br>')}</span>` : ''}${x.star ? '<span class="star">★ Key step</span>' : ''}</figure></div></li>`).join('')}</ol>
       ${f.note ? `<p class="note">${f.note}</p>` : ''}`)}
     ${block('Things we use', `${pic('f/tools', 900, 760, 'Mirror, brushes, scissors, towel, cotton pads and other tools')}<div class="tools">${TOOLS.map(col => `<ul>${col.map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}</div>`)}
     ${SALON.homeService ? block('Setup at home', `${HOMESETUP}<p class="mine"><b>•</b> To be provided by you, for home visits</p>`) : ''}
     ${block('Aftercare tips', `${ticks(FACIAL_CARE)}<div class="rec"><small>Recommended</small><p>Repeat every <b>3–4 weeks</b> for better results</p></div>`)}
     ${block('Please note', `<ul class="dots">${FACIAL_CAUTION.map(x => `<li>${x}</li>`).join('')}</ul>`)}
-    ${block('Results to expect', `${mine ? `<div class="shots"><figure><img src="${mine[0]}" alt="Before"><figcaption>Before</figcaption></figure><figure><img src="${mine[1]}" alt="After"><figcaption>After</figcaption></figure></div>` : ''}
+    ${block('Results to expect', `${mine ? `<div class="rshots"><figure><img src="${mine[0]}" alt="Before"><figcaption>Before</figcaption></figure><figure><img src="${mine[1]}" alt="After"><figcaption>After</figcaption></figure></div>` : ''}
       <div class="ba"><div><span>Before</span><ul>${f.before.map(x => `<li>${x}</li>`).join('')}</ul></div><div><span>After</span><ul>${f.after.map(x => `<li>${x}</li>`).join('')}</ul></div></div>
       <p class="note">${kit ? 'Based on the brand’s description. ' : ''}Results differ from skin to skin.</p>`)}
     <section class="trustcard"><img src="img/f/trust.webp" alt="" width="900" height="640" loading="lazy"><div>
@@ -237,11 +240,11 @@ document.addEventListener('click', e => {
     box.hidden = !open; el.textContent = open ? 'Hide kit' : 'View kit ›'; el.setAttribute('aria-expanded', String(open));
     if (open) box.scrollIntoView({behavior: 'smooth'});
   } else if (el.dataset.rfilter !== undefined) {
-    const bar = $('#sheet .rfilter'); bar.hidden = !bar.hidden; el.setAttribute('aria-pressed', String(!bar.hidden));
+    const bar = el.closest('section').querySelector('.rfilter'); bar.hidden = !bar.hidden; el.setAttribute('aria-pressed', String(!bar.hidden));
   } else if (el.dataset.rstars !== undefined) {
     const want = Number(el.dataset.rstars);
-    document.querySelectorAll('#sheet [data-rstars]').forEach(x => x.classList.toggle('on', x === el));
-    document.querySelectorAll('#sheet .rv').forEach(x => { x.hidden = want > 0 && Number(x.dataset.stars) !== want; });
+    el.closest('section').querySelectorAll('[data-rstars]').forEach(x => x.classList.toggle('on', x === el));
+    el.closest('section').querySelectorAll('.rv').forEach(x => { x.hidden = want > 0 && Number(x.dataset.stars) !== want; });
   } else reviewFor = el.dataset.reviewFor;
 }, true);
 document.addEventListener('animationend', e => {

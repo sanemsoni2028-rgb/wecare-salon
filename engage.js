@@ -31,9 +31,18 @@ const pariFor = n => n >= 5 ? ['happy', 'Thank you! 😊 Aapko sabse achha kya l
   : n === 4 ? ['happy', 'Thank you! Hum aur behtar kya kar sakte hain?']
   : ['sorry', 'Maaf kijiye 🙏 Kripya batayein kya kami rahi, hum sudhaar karenge.'];
 const starText = n => '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
-const reviewCard = r => `<article class="card review"><div class="top"><b>${esc(r.name)}${r.area ? `, ${esc(r.area)}` : ''}</b><span class="gold" aria-label="${r.rating} out of 5 stars">${starText(r.rating)}</span></div>${r.text ? `<p>${esc(r.text)}</p>` : ''}${r.date ? `<small>${esc(niceDate(r.date))}</small>` : ''}</article>`;
-const reviewList = () => reviews.length ? reviews.map(reviewCard).join('')
-  : '<p class="note">Abhi yahan koi review nahi hai. Sabse pehla review aap dijiye ⭐</p>';
+// what clients liked, each line quoted from their own review; it shows only while that review does
+const likedBlock = () => {
+  const items = LIKED.map(([title, name, quote]) => {
+    const r = reviews.find(x => x.name === name && String(x.text).includes(quote));
+    return r ? `<li><b>${esc(title)}</b><span>“${esc(quote)}”</span><small>${esc(name)}${r.source ? ` · ${esc(r.source)} review` : ''}</small></li>` : '';
+  }).join('');
+  return items ? `<section class="fsec liked"><h3>Clients ko kya pasand aaya</h3><ul>${items}</ul></section>` : '';
+};
+// score, bars and every review: all of it written by real clients
+const reviewList = () => reviews.length
+  ? ratingSummary(reviews, `<a class="gline" href="${GOOGLE.url}" ${ext}>Google par ★ ${GOOGLE.rating} · ${GOOGLE.count} reviews ›</a><button type="button" class="btn line" data-go="#rf">Write a review</button>`) + likedBlock() + allReviews(reviews, '<button type="button" class="btn line" data-go="#rf">Write a review</button>')
+  : '<section class="fsec"><h3>All reviews</h3><p>Abhi yahan koi review nahi hai. Sabse pehla review aap dijiye ⭐</p></section>';
 const reviewText = r => [`Review for We Care Salon ${'⭐'.repeat(r.rating)} (${r.rating}/5)`, `Name: ${r.name}`, r.tags && `Service: ${r.tags}`, r.text, r.consent ? 'Aap mera naam aur review app mein dikha sakte hain.' : ''].filter(Boolean).join('\n');
 // a past visit this client has not reviewed from this phone yet
 const reviewDue = () => bookings.find(b => b.status !== 'Cancelled' && b.date < nowIST().date && !store.get('reviews', []).some(r => r.date >= b.date));
@@ -41,7 +50,8 @@ const pariCard = () => `<section><a class="paricard" href="#reviews">${doll('wav
 
 function reviewsView() {
   stars = 0;
-  view.innerHTML = bar('Reviews', '#home') + `
+  const some = reviews.length > 0, list = `<div id="rlist">${reviewList()}</div>`;
+  const form = `
     <section><div class="pari"><div id="paribox">${doll('namaste')}</div><p class="say" id="say"></p></div></section>
     <form id="rf" class="card" novalidate>
       <div class="stars" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-star="${n}" aria-label="${n} star" aria-pressed="false">★</button>`).join('')}</div>
@@ -52,8 +62,10 @@ function reviewsView() {
       <label class="check"><input type="checkbox" name="consent"> <span>Mera naam aur review app mein dikha sakte hain</span></label>
       <p class="err" id="err" hidden></p>
       <button class="btn shine" type="submit">Review submit karein</button>
-    </form>
-    <section><h2>Clients ki baatein</h2><div id="rlist">${reviewList()}</div></section>`;
+    </form>`;
+  // with reviews to read they come first; with none, the form does
+  view.innerHTML = bar('Reviews', '#home') + `<div class="rpage">${some ? list + form : form + list}${ourWork()}${instaCard()}</div>`;
+  if (some && reviewFor) setTimeout(() => $('#rf')?.scrollIntoView(), 0);
   reviewFor = '';
   pariSays(PARI_ASK);
 }
