@@ -72,6 +72,20 @@ const FACIAL = {
     ],
     ingredients: [['Lactic acid', 'Dead skin hatane mein madad'], ['Alpha Arbutin', 'Dark spots kam karne mein madad'], ['Aloe vera', 'Skin ko aaram'], ['Tomato', 'Rang nikhaarne ke liye'], ['Shea butter', 'Skin ko naram rakhta hai']],
     results: ['Shine aur glow', 'Naram aur nami wali skin', 'Ek jaisa rang']
+  },
+  'O3 Youthful': {
+    points: ['4-step anti-ageing facial', 'Collagen, shea butter · peel-off mask'],
+    about: 'O3+ ka 4-step anti-ageing facial. Company ke mutabik fine lines, jhurriyan aur dark spots kam karne mein madad karta hai, nami deta hai aur youthful glow deta hai.',
+    skin: 'Sabhi skin types · 25 saal se upar ke liye', kit: '4-step kit', box: 'box-o3a', brand: 'O3+',
+    stepNote: 'Product photos aur steps: O3+ company ki website se.',
+    steps: [
+      ['a1', 'Milk Wash', 'Cleanser', 'Geele chehre par gol-gol massage, phir dhona.'],
+      ['a2', 'Sugar Scrub', 'Halka scrub', 'Paani milakar 2–3 minute gol-gol massage, phir dhona.'],
+      ['a3', 'Derma Melan Massage Cream', 'Massage cream', 'Poore chehre par gol-gol massage.'],
+      ['a4', 'Anti Ageing Peel Off Mask', 'Peel-off mask', 'Paani ke saath paste banakar barabar parat. 15–20 minute, phir peel off.']
+    ],
+    ingredients: [['Collagen', 'Skin mein kasaav aur lachak'], ['Shea butter', 'Gehri nami'], ['Bisabolol', 'Skin ko aaram'], ['Jojoba oil', 'Nami bachakar rakhta hai'], ['Aloe', 'Skin ko thandak aur aaram']],
+    results: ['Fine lines kam dikhna', 'Naram aur nami wali skin', 'Youthful glow']
   }
 };
 const FACIAL_GENERAL = [

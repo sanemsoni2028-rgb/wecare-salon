@@ -53,3 +53,4 @@ SERVICE PHOTOS
 
 img/kit/ - Kanpeki facial kit product photos, (c) the Kanpeki brand, from kanpekicare.com (cropped).
 img/kit/box-o3s.webp - O3+ Shine & Glow kit photo, (c) the O3+ brand, from o3plus.com (cropped).
+img/kit/a1-a4.webp, box-o3a.webp - O3+ Anti Ageing kit photos, (c) the O3+ brand, from o3plus.com (cropped).

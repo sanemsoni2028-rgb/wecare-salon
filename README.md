@@ -50,7 +50,7 @@ for a client who has used the spin).
 
 ## Facial details and reviews
 
-`facials.js` holds what the Details page of a facial shows. The Kanpeki and O3+ Shine & Glow facials follow the brands' product
+`facials.js` holds what the Details page of a facial shows. The Kanpeki, O3+ Shine & Glow and O3 Youthful (O3+ Anti Ageing kit) facials follow the brands' product
 pages, with the brands' own product photos in `img/kit`; other facials show the general flow. Reviews: `REVIEWS` in `data.js` and the owner's sheet. Add only
 reviews that real clients wrote and agreed to show.
 
