@@ -49,6 +49,7 @@ const HELP_INTENTS = {
   complaint: / (complaint|kharab|bekar|refund|shikayat|worst|angry) /,
   safety: / (pregnant|pregnancy|allergy|allergic|infection|burn|rash|rashes|medicine) | skin problem /,
   unlisted: / (headmassage|mehendi|mehndi|henna|art|nailart|extension|extensions|lash|lashes|eyelash|microblading|tattoo|piercing|saree|draping) /,
+  bday: / (birthday|bday|janamdin|janmadin|जन्मदिन|बर्थडे) /,
   bot: / (bot|robot|human|insaan) | kaun ho | are you /
 };
 
@@ -151,6 +152,10 @@ function helpReply(question) {
   }
   if (is('insta')) { say(`Salon ka kaam Instagram par dekhein: @${SALON.instagram}`); link('Instagram kholein', `https://www.instagram.com/${SALON.instagram}`); }
   if (is('review')) { say('Aapka review humare liye important hai. Neeche button dabayein, ek minute lagega.'); link('Review likhein', '#reviews'); }
+  if (BIRTHDAY.on && is('bday')) {
+    say(BIRTHDAY.gift ? `Birthday wale hafte mein aapka gift: ${BIRTHDAY.gift}. Apna birthday app mein daalein.` : 'Apna birthday app mein daalein, us hafte app aapko wish karega. Booking ke saath salon ko bhi pata chalega.');
+    link('Birthday daalein', '#birthday');
+  }
   if (REFER.on && is('refer')) {
     say(`${REFER.need} dost bulaayein: har dost ${inr(REFER.min)} se zyada ki service le, to aapko ${inr(REFER.reward)} tak ki service free. Apna link yahan se bhejein.`);
     link('Dost bulaayein', '#refer');

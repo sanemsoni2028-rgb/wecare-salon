@@ -88,6 +88,9 @@ const FESTIVE = {on:true, from:'2026-12-20', till:'2027-01-01', chip:'New Year 2
     ['Chehre par glow', [['Advanced Skin Treatments', 'Hydra Facial – Basic'], ['Facials & Masks', 'O3 Shine & Glow']]],
     ['Haath aur pair', [['Manicure & Pedicure', 'Regular (Mani)'], ['Manicure & Pedicure', 'Regular (Pedi)']]]
   ]};
+// Birthday: 'gift' khaali ho to app sirf wish karta hai. Salon ki haan ke baad gift likhein, jaise 'Free head massage'.
+// Birthday wala hafta = 'before' din pehle se 'after' din baad tak. on: false se poora feature band.
+const BIRTHDAY = {on: true, gift: '', before: 3, after: 3};
 const PASS = {on: true, months: 12, item: 'threading-1-year-membership-full-face-threading-one-time',
   includes: ['आइब्रो', 'फ़ोरहेड (माथा)', 'अपर लिप', 'फुल फेस थ्रेडिंग']};
 

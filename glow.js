@@ -31,9 +31,9 @@ function glowState() {
 function playTiles() {
   const g = glowState(), n = g.done.length;
   const status = n >= GLOW_DAYS.length ? 'Poora ho gaya! ★' : !n ? 'Shuru karein ›' : g.doneToday ? `Day ${n}/7 ho gaya ✓` : `Day ${n + 1}/7 baaki hai ›`;
-  return `<section class="band"><h2>Khelo aur jaano</h2>${referTile()}${wedding()?.left >= 0 ? '' : brideTile()}<div class="playtiles">
+  return `<section class="band"><h2>Khelo aur jaano</h2>${referTile()}<div class="playtiles">
     <a class="ptile" href="#glow"><i>${playIcon('spark')}</i><b>7 din Glow Challenge</b><small>${status}</small></a>
-    <a class="ptile alt" href="#quiz" data-quizhub><i>${playIcon('face')}</i><b>Skin &amp; Hair Quiz</b><small>Aapke liye kya sahi? ›</small></a></div></section>`;
+    <a class="ptile alt" href="#quiz" data-quizhub><i>${playIcon('face')}</i><b>Skin &amp; Hair Quiz</b><small>Aapke liye kya sahi? ›</small></a>${bridePtile()}${birthdayTile()}</div></section>`;
 }
 
 // a daily nudge in the phone's own calendar, from tomorrow, for the days that are left

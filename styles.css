@@ -932,3 +932,26 @@ body:has(#sheet){overflow:hidden}
 .fhero .li{width:36px;height:36px;color:#f6d98b}
 .fhero h2{font-size:22px;margin:6px 0;color:#f6d98b}
 .fhero p{font-size:13px;color:#dfe9e0}
+/* Birthday, and the four tiles on Home */
+.ptile.bride{background:linear-gradient(140deg,#fbe3e6,#fff4f5);color:var(--ink);border:1px solid #efc3ca}
+.ptile.bride i{background:#fff;color:#a23b55}
+.ptile.bday{background:linear-gradient(140deg,#efe7fb,#f9f5ff);color:var(--ink);border:1px solid #d9caf0}
+.ptile.bday i{background:#fff;color:#6b4a9e}
+.reftile.bday{background:linear-gradient(120deg,#efe7fb,#f9f5ff);border-color:#d9caf0}
+.reftile.bday i,.reftile.bday em{color:#6b4a9e}
+.reftile.bday small{color:#5a3e86}
+.bdaycard{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(120deg,#efe7fb,#fff1f4);border:1px solid #d9caf0;color:var(--ink);text-decoration:none}
+.bdaycard i{flex:none;width:52px;height:52px;border-radius:50%;background:#fff;color:#6b4a9e;display:grid;place-items:center}
+.bdaycard i .li{width:28px;height:28px}
+.bdaycard span{flex:1;min-width:0}
+.bdaycard b{display:block;font-size:15px}
+.bdaycard small{display:block;font-size:12.500px;font-weight:700;color:#5a3e86}
+.bdaycard em{font-style:normal;font-size:24px;color:#6b4a9e}
+.bdayhero{text-align:center;border:0;color:#fff;background-color:#4a3470;background-image:radial-gradient(circle at 9% 20%,#f1c452 0 3px,transparent 3.500px),radial-gradient(circle at 28% 10%,#ffffff77 0 2px,transparent 2.500px),
+  radial-gradient(circle at 76% 13%,#f6cdd4 0 3px,transparent 3.500px),radial-gradient(circle at 92% 44%,#f1c452aa 0 2.500px,transparent 3px),radial-gradient(circle at 6% 84%,#f6cdd4aa 0 2.500px,transparent 3px),linear-gradient(160deg,#4a3470,#7a4a78)}
+.bdayhero i{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:#ffe9b0;color:#4a3470}
+.bdayhero i .li{width:36px;height:36px}
+.bdayhero h2{font-size:22px;margin:0 0 6px}
+.bdayhero p{font-size:13.500px;color:#f0e8fb}
+.bdrow{display:flex;gap:10px;margin-top:8px}
+.bdrow select{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:16px;color:var(--deep)}

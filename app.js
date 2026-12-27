@@ -172,6 +172,7 @@ const ICONS = {
   back:'<path d="M15 5l-7 7 7 7"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300"/>',
   home:'<path d="M3 11l9-7.5 9 7.5"/><path d="M5.5 9.5V20h13V9.5"/>',
+  cake:'<path d="M3.500 20.500h17M5 20.500V13h14v7.500M5 16c1.200 1 2.300 1 3.500 0s2.300-1 3.500 0 2.300 1 3.500 0 2.300-1 3.500 0M12 9.500V13"/><path d="M12 4c-1.300 1.400-1.300 2.700 0 3.300 1.300-.6 1.300-1.900 0-3.300z"/>',
   rings:'<circle cx="9" cy="14.500" r="5.500"/><circle cx="15" cy="14.500" r="5.500"/><path d="M9 3.500l2 2.500-2 2.500-2-2.500z"/>',
   calendar:'<rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
   wallet:'<path d="M17 7V5.5A1.5 1.5 0 0015.5 4H5a2 2 0 000 4h14a1.5 1.5 0 011.5 1.5V19a1.5 1.5 0 01-1.5 1.5H5A2 2 0 013 18V6"/><circle cx="16.5" cy="14" r="1"/>',
@@ -330,7 +331,7 @@ function homeBody() {
   const savers = Object.values(ITEMS).filter(i => save(i) && i.cat !== 'Bridal').sort((a, b) => save(b) - save(a));
   const why = [SALON.homeService && ['home', 'Salon ya ghar', 'Salon aaiye, ya home service bulaiye'], ['tag', 'Rate pehle se saaf', 'Har service ka rate app mein likha hai'],
     ['calendar', 'Har din khula', `${t12(SALON.open)} se ${t12(SALON.close)} tak`], ['wallet', 'Payment baad mein', 'Service ke baad, cash ya UPI se']].filter(Boolean);
-  return `${nextVisit()}${brideCard()}${invitedCard()}${careCard()}${againCard()}${spinCard()}
+  return `${nextVisit()}${birthdayCard()}${brideCard()}${invitedCard()}${careCard()}${againCard()}${spinCard()}
   ${quickRow()}
   <section class="band"><h2>Services</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"></span>${esc(t.label)}</a>`).join('')}</div></section>
   ${playTiles()}
@@ -370,12 +371,12 @@ const ourWork = () => `<section class="band"><h2>Our work</h2><div class="shots"
 const instaCard = () => `<section><a class="insta" href="https://www.instagram.com/${SALON.instagram}" ${ext}>${li('insta')}<span><b>Follow us on Instagram</b><small>@${SALON.instagram} · new looks and offers</small></span><em>›</em></a></section>`;
 
 function home() {
-  const first = profile.name.trim().split(' ')[0];
+  const first = profile.name.trim().split(' ')[0], today = birthdayNear(nowIST().date)?.away === 0;
   view.innerHTML = `${banner()}<header class="hero">
     <h1 class="logo">We Care Salon</h1><p class="tag">&amp; Cosmetology Centre</p>
     <a class="loc" href="${SALON.mapUrl}" ${ext}>${li('pin')}<span><b>Ashiyana, Lucknow</b><small>${t12(SALON.open)} – ${t12(SALON.close)} · Har din</small></span></a>
     <a class="grate" href="#reviews"><b>★ ${GOOGLE.rating}</b> Google · ${GOOGLE.count} reviews ›</a>
-    <p class="greet">Namaste${first ? ' ' + esc(first) : ''}, aaj kya karwana hai?</p>
+    <p class="greet">${today ? `Happy Birthday${first ? ' ' + esc(first) : ''}!` : `Namaste${first ? ' ' + esc(first) : ''}, aaj kya karwana hai?`}</p>
     <label class="search">${icon('search')}<input id="q" type="search" placeholder="Search facial, wax, makeup…" value="${esc(query)}" aria-label="Search services"></label>
   </header><div id="body">${query ? results() : homeBody()}</div>`;
 }
@@ -598,6 +599,8 @@ async function submitBooking(form) {
       : `Threading Pass visit (FREE): Eyebrows, Forehead, Upper Lip, Full Face - ${mine ? 'Pass ID ' + mine.id : 'pass pehle se hai, mobile number se check karein'}`});
   const ref = referralFor(b);
   if (ref) { b.ref = ref; b.services += `\nReferral: ${refLabel(ref)} ke kehne par`; }
+  const bday = birthdayFor(b);
+  if (bday) { b.bday = bday; b.services += '\n' + birthdayNote(); }
   if (SALON.apiUrl) {
     const go = $('#go'), label = go.textContent;
     go.disabled = true; go.textContent = 'Sending…';
@@ -782,6 +785,7 @@ function account() {
       ${field('phone', 'Mobile number', profile.phone, 'type="tel" inputmode="numeric" maxlength="16"')}
       ${field('address', 'Address', profile.address, 'autocomplete="street-address"')}
       <button class="btn" type="submit">Save details</button></form>
+    ${BIRTHDAY.on ? `<section><a class="reftile bday" href="#birthday"><i>${li('cake')}</i><span><b>${birthday() ? `Birthday: ${birthdayName(birthday())}` : 'Apna birthday bataayein'}</b><small>Birthday wale hafte mein khaas wish</small></span><em>›</em></a></section>` : ''}
     ${spinCard()}
     ${pariCard()}
     <section><h2>Sound</h2><div class="card"><button type="button" class="btn line" data-sound="long">${soundLabel(true)}</button></div></section>
@@ -811,6 +815,7 @@ function privacy() {
     ...(WHEEL.on ? ['Lucky spin ek hi baar milta hai. Isliye uska record “data hatayein” ke baad bhi is phone mein rehta hai.'] : []),
     'Glow Challenge ki progress sirf isi phone mein rehti hai.',
     'Dulhan Countdown ki date aur care reminder sirf isi phone mein rehte hain.',
+    ...(BIRTHDAY.on ? ['Birthday mein sirf din aur mahina save hota hai, isi phone mein. Birthday wale hafte ki booking ke saath salon ko jaata hai.'] : []),
     ...(REFER.on ? ['Dost bulaane wale link mein aapka pehla naam aur number ke aakhri 4 ank jaate hain.', 'Kisi ke link se aane par unka naam aapki booking ke saath salon ko jaata hai.'] : []),
     'App mein koi ads ya tracking nahi, aur aapki jaankari bechi nahi jaati.',
     'App GitHub Pages par chalta hai, jo security ke liye visitor ka IP address record kar sakta hai.',
@@ -1036,10 +1041,10 @@ function closeWelcome(button) {
 
 /* ---------- Routing and events ---------- */
 const route = () => location.hash.slice(1) || 'home';
-const VIEWS = {home, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, treatments:treatmentsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy, glow:glowView, quiz:quizView, refer:referView, dulhan:brideView, festive:festiveView};
+const VIEWS = {home, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, treatments:treatmentsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy, glow:glowView, quiz:quizView, refer:referView, dulhan:brideView, festive:festiveView, birthday:birthdayView};
 function chrome() {
   const h = route();
-  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','spin-demo','pay','glow','quiz','refer','dulhan','festive'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
+  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','spin-demo','pay','glow','quiz','refer','dulhan','festive','birthday'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + section));
   const cartbar = $('#cartbar'), n = count();
   cartbar.hidden = !n || h.startsWith('pay') || h.startsWith('pass') || ['cart','book','done','admin','account','privacy','reviews','spin-demo'].includes(h);
@@ -1224,6 +1229,7 @@ document.addEventListener('submit', async e => {
   else if (form.id === 'jf') submitJoin(form);
   else if (form.id === 'mf') submitReferral(values);
   else if (form.id === 'wed') submitWedding(values);
+  else if (form.id === 'bdf') submitBirthday(values);
   else if (form.id === 'hf') { const q = values.q.trim(); if (q) { form.reset(); ask(q); } }
   else if (form.id === 'pf') {
     if (values.phone.trim() && !/^[6-9]\d{9}$/.test(values.phone.replace(/\D/g, '').slice(-10))) { form.elements.phone.focus(); return toast('10 ank ka sahi mobile number likhein'); }
@@ -1265,6 +1271,7 @@ showNet();
 captureRef();
 render();
 if (spinOnOpen()) startSpin(); else if (route() !== 'spin-demo') welcome();
+birthdayParty();
 refreshStatus();
 if (SALON.apiUrl) api().then(r => {
   offers = r.offers || [];
@@ -1282,7 +1289,7 @@ if (SALON.apiUrl) api().then(r => {
 if ('serviceWorker' in navigator && window.top === window.self && location.protocol === 'https:') {
   const sw = navigator.serviceWorker, hadVersion = Boolean(sw.controller);   // none on the very first visit
   let stale = false;
-  const apply = () => { if (stale && !spinning && !alarm.on && !$('#sheet') && !['book','pass-new','pass-visit','help','account','reviews','admin','quiz','refer','dulhan'].includes(route())) location.reload(); };
+  const apply = () => { if (stale && !spinning && !alarm.on && !$('#sheet') && !['book','pass-new','pass-visit','help','account','reviews','admin','quiz','refer','dulhan','birthday'].includes(route())) location.reload(); };
   sw.addEventListener('controllerchange', () => { if (hadVersion) { stale = true; if (document.hidden) apply(); } });
   sw.register('sw.js').then(reg => document.addEventListener('visibilitychange', () => {
     if (document.hidden) apply(); else reg.update().catch(() => {});
