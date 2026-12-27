@@ -1,142 +1,250 @@
-/* What the Details page of a facial shows.
-   The kit entries follow the brand's own product pages (kanpekicare.com, o3plus.com); nothing is added to their claims.
+/* The Details page of a facial.
+   Kit entries follow the brand's own product pages (kanpekicare.com, o3plus.com); nothing is added to their claims.
    The other facials get the general flow, marked as general: the salon has not given steps for each kit.
-   A kit step is [product photo in img/kit ('' when the brand has none), name, what it is, how it is applied,
-   facial photo in img/s, time]. A general phase is [heading, photo in img/s, [steps]].
-   The facial photos are free stock pictures that show the kind of step, not this salon. */
+   A kit step is [product photo in img/kit ('' when the brand has none), product name, what it is, how it is applied,
+   facial photo in img/s, time]. A general step is [title, text, facial photo in img/s].
+   Model, ingredient and step photos are free stock pictures (CREDITS.txt), not this salon or its clients. */
 const FACIAL = {
   'Kanpeki Anti-Tan Facial': {
-    key: 3, hero: ['Tan ko kahiye bye', 'Haldi, aloe vera aur lemon'],
-    points: ['Tan aur dhoop se thaki skin ke liye', '4-step kit · haldi, aloe vera, lemon'],
-    about: 'Dhoop ke baad wala 4-step facial. Company ke mutabik ye tan hatane, skin ko nikhaarne, nami dene aur aaram pahunchane ke liye hai.',
-    skin: 'Sabhi skin types', kit: '4-step kit', box: 'box-t',
+    k: 't', brand: 'Kanpeki', key: 3,
+    hero: ['Say bye to tan', 'Turmeric, aloe vera & lemon'],
+    points: ['For tanned, sun-stressed skin', '4-step kit · turmeric, aloe vera, lemon'],
+    best: 'Tan removal, calming sun-stressed skin',
+    about: 'A 4-step after-sun facial. According to the brand, it is made to lift tan, brighten, hydrate and soothe the skin.',
+    skin: 'For all skin types', kit: '4-step facial', extra: 'Includes an algae peel-off mask', box: 'box-t',
+    ing: [['Aloe Vera', 'Soothes sun-stressed skin'], ['Turmeric', 'For a brighter look'], ['Lemon', 'Helps brighten the skin']],
+    claims: ['4-step after-sun care', 'For all skin types', 'Cruelty-free'],
     steps: [
-      ['t1', 'Lacto Cleanse', 'Halka cleanser', 'Geeli skin par 2–4 minute. Geeli ungliyon se halki massage, phir paani se saaf.', 'wipe', '2–4 min'],
-      ['t2', 'Sensi Peel', 'Tan hatane wala halka exfoliator', '10–15 minute. Geeli ungliyon se narmi se massage, phir dhona.', 'cream', '10–15 min'],
-      ['t3', 'Comforting Butter', 'Aaram dene wali moisturiser aur repair cream', '30–60 second rukne ke baad poori absorb hone tak massage.', 'massage', '30–60 sec'],
-      ['t4', 'Algae Mask', 'Brightening peel-off mask', 'Paani ke saath paste (1:3) banakar moti parat. 20–30 minute, phir peel off.', 'brush', '20–30 min']
+      ['t1', 'Lacto Cleanse', 'Cleansing', 'A gentle cleanser is massaged on damp skin with wet fingers for 2–4 minutes, then rinsed off.', 'wipe', '2–4 min'],
+      ['t2', 'Sensi Peel', 'Tan-removing exfoliation', 'A mild exfoliator is massaged in gently with wet fingers for 10–15 minutes, then washed off.', 'cream', '10–15 min'],
+      ['t3', 'Comforting Butter', 'Soothing massage', 'A moisturising repair cream rests for 30–60 seconds and is massaged until fully absorbed.', 'massage', '30–60 sec'],
+      ['t4', 'Algae Mask', 'Brightening peel-off mask', 'The powder is mixed with water (1:3), applied in a thick layer and peeled off after 20–30 minutes.', 'brush', '20–30 min']
     ],
-    ingredients: [['Haldi', 'Nikhaar ke liye', 'haldi'], ['Aloe vera', 'Dhoop se thaki skin ko aaram', 'aloe'], ['Lemon', 'Skin ko brighten karne ke liye', 'lemon']],
-    results: ['Tan aur dullness kam', 'Dhoop se thaki skin ko aaram', 'Nami aur nikhaar']
+    before: ['Visible tan', 'Dull look', 'Dryness'], after: ['Less tan and dullness', 'Calmer skin', 'Hydrated glow']
   },
   'Kanpeki Bridal Facial': {
-    key: 8, hero: ['Dulhan wala glow', 'Kesar, haldi aur Vitamin C'],
-    points: ['10-step bridal glow facial', 'Kesar, haldi aur Vitamin C'],
-    about: 'Shaadi aur khaas din ke liye 10-step facial. Company ke mutabik ek hi baar mein bridal glow, tan aur dullness kam, dark spots par asar.',
-    skin: 'Sabhi skin types. Bahut sensitive skin ho to pehle patch test', kit: '10-step kit', box: 'box-b',
+    k: 'b', brand: 'Kanpeki', key: 8,
+    hero: ['For your bridal glow', 'Saffron, turmeric & Vitamin C'],
+    points: ['10-step bridal glow facial', 'Saffron, turmeric and Vitamin C'],
+    best: 'Bridal glow, tan and dullness',
+    about: 'A 10-step facial for weddings and special days. According to the brand, it gives a bridal glow in one sitting, reduces tan and dullness and works on dark spots.',
+    skin: 'For all skin types (patch test first if very sensitive)', kit: '10-step facial', extra: 'Also has Hyaluronic, Lactic, Glycolic & Salicylic acid', box: 'box-b',
+    ing: [['Saffron', 'Brightens dull skin, helps with tan'], ['Turmeric', 'Reduces tanning and calms'], ['Vitamin C', 'Adds radiance, works on dark spots']],
+    claims: ['Pre-dosed, single-use sachets', 'For all skin types', 'Cruelty-free'],
     steps: [
-      ['b1', 'Cleansing Lotion', 'Nami banaye rakhne wala cleanser', 'Chehre aur gale par halki massage, phir geeli cotton se saaf.', 'cream'],
-      ['b2', 'Exfoliating Rinse', 'Glow dene wala gel wash', 'Beech se bahar ki taraf halke haath se, phir saaf.', 'wipe'],
-      ['b3', 'Botanical Peel Vitamin C', 'Exfoliating tonic', 'Gol-gol lagate hain, aankhon se door. Laga rehne dete hain.', 'pads'],
-      ['b4', 'Tanix', 'Tan hatane wala mask', '10–15 minute sukhne ke baad gungune kapde se halka scrub aur dhona.', 'brush', '10–15 min'],
-      ['b5', 'Beauty Shield', 'Aankhon ke neeche ki care', 'Halke haath se thapthapa kar absorb karte hain.', 'tap'],
-      ['b6', 'Souffle', 'Lightening mask', '10–15 minute, phir gungune kapde se massage karte hue saaf.', 'mask', '10–15 min'],
-      ['b7', 'Fruit Butter', 'Whitening massage cream', '1 minute rukkar, absorb hone tak massage.', 'massage'],
-      ['b8', 'Derma Care Drops', 'Antioxidant serum', 'Chehre aur gale par gol-gol, aankhon se door.', 'serum'],
-      ['b9', 'Algues Base + Age Defying Concentrate', 'Peel-off mask (powder + gel)', 'Paste banakar turant lagate hain. 20 minute, phir peel off.', 'remove', '20 min'],
-      ['b10', 'UV Filter 30', 'Dhoop se suraksha', 'Aakhir mein sunscreen.', 'cream']
+      ['b1', 'Cleansing Lotion', 'Cleansing', 'A hydrating cleanser is massaged lightly on face and neck, then wiped off with damp cotton.', 'cream'],
+      ['b2', 'Exfoliating Rinse', 'Gel face wash', 'Worked from the centre of the face outwards with light hands, then cleaned.', 'wipe'],
+      ['b3', 'Botanical Peel Vitamin C', 'Exfoliating tonic', 'Applied in circles, away from the eyes, and left on the skin.', 'pads'],
+      ['b4', 'Tanix', 'De-tan mask', 'Dries for 10–15 minutes, then is scrubbed off gently with a warm cloth and washed.', 'brush', '10–15 min'],
+      ['b5', 'Beauty Shield', 'Under-eye care', 'Patted in with a light touch until absorbed.', 'tap'],
+      ['b6', 'Souffle', 'Lightening mask', 'Stays for 10–15 minutes, then is massaged off with a warm cloth.', 'mask', '10–15 min'],
+      ['b7', 'Fruit Butter', 'Cream massage', 'Rests for 1 minute, then is massaged until absorbed.', 'massage'],
+      ['b8', 'Derma Care Drops', 'Antioxidant serum', 'Applied in circles on face and neck, away from the eyes.', 'serum'],
+      ['b9', 'Algues Base + Age Defying Concentrate', 'Peel-off mask', 'Powder and gel are mixed into a paste, applied at once and peeled off after 20 minutes.', 'remove', '20 min'],
+      ['b10', 'UV Filter 30', 'Sun protection', 'Sunscreen to finish.', 'cream']
     ],
-    ingredients: [['Kesar', 'Dull skin ko brighten, tan kam karne mein madad', 'kesar'], ['Haldi', 'Tanning kam, skin ko aaram', 'haldi'], ['Vitamin C', 'Nikhaar, dark spots par asar', 'vitc'], ['Hyaluronic acid', 'Skin mein nami', 'drop'], ['Lactic, Glycolic & Salicylic acid', 'Halka exfoliation', 'acid']],
-    results: ['Bridal jaisa glow', 'Tan aur dullness kam', 'Nami aur kasaav wali skin']
+    before: ['Tan and dullness', 'Dark spots', 'Tired look'], after: ['Bridal-like glow', 'Less tan and dullness', 'Hydrated, firmer feel']
   },
   'Kanpeki Glass Glow Korean Facial': {
-    key: 9, hero: ['Glass jaisi dewy skin', 'Korean skincare se inspired'],
-    points: ['11-step Korean skincare jaisa facial', 'Argan oil aur hyaluronic acid · SPF 30'],
-    about: 'Korean skincare se inspired 11-step facial. Company ke mutabik dull skin ko nikhaarta hai, rough texture smooth karta hai aur dewy glow deta hai.',
-    skin: 'Sabhi skin types · dull ya dehydrated skin ke liye khaas', kit: '11-step kit', box: 'box-g', time: '1 ghante se zyada',
+    k: 'g', brand: 'Kanpeki', key: 9, time: '1 hr+',
+    hero: ['For a glass-like glow', 'Inspired by Korean skincare'],
+    points: ['11-step Korean-style facial', 'Argan oil and hyaluronic acid · SPF 30'],
+    best: 'Dewy glow, smooth texture',
+    about: 'An 11-step facial inspired by Korean skincare. According to the brand, it brightens dull skin, smooths rough texture and gives a dewy glow.',
+    skin: 'For all skin types, best for dull or dehydrated skin', kit: '11-step facial', extra: 'Finishes with SPF 30 sunscreen', box: 'box-g',
+    ing: [['Argan Oil', 'Softens and locks in moisture'], ['Hyaluronic Acid', 'Holds water in the upper skin'], ['Lactic & Salicylic Acid', 'Help lift the dull layer']],
+    claims: ['Inspired by Korean skincare rituals', 'For all skin types', 'Cruelty-free'],
     steps: [
-      ['g1', 'Milkina Crème Cleanser', 'Oil-based cleansing', 'Chehre aur gale par halke haath se, phir saaf.', 'cream'],
-      ['g2', 'Glow Face Rinse', 'Gehri safai', 'Beech se bahar ki taraf, phir dhona.', 'wipe'],
-      ['g3', 'Peeling Solution Concentrate', 'Conditioning tonic', 'Gol-gol lagate hain, aankhon se door. Laga rehne dete hain.', 'pads'],
-      ['g4', 'Enzyme Microfoliant', 'Rice wala exfoliating mask', '10–15 minute sukhne ke baad gungune kapde se buff karke dhona.', 'brush', '10–15 min'],
-      ['g5', 'Derma Care Concentrate', 'Moisturising essence', 'Gol-gol, aankhon se door. Halki garmahat ho sakti hai; jalan ho to turant batayein.', 'serum'],
-      ['g6', 'Purifying Gel', 'Hydrating massage gel', 'Chehre par massage.', 'massage'],
-      ['g7', 'Redensifying & Filling Concentrate', 'Anti-ageing serum', 'Massage karke skin mein utaarte hain.', 'tap'],
-      ['g8', 'Argan Emulsion', 'Nami lock karne wali massage', '1 minute rukkar, absorb hone tak massage.', 'neck'],
-      ['g9', 'Illuminating Face Mask', 'Hydrating aur brightening mask', '10–15 minute sukhne dete hain, hatate nahi.', 'mask', '10–15 min'],
-      ['g10', 'Allure Mask + Lipid Matrix', 'Peel-off mask (paste + gel)', 'Dono milakar lagate hain. 20 minute, phir peel off.', 'remove', '20 min'],
-      ['g11', 'UV Filter 30', 'SPF 30 PA++', 'Aakhir mein sunscreen.', 'cream']
+      ['g1', 'Milkina Crème Cleanser', 'Oil-based cleansing', 'Massaged on face and neck with light hands, then cleaned off.', 'cream'],
+      ['g2', 'Glow Face Rinse', 'Deep cleansing', 'Worked from the centre outwards, then washed off.', 'wipe'],
+      ['g3', 'Peeling Solution Concentrate', 'Conditioning tonic', 'Applied in circles, away from the eyes, and left on the skin.', 'pads'],
+      ['g4', 'Enzyme Microfoliant', 'Rice exfoliating mask', 'Dries for 10–15 minutes, then is buffed off with a warm cloth and washed.', 'brush', '10–15 min'],
+      ['g5', 'Derma Care Concentrate', 'Moisturising essence', 'Applied in circles, away from the eyes. It may feel warm; say so at once if it burns.', 'serum'],
+      ['g6', 'Purifying Gel', 'Hydrating gel massage', 'A gel massage over the face.', 'massage'],
+      ['g7', 'Redensifying & Filling Concentrate', 'Anti-ageing serum', 'Massaged into the skin.', 'tap'],
+      ['g8', 'Argan Emulsion', 'Moisture-lock massage', 'Rests for 1 minute, then is massaged until absorbed.', 'neck'],
+      ['g9', 'Illuminating Face Mask', 'Brightening mask', 'Left to dry for 10–15 minutes and not removed.', 'mask', '10–15 min'],
+      ['g10', 'Allure Mask + Lipid Matrix', 'Peel-off mask', 'Paste and gel are mixed, applied and peeled off after 20 minutes.', 'remove', '20 min'],
+      ['g11', 'UV Filter 30', 'Sun protection (SPF 30 PA++)', 'Sunscreen to finish.', 'cream']
     ],
-    ingredients: [['Argan oil', 'Skin ko naram rakhta hai, nami bachata hai', 'oil'], ['Hyaluronic acid', 'Skin ki upari parat mein paani rokta hai', 'drop'], ['Lactic & Salicylic acid', 'Dull parat hatane mein madad', 'acid']],
-    results: ['Glass jaisa dewy glow', 'Smooth texture', 'Hydrated skin']
+    before: ['Dull look', 'Rough texture', 'Dehydrated skin'], after: ['Dewy, glass-like glow', 'Smoother texture', 'Hydrated skin']
   },
   'O3 Shine & Glow': {
-    key: 5, hero: ['Instant shine aur glow', 'Lactic acid aur Alpha Arbutin'],
-    points: ['7-step express glow facial', 'Lactic acid aur Alpha Arbutin'],
-    about: 'O3+ ka 7-step glow facial. Company ke mutabik dead skin hatata hai, rang ek jaisa karta hai, daag-dhabbe kam karne mein madad karta hai aur shine deta hai.',
-    skin: 'Sabhi skin types', kit: '7-step kit', box: 'box-o3s', brand: 'O3+',
-    stepNote: 'Steps O3+ kit ke dabbe se. Company ne is kit ke har packet ki alag photo nahi di.',
+    k: 's', brand: 'O3+', key: 5,
+    hero: ['For instant shine', 'Lactic acid & Alpha Arbutin'],
+    points: ['7-step express glow facial', 'Lactic acid and Alpha Arbutin'],
+    best: 'Instant glow, even-looking tone',
+    about: 'A 7-step glow facial by O3+. According to the brand, it removes dead skin, evens the tone, helps reduce dark spots and adds shine.',
+    skin: 'For all skin types', kit: '7-step facial', extra: 'Also has Alpha Arbutin and shea butter', box: 'box-o3s',
+    ing: [['Aloe Vera', 'Calms the skin'], ['Lactic Acid', 'Helps remove dead skin'], ['Tomato', 'Brightens and evens tone']],
+    claims: ['Single-use kit', 'For all skin types', 'Designed and developed in Italy'],
+    note: 'Steps are from the O3+ kit box. The brand has no separate photos of the sachets in this kit.',
     steps: [
-      ['', 'Brightening Cleansing Foam', 'Cleanser', 'Gol-gol halki massage, phir dhona.', 'cream'],
-      ['', 'Lactic Peel', 'Dead skin hatane wala halka peel', 'Patli parat, 3–4 minute, phir saaf.', 'brush', '3–4 min'],
-      ['', 'Purifying Tonic', 'Nami dene wala tonic', 'Lagakar absorb hone tak thapthapate hain.', 'tap'],
-      ['', 'Arbutin Serum', 'Daag-dhabbon ke liye serum', 'Absorb hone tak massage.', 'serum'],
-      ['', 'Dermomelan Cream', 'Massage cream', 'Chehre aur gale par 10–15 minute massage.', 'massage', '10–15 min'],
-      ['', 'Arbutin Powder Mask', 'Peel-off mask', 'Paani ke saath paste (1:2) banakar 10–15 minute, phir peel off.', 'mask', '10–15 min'],
-      ['', 'Brightening Cream SPF 30', 'Dhoop se suraksha', 'Aakhir mein patli parat.', 'cream']
+      ['', 'Brightening Cleansing Foam', 'Cleansing', 'A light circular massage, then washed off.', 'cream'],
+      ['', 'Lactic Peel', 'Gentle peel', 'A thin layer stays for 3–4 minutes to lift dead skin, then is cleaned off.', 'brush', '3–4 min'],
+      ['', 'Purifying Tonic', 'Toning', 'Patted on until absorbed.', 'tap'],
+      ['', 'Arbutin Serum', 'Serum for dark spots', 'Massaged until absorbed.', 'serum'],
+      ['', 'Dermomelan Cream', 'Cream massage', 'Massaged on face and neck for 10–15 minutes.', 'massage', '10–15 min'],
+      ['', 'Arbutin Powder Mask', 'Peel-off mask', 'Mixed with water (1:2), left for 10–15 minutes and peeled off.', 'mask', '10–15 min'],
+      ['', 'Brightening Cream SPF 30', 'Sun protection', 'A thin layer to finish.', 'cream']
     ],
-    ingredients: [['Lactic acid', 'Dead skin hatane mein madad', 'acid'], ['Alpha Arbutin', 'Dark spots kam karne mein madad', 'drop'], ['Aloe vera', 'Skin ko aaram', 'aloe'], ['Tomato', 'Rang nikhaarne ke liye', 'tomato'], ['Shea butter', 'Skin ko naram rakhta hai', 'butter']],
-    results: ['Shine aur glow', 'Naram aur nami wali skin', 'Ek jaisa rang']
+    before: ['Dull look', 'Dead skin build-up', 'Uneven tone'], after: ['Shine and glow', 'Softer, hydrated skin', 'More even-looking tone']
   },
   'O3 Youthful': {
-    key: 3, hero: ['Youthful glow', 'Collagen aur shea butter'],
-    points: ['4-step anti-ageing facial', 'Collagen, shea butter · peel-off mask'],
-    about: 'O3+ ka 4-step anti-ageing facial. Company ke mutabik fine lines, jhurriyan aur dark spots kam karne mein madad karta hai, nami deta hai aur youthful glow deta hai.',
-    skin: 'Sabhi skin types · 25 saal se upar ke liye', kit: '4-step kit', box: 'box-o3a', brand: 'O3+',
-    stepNote: 'Product photos aur steps: O3+ company ki website se.',
+    k: 'a', brand: 'O3+', key: 3,
+    hero: ['For a youthful glow', 'Shea butter & peel-off mask'],
+    points: ['4-step anti-ageing facial', 'Shea butter, jojoba · peel-off mask'],
+    best: 'Fine lines, hydration, youthful glow',
+    about: 'A 4-step anti-ageing facial by O3+. According to the brand, it helps reduce fine lines, wrinkles and dark spots, hydrates and gives a youthful glow.',
+    skin: 'For all skin types, ages 25 and above', kit: '4-step facial', extra: 'Also has collagen and jojoba oil', box: 'box-o3a',
+    ing: [['Bisabolol', 'Calms and keeps skin supple'], ['Shea Butter', 'Deep moisture'], ['Aloe', 'Cools and soothes']],
+    claims: ['Single-use kit', 'Dermatologically tested', 'Paraben-free and cruelty-free'],
     steps: [
-      ['a1', 'Milk Wash', 'Cleanser', 'Geele chehre par gol-gol massage, phir dhona.', 'cream'],
-      ['a2', 'Sugar Scrub', 'Halka scrub', 'Paani milakar 2–3 minute gol-gol massage, phir dhona.', 'massage', '2–3 min'],
-      ['a3', 'Derma Melan Massage Cream', 'Massage cream', 'Poore chehre par gol-gol massage.', 'neck'],
-      ['a4', 'Anti Ageing Peel Off Mask', 'Peel-off mask', 'Paani ke saath paste banakar barabar parat. 15–20 minute, phir peel off.', 'mask', '15–20 min']
+      ['a1', 'Milk Wash', 'Cleansing', 'Massaged in circles on a damp face, then washed off.', 'cream'],
+      ['a2', 'Sugar Scrub', 'Gentle scrub', 'Mixed with water, massaged in circles for 2–3 minutes, then washed off.', 'massage', '2–3 min'],
+      ['a3', 'Derma Melan Massage Cream', 'Cream massage', 'A circular massage over the whole face.', 'neck'],
+      ['a4', 'Anti Ageing Peel Off Mask', 'Peel-off mask', 'Mixed with water into a paste, spread evenly and peeled off after 15–20 minutes.', 'mask', '15–20 min']
     ],
-    ingredients: [['Collagen', 'Skin mein kasaav aur lachak', 'drop'], ['Shea butter', 'Gehri nami', 'butter'], ['Bisabolol', 'Skin ko aaram', 'chamomile'], ['Jojoba oil', 'Nami bachakar rakhta hai', 'oil'], ['Aloe', 'Skin ko thandak aur aaram', 'aloe']],
-    results: ['Fine lines kam dikhna', 'Naram aur nami wali skin', 'Youthful glow']
+    before: ['Visible fine lines', 'Dryness', 'Tired look'], after: ['Fine lines look softer', 'Soft, hydrated skin', 'Youthful glow']
   }
 };
-const FACIAL_GENERAL = [
-  ['Safai', 'wipe', ['Cleanser se chehre ki safai']],
-  ['Scrub aur steam', 'cream', ['Halka scrub', 'Zarurat ho to steam aur blackhead safai']],
-  ['Massage', 'massage', ['Cream ya gel se chehre ki massage']],
-  ['Pack aur suraksha', 'mask', ['Face pack ya mask', 'Moisturiser aur sunscreen']]
+// every other facial: what is common to all of them
+const FACIAL_GENERAL = {
+  k: 'x', key: -1,
+  hero: ['Time for your glow', 'Cleanse, massage and relax'],
+  best: 'Clean, fresh and relaxed skin',
+  about: 'A classic salon facial to cleanse, relax and freshen up your skin.',
+  skin: 'Tell us your skin type before the facial', kit: 'Cleansing, massage and face pack', extra: 'Steps can differ a little with the brand',
+  steps: [
+    ['Cleansing', 'A cleanser removes dirt, oil and make-up.', 'wipe'],
+    ['Scrub and steam', 'A light scrub, with steam and blackhead removal if your skin needs it.', 'cream'],
+    ['Face massage', 'A relaxing massage with cream or gel.', 'massage'],
+    ['Pack and protection', 'A face pack or mask, then moisturiser and sunscreen.', 'mask']
+  ],
+  before: ['Dirt and oil', 'Tired look', 'Stress'], after: ['Clean, fresh skin', 'Soft feel', 'Relaxed you']
+};
+const SETUP_STEP = {title: 'Setup', text: 'Products and tools are laid out and your hair is tied back with a headband.', shot: 'setup'};
+const FACIAL_CARE = ['Apply moisturiser and sunscreen regularly', 'Avoid scrubs and heavy make-up for 24 hours', 'Do not wash your face with hot water right away'];
+const FACIAL_CAUTION = ['Avoid a facial right after face wax, bleach or D-Tan', 'If you have allergy, pimples, eczema or skin medicines, tell us first or ask your doctor', 'If you are pregnant or breastfeeding, take advice before booking', 'Sensitive skin: do a patch test 24 hours before', 'Function coming up and first time trying this facial? Book it well in advance'];
+const TOOLS = [
+  ['Disposables: towel, cotton pads, headband, spatula, face swab, napkins', 'Mirror', 'Blackhead remover'],
+  ['Face brush', 'Fan brush', 'Face roller', 'Steam machine', 'Scalp brush', 'Scissors']
 ];
-const FACIAL_CARE = ['Roz moisturiser aur sunscreen lagayein', '24 ghante tak scrub aur bhaari makeup se bachein', 'Turant garam paani se chehra na dhoyein'];
-const FACIAL_CAUTION = ['Face wax, bleach ya D-Tan ke turant baad facial na karwayein', 'Allergy, pimples, eczema ya skin ki koi dawa chal rahi ho to pehle batayein ya doctor se puchein', 'Pregnancy ya breastfeeding mein pehle salah lein', 'Sensitive skin ho to 24 ghante pehle patch test karwayein', 'Aage koi function hai aur facial pehli baar hai, to kaafi din pehle karwayein'];
 
 const facialOf = i => i.cat === 'Facials & Masks' && !/Mask/.test(i.title) ? FACIAL[i.row] || {} : null;
 const facialPoints = i => { const p = facialOf(i)?.points; return p ? `<ul class="pts">${p.map(x => `<li>${x}</li>`).join('')}</ul>` : ''; };
 const ticks = list => `<ul class="ticks one">${list.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const num = n => String(n + 1).padStart(2, '0');
-// the box on a plinth, and behind a button the products one by one, on white
-const kitBlock = (i, f) => `<div class="kitban"><small>${f.brand || 'Kanpeki'}</small><h3>Aapke chehre par ye kit lagti hai</h3>
-    <ul><li>${f.kit}</li><li>${f.skin}</li></ul>
-    <img class="kitbox" src="img/kit/${f.box}.webp" alt="${i.row} ki kit" loading="lazy"></div>
-  <details class="kitview"><summary>Kit dekhein <span>›</span></summary>
-    <ol class="kitsteps">${f.steps.map(([photo, name, what], n) => `<li>${photo ? `<img src="img/kit/${photo}.webp" alt="${name}" width="92" height="92" loading="lazy">` : ''}
-      <div><span class="no">${num(n)}</span><b>${name}</b><p>${what}</p></div></li>`).join('')}</ol></details>`;
-// the facial as it happens: a numbered line, each step with its photo
-const how = list => `<h3 class="big">Kaise hota hai</h3><ol class="how">${list.map((x, n) => `<li><span class="dot">${n + 1}</span>
-    <div><b>${x.title}</b>${x.name ? `<small>${x.name}</small>` : ''}<p>${x.text}</p>
-    <figure><img src="img/s/${x.shot}.webp" alt="" width="640" height="400" loading="lazy">${x.time ? `<span class="time">${x.time}</span>` : ''}${x.star ? '<span class="star">★ Khaas step</span>' : ''}</figure></div></li>`).join('')}</ol>
-  <p class="note">Step wali photos samjhane ke liye hain.</p>`;
-function facialDetails(i) {
-  const f = facialOf(i);
-  if (!f) return '';
-  const steps = f.steps
-    ? f.steps.map(([, name, what, text, shot, time], n) => ({title: what, name, text, shot, time, star: n === f.key}))
-    : FACIAL_GENERAL.map(([title, shot, list]) => ({title, text: list.join(' · '), shot}));
-  const said = reviews.filter(r => /facial/i.test(r.tags || '') || /facial/i.test(r.text || '')).slice(0, 5);
-  return `${f.about ? `<div class="hl"><b>✦ Khaas baatein</b><p>${f.about}</p>${ticks([f.skin, f.kit, f.time].filter(Boolean))}</div>` : ''}
-    ${f.ingredients ? `<h3 class="big">Key ingredients</h3><div class="ingr">${f.ingredients.map(([a, b, img]) => `<div><img src="img/ing/${img}.webp" alt="" width="320" height="240" loading="lazy"><b>${a}</b><small>${b}</small></div>`).join('')}</div>` : ''}
-    ${f.steps ? kitBlock(i, f) : ''}
-    ${!f.about ? '<p class="note">Aam taur par facial mein ye steps hote hain. Brand aur kit ke hisaab se thoda fark ho sakta hai.</p>' : ''}
-    ${how(steps)}
-    ${f.stepNote ? `<p class="note">${f.stepNote}</p>` : f.steps ? '<p class="note">Product photos aur steps: Kanpeki company ki website se.</p>' : ''}
-    ${f.results ? `<h3 class="big">Kya fark dikhega</h3>${ticks(f.results)}<p class="note">Company ke daave hain; har skin par asar alag ho sakta hai.</p>` : ''}
-    <h3 class="big">Aftercare tips</h3>${ticks(FACIAL_CARE)}
-    <div class="rec"><small>Recommended</small><p>Achhe asar ke liye <b>3–4 hafte</b> mein ek baar karwayein</p></div>
-    <h3 class="big">Dhyan dein</h3><ul class="dots">${FACIAL_CAUTION.map(x => `<li>${x}</li>`).join('')}</ul>
-    <h3 class="big">Clients ke reviews</h3>${said.length ? said.map(reviewCard).join('') : '<p class="note">Facial ka abhi koi review nahi hai.</p>'}
-    <a class="btn line" href="#reviews">Review likhein ⭐</a>
-    <button type="button" class="btn line" data-share>Saheli ko bhejein</button>`;
+const pic = (src, w, h, alt = '', cls = '') => `<img${cls ? ` class="${cls}"` : ''} src="img/${src}.webp" alt="${alt}" width="${w}" height="${h}" loading="lazy">`;
+const block = (title, body, cls = '') => `<section class="fsec${cls ? ' ' + cls : ''}">${title ? `<h3>${title}</h3>` : ''}${body}</section>`;
+
+// ---- the slides on top: what the facial does, its ingredient, its kit, what to expect ----
+function facialStory(f) {
+  const x = f.k === 'x';
+  const slides = [
+    ['dark', `f/head-${f.k}`, `<small>${f.brand || 'We Care'}</small><b>${f.hero[0]}</b><span>${f.hero[1]}</span>`],
+    ...(x ? [] : [
+      ['light', `f/one-${f.k}`, `<small>Key ingredient</small><b>${f.ing[1][0]}</b><span>${f.ing[1][1]}</span>`],
+      ['dark kit', `f/kit-${f.k}`, `<small>${f.brand}</small><b>${f.kit.replace('facial', 'kit')}</b><span>${f.claims[0]}</span>`]
+    ]),
+    ['dark shade', `s/${x ? 'cream' : 'mask'}`, `<small>What to expect</small><b>${f.after[0]}</b><span>${f.after.slice(1).join(' · ')}</span>`]
+  ];
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return `<div class="story${still ? ' still' : ''}" data-story>${slides.map(([tone, src, words], n) => `<div class="slide ${tone}${n ? '' : ' on'}"><img src="img/${src}.webp" alt=""><p>${words}</p></div>`).join('')}
+    <div class="bars">${slides.map((_, n) => `<i${n ? '' : ' class="on"'}><u></u></i>`).join('')}</div></div>`;
 }
+function storyStep(el) {
+  const slides = [...el.querySelectorAll('.slide')], bars = [...el.querySelectorAll('.bars i')];
+  const next = (slides.findIndex(s => s.classList.contains('on')) + 1) % slides.length;
+  slides.forEach((s, n) => s.classList.toggle('on', n === next));
+  bars.forEach((b, n) => { b.className = n < next ? 'done' : n === next ? 'on' : ''; });
+}
+
+// ---- ratings: only what real clients wrote ----
+const facialReviews = () => reviews.filter(r => /facial/i.test(`${r.tags || ''} ${r.text || ''}`));
+const avg = list => (list.reduce((a, r) => a + Number(r.rating || 0), 0) / list.length).toFixed(2);
+const day = d => { const t = d && new Date(d + 'T12:00:00'); return t && !isNaN(t) ? t.toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''; };
+const reviewRow = r => `<article class="rv" data-stars="${Number(r.rating)}"><div><b>${esc(r.name)}</b><span class="badge">★ ${Number(r.rating)}</span></div>
+  <small>${[day(r.date), r.tags && `For ${esc(r.tags)}`].filter(Boolean).join(' • ')}</small>${r.text ? `<p>${esc(r.text)}</p>` : ''}</article>`;
+function ratingBlocks(i) {
+  const list = facialReviews(), n = list.length;
+  const bars = [5, 4, 3, 2, 1].map(s => { const c = list.filter(r => Number(r.rating) === s).length;
+    return `<li><span>★ ${s}</span><i><u style="width:${n ? Math.round(c / n * 100) : 0}%"></u></i><em>${c}</em></li>`; }).join('');
+  const write = `<a class="btn line" href="#reviews" data-review-for="${esc(i.row)}">Write a review</a>`;
+  return `<section class="fsec" id="frate"><p class="score">★ ${n ? avg(list) : '—'}</p><p class="count">${n ? `${n} review${n === 1 ? '' : 's'}` : 'No reviews yet'}</p><ul class="bars5">${bars}</ul></section>
+    ${block('', `<div class="rvhead"><h3>All reviews</h3>${n ? '<button type="button" data-rfilter aria-pressed="false">Filter</button>' : ''}</div>
+      ${n ? `<div class="rfilter" hidden>${[0, 5, 4, 3].map(s => `<button type="button" data-rstars="${s}"${s ? '' : ' class="on"'}>${s ? '★ ' + s : 'All'}</button>`).join('')}</div>${list.slice(0, 30).map(reviewRow).join('')}`
+        : '<p>Had this facial with us? Be the first to share how it went.</p>'}${write}`)}`;
+}
+
+const HOMESETUP = `<svg class="setup" viewBox="0 0 360 215" role="img" aria-label="A beautician seated at the head of a bed with a power point nearby">
+  <g fill="none" stroke="#222" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="#e6e6e6" d="M112 128h190v-44h14v110h-9l-6-46H130l-6 46h-12z"/><path d="M112 116h190v12H112z" fill="#fff"/>
+    <path fill="#fff" d="M128 116c0-12 4-20 14-21 8-1 13 4 14 11l20-4c14-3 22 5 40 5 24 0 46-4 62 8 8 1 8-14 16-12 6 2 6 9 4 13z"/><circle cx="140" cy="103" r="11" fill="#fff"/>
+    <circle cx="86" cy="36" r="14" fill="#fff"/><circle cx="72" cy="28" r="8" fill="#fff"/>
+    <path fill="#fff" d="M72 54c14-6 26 0 30 14l8 26 24 6v9l-33-6-8-20-4 44h30l4 62h-10l-8-50H76c-14 0-24-8-24-20 0-26 6-56 20-65z"/>
+    <path d="M54 142h52M62 142l-8 52M98 142l8 52M22 108h30v82H22zM22 130h30M27 108V96h7v12M39 108v-8h7v8M27 197a4 4 0 1 0 .1 0M47 197a4 4 0 1 0 .1 0"/>
+    <rect x="330" y="96" width="11" height="17" rx="2" fill="#fff"/><path d="M335 96V66h-8M214 40v78" stroke-width="1"/></g>
+  <g fill="#d22"><circle cx="208" cy="30" r="3.5"/><circle cx="262" cy="66" r="3.5"/></g>
+  <g font-size="13" font-weight="600" fill="#18221b" stroke="none"><text x="216" y="35">Bed</text><text x="270" y="71">Power point</text></g></svg>`;
+
+// the whole page; top is the name, price and Add button, built by app.js
+function facialPage(i, top) {
+  const f = facialOf(i).steps ? facialOf(i) : FACIAL_GENERAL;
+  const kit = f !== FACIAL_GENERAL;
+  const steps = [SETUP_STEP, ...(kit
+    ? f.steps.map(([, name, title, text, shot, time], n) => ({title, name, text, shot, time, star: n === f.key}))
+    : f.steps.map(([title, text, shot]) => ({title, text, shot})))];
+  const mine = RESULT_PHOTOS[i.row];
+  const list = facialReviews();
+  return `${facialStory(f)}
+    <div class="fpage">
+    <section class="fsec ftop">${top}<button type="button" class="stars1" data-go="#frate">${list.length ? `★ <u>${avg(list)} (${list.length} review${list.length === 1 ? '' : 's'})</u>` : '☆ <u>No ratings yet</u>'}</button></section>
+    ${block('', `<p class="kicker">✦ HIGHLIGHTS</p><p class="best">Best for: ${f.best}</p><p>${f.about}</p>${ticks([f.skin, f.kit, f.extra])}`)}
+    <section class="diff">${pic('f/diff', 900, 470)}<div><h3>We Care difference</h3><ul>
+      <li>${li('calendar')}Time confirmed by the salon</li><li>${li('wallet')}Price shown before you book</li><li>${li('home')}${SALON.homeService ? 'Salon or home visit' : 'Open all 7 days'}</li></ul></div></section>
+    ${kit ? `<section class="scene"><h3>Key ingredients</h3><div>${pic(`f/ing-${f.k}`, 900, 1000)}${f.ing.map(([a, b], n) => `<p class="at${n}"><b>${a}</b><span>${b}</span></p>`).join('')}</div></section>
+    <section class="kitban"><img src="img/f/kit-${f.k}.webp" alt="${i.row} kit" width="900" height="1020" loading="lazy">
+      <div class="kittext"><small>${f.brand}</small><h3>Products made for your skin</h3><ul>${f.claims.map(c => `<li>${c}</li>`).join('')}</ul></div>
+      <button type="button" data-kit aria-expanded="false">View kit ›</button></section>
+    <section class="fsec kitlist" hidden><h3>${f.brand}<br>${f.kit.replace('facial', 'facial kit')}</h3>
+      <ol class="kitsteps">${f.steps.map(([photo, name, title], n) => `<li>${photo ? pic(`kit/${photo}`, 92, 92, name) : ''}<div><span class="no">${num(n)}</span><b>${name}</b><p>${title}</p></div></li>`).join('')}</ol></section>` : ''}
+    ${block('How it works', `<ol class="how">${steps.map((x, n) => `<li><span class="dot">${n + 1}</span><div><b>${x.title}</b>${x.name ? `<small>${x.name}</small>` : ''}<p>${x.text}</p>
+      <figure>${pic(`s/${x.shot}`, 640, 400)}${x.time ? `<span class="time">${x.time.replace(' ', '<br>')}</span>` : ''}${x.star ? '<span class="star">★ Key step</span>' : ''}</figure></div></li>`).join('')}</ol>
+      ${f.note ? `<p class="note">${f.note}</p>` : ''}`)}
+    ${block('Things we use', `${pic('f/tools', 900, 760, 'Mirror, brushes, scissors, towel, cotton pads and other tools')}<div class="tools">${TOOLS.map(col => `<ul>${col.map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}</div>`)}
+    ${SALON.homeService ? block('Setup at home', `${HOMESETUP}<p class="mine"><b>•</b> To be provided by you, for home visits</p>`) : ''}
+    ${block('Aftercare tips', `${ticks(FACIAL_CARE)}<div class="rec"><small>Recommended</small><p>Repeat every <b>3–4 weeks</b> for better results</p></div>`)}
+    ${block('Please note', `<ul class="dots">${FACIAL_CAUTION.map(x => `<li>${x}</li>`).join('')}</ul>`)}
+    ${block('Results to expect', `${mine ? `<div class="shots"><figure><img src="${mine[0]}" alt="Before"><figcaption>Before</figcaption></figure><figure><img src="${mine[1]}" alt="After"><figcaption>After</figcaption></figure></div>` : ''}
+      <div class="ba"><div><span>Before</span><ul>${f.before.map(x => `<li>${x}</li>`).join('')}</ul></div><div><span>After</span><ul>${f.after.map(x => `<li>${x}</li>`).join('')}</ul></div></div>
+      <p class="note">${kit ? 'Based on the brand’s description. ' : ''}Results differ from skin to skin.</p>`)}
+    <section class="trustcard"><img src="img/f/trust.webp" alt="" width="900" height="640" loading="lazy"><div>
+      <h3>${SALON.clientsServed ? `Trusted by ${SALON.clientsServed} women` : 'Why women choose We Care'}</h3>${ticks(['Clear prices', kit ? 'Branded facial kits' : 'Branded products', 'Open all 7 days', 'Sector H, Ashiyana'])}</div></section>
+    ${block('', '<p class="ask">Share this service with your loved ones</p><button type="button" class="btn line" data-share>Share</button>', 'share')}
+    ${ratingBlocks(i)}
+    <p class="note credit">Model, ingredient and step photos are for illustration.</p></div>`;
+}
+
+document.addEventListener('click', e => {
+  const story = e.target.closest('[data-story]');
+  if (story) return storyStep(story);
+  const el = e.target.closest('[data-kit], [data-go], [data-rfilter], [data-rstars], [data-review-for]');
+  if (!el) return;
+  if (el.dataset.go) $(el.dataset.go)?.scrollIntoView({behavior: 'smooth'});
+  else if (el.dataset.kit !== undefined) {
+    const box = $('#sheet .kitlist'), open = box.hidden;
+    box.hidden = !open; el.textContent = open ? 'Hide kit' : 'View kit ›'; el.setAttribute('aria-expanded', String(open));
+    if (open) box.scrollIntoView({behavior: 'smooth'});
+  } else if (el.dataset.rfilter !== undefined) {
+    const bar = $('#sheet .rfilter'); bar.hidden = !bar.hidden; el.setAttribute('aria-pressed', String(!bar.hidden));
+  } else if (el.dataset.rstars !== undefined) {
+    const want = Number(el.dataset.rstars);
+    document.querySelectorAll('#sheet [data-rstars]').forEach(x => x.classList.toggle('on', x === el));
+    document.querySelectorAll('#sheet .rv').forEach(x => { x.hidden = want > 0 && Number(x.dataset.stars) !== want; });
+  } else reviewFor = el.dataset.reviewFor;
+}, true);
+document.addEventListener('animationend', e => {
+  const bar = e.target.closest?.('[data-story] .bars i');
+  if (bar) storyStep(bar.closest('[data-story]'));
+});

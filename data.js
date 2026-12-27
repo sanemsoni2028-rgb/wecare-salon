@@ -11,6 +11,7 @@ const SALON = {
   open: '10:30',
   close: '20:30',
   homeService: true, // false karein agar ghar par service nahi dete
+  clientsServed: '', // ab tak kitni clients aa chuki hain, sahi number likhein jaise '500+'. Khali ho to number nahi dikhta
   offer: {off: 0, min: 1500}, // app booking offer: off rupaye kam, jab bill min ya zyada ho. off: 0 = band
   apiUrl: '',        // Google Apps Script web app ka /exec link
   reviewUrl: '',     // Google par review dene ka link (Google Business Profile ho to)
@@ -43,23 +44,28 @@ const WHEEL = {
 };
 
 // ---- "Details" par dikhne wali chhoti jaankari (salon ke hisaab se badal sakte hain) ----
+// Har facial mein kitna time lagta hai. Likhne par daam ke saath dikhega, jaise 'Kanpeki Bridal Facial': '1 hr 15 min',
+const FACIAL_TIME = {};
+// Apni client ki asli before/after photo (unse pooch kar), jaise 'Kanpeki Bridal Facial': ['img/ba-before.webp', 'img/ba-after.webp'],
+const RESULT_PHOTOS = {};
+
 const ABOUT = {
-  'Threading':'Dhaage se anchahe baal hatana aur shape dena.',
-  'Face Waxing':'Chehre ke anchahe baal wax se hatana.',
-  'Body Waxing':'Wax se anchahe baal jad se hatana. Apna wax chunein: Honey, Choco ya Rica.',
-  'Bleach':'Skin ke baalon ka rang halka karna, taaki rang ek jaisa dikhe.',
-  'D-Tan Pack':'Dhoop ki tanning halki karne wala pack. Apna brand chunein.',
-  'Clean-up':'Chehre ki safai aur taazgi.',
-  'Facials & Masks':'Chehre ki massage aur pack, taazgi aur glow ke liye.',
-  'Advanced Skin Treatments':'Book karne se pehle salon se salah zaroor lein.',
-  'Hair Cut & Spa':'Baalon ki dhulai, cutting aur spa.',
-  'Hair Colour':'Root touch-up, global colour aur highlights.',
-  'Hair Treatments':'Baalon ke khaas treatments. Kaunsa sahi rahega, salon se puch sakti hain.',
-  'Manicure & Pedicure':'Haathon aur pairon ke naakhoon aur skin ki dekhbhaal.',
-  'Body Massage & Polishing':'Body ko aaram aur skin ki polishing.',
-  'Makeup':'Bridal, engagement aur party makeup.',
-  'Bridal':'Dulhan ke liye poora package.',
-  'Combo':'Kai services ek hi package mein.'
+  'Threading':'Removes unwanted hair with a thread and gives shape.',
+  'Face Waxing':'Removes unwanted facial hair with wax.',
+  'Body Waxing':'Removes unwanted hair from the root with wax. Choose your wax: Honey, Choco or Rica.',
+  'Bleach':'Lightens the colour of facial and body hair so the tone looks even.',
+  'D-Tan Pack':'A pack that helps reduce sun tan. Choose your brand.',
+  'Clean-up':'A quick cleanse to freshen up the face.',
+  'Facials & Masks':'A face mask for a fresh, glowing feel.',
+  'Advanced Skin Treatments':'Please talk to the salon before you book.',
+  'Hair Cut & Spa':'Hair wash, cutting and spa.',
+  'Hair Colour':'Root touch-up, global colour and highlights.',
+  'Hair Treatments':'Special treatments for your hair. Ask the salon which one suits you.',
+  'Manicure & Pedicure':'Care for the nails and skin of your hands and feet.',
+  'Body Massage & Polishing':'A relaxing body massage and skin polishing.',
+  'Makeup':'Bridal, engagement and party make-up.',
+  'Bridal':'A complete package for the bride.',
+  'Combo':'Several services in one package.'
 };
 
 // ---- Rates: edit here. [name, price, price, ...] ----

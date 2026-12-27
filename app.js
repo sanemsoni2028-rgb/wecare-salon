@@ -449,18 +449,21 @@ function infoSheet(id) {
   const title = options ? t.rows[line][0] : i.label;
   const pack = [...BRIDALS, ...COMBOPACKS].find(p => p.id === id);
   const price = x => `<span class="price">${x.was ? `<s>${inr(x.was)}</s>` : ''}${x.from ? 'from ' : ''}${inr(x.price)}</span>`;
-  const hero = facialOf(i)?.hero;
-  openSheet(`${hero ? '<div class="shhero">' : ''}<img class="shimg" src="${photoFor(i)}" alt="">${hero ? `<div><b>${hero[0]}</b><span>${hero[1]}</span></div></div>` : ''}
-    <div class="shbody"><small class="shcat">${esc(i.cat)}${i.title ? ' · ' + esc(i.title) : ''}</small><h2>${esc(title)}</h2>
-    ${options ? `<div class="choices">${options.map((v, n) => `<div><span>${esc(t.cols[n])}</span>${price(ITEMS[v])}${ctl(v)}</div>`).join('')}</div>`
-      : `<div class="shprice"><div>${price(i)}${save(i) ? `<span class="savetag">Save ${inr(save(i))}</span>` : ''}</div>${ctl(id)}</div>`}
-    ${ABOUT[i.cat] && !facialOf(i)?.about ? `<p>${esc(ABOUT[i.cat])}</p>` : ''}
-    ${facialDetails(i)}
-    ${pack ? `<h3>Is package mein</h3><ul class="ticks">${pack.includes.split(', ').map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+  const head = `<small class="shcat">${esc(i.cat)}${i.title ? ' · ' + esc(i.title) : ''}</small><h2>${esc(title)}</h2>`;
+  const buy = options ? `<div class="choices">${options.map((v, n) => `<div><span>${esc(t.cols[n])}</span>${price(ITEMS[v])}${ctl(v)}</div>`).join('')}</div>`
+    : `<div class="shprice"><div>${price(i)}${save(i) ? `<span class="savetag">Save ${inr(save(i))}</span>` : ''}</div>${ctl(id)}</div>`;
+  if (facialOf(i)) {   // facials get the long page (facials.js)
+    const time = FACIAL_TIME[i.row] || facialOf(i).time;
+    return openSheet(facialPage(i, head + buy.replace('</div>', `${time ? `<small class="mins">• ${esc(time)}</small>` : ''}</div>`)), title);
+  }
+  openSheet(`<img class="shimg" src="${photoFor(i)}" alt="">
+    <div class="shbody">${head}${buy}
+    ${ABOUT[i.cat] ? `<p>${esc(ABOUT[i.cat])}</p>` : ''}
+    ${pack ? `<h3>Included in this package</h3><ul class="ticks">${pack.includes.split(', ').map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${c?.note ? `<p class="note">${esc(c.note)}</p>` : ''}
-    <div class="trust">${[['calendar', 'Aap time bhejein, salon slot pakka karta hai'], ...(PASS.on && id === PASS.item
-      ? [['wallet', `Ek baar ${inr(i.price)}, phir ${PASS.months} mahine threading free`], ['home', 'Yeh offer salon par hai']]
-      : [['wallet', 'Payment service ke baad, cash ya UPI se'], SALON.homeService && ['home', 'Ghar par service ke liye salon confirm karega']])].filter(Boolean).map(([k, x]) => `<div>${li(k)}<span><b>${x}</b></span></div>`).join('')}</div></div>`, title);
+    <div class="trust">${[['calendar', 'Send your time, the salon confirms the slot'], ...(PASS.on && id === PASS.item
+      ? [['wallet', `Pay ${inr(i.price)} once, free threading for ${PASS.months} months`], ['home', 'This offer is at the salon']]
+      : [['wallet', 'Pay after the service, by cash or UPI'], SALON.homeService && ['home', 'For home service, the salon will confirm']])].filter(Boolean).map(([k, x]) => `<div>${li(k)}<span><b>${x}</b></span></div>`).join('')}</div></div>`, title);
 }
 function menuSheet() {
   const here = route().replace('cat-', '');

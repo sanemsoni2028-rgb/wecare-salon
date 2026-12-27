@@ -23,6 +23,7 @@ function pariSays(text) {
 /* ---------- Reviews ---------- */
 let reviews = [...REVIEWS]; // only reviews real clients wrote and the salon chose to show (data.js and the owner's sheet)
 let stars = 0;
+let reviewFor = '';   // the facial whose page sent the client here
 const REVIEW_TAGS = ['Facial', 'Waxing', 'Threading', 'Hair', 'Makeup', 'Bridal', 'Mani-Pedi', 'Massage'];
 const PARI_ASK = 'Namaste 🙏 Aapka experience kaisa raha? Kripya apna review share karein.';
 const STAR_WORDS = ['Star dabakar rating dein', 'Poor', 'Fair', 'Good', 'Very good', 'Excellent'];
@@ -45,7 +46,7 @@ function reviewsView() {
     <form id="rf" class="card" novalidate>
       <div class="stars" role="group" aria-label="Rating">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-star="${n}" aria-label="${n} star" aria-pressed="false">★</button>`).join('')}</div>
       <p class="starsay" id="starsay">${STAR_WORDS[0]}</p>
-      <div class="chips wrap" role="group" aria-label="Which service">${REVIEW_TAGS.map(t => `<button type="button" data-tag="${t}" aria-pressed="false">${t}</button>`).join('')}</div>
+      <div class="chips wrap" role="group" aria-label="Which service">${[reviewFor, ...REVIEW_TAGS.filter(t => !(reviewFor && t === 'Facial'))].filter(Boolean).map(t => `<button type="button" data-tag="${esc(t)}" aria-pressed="${t === reviewFor}"${t === reviewFor ? ' class="on"' : ''}>${esc(t)}</button>`).join('')}</div>
       ${field('name', 'Your name', profile.name, 'autocomplete="name" maxlength="60"')}
       <label class="field">Aapka review (optional)<textarea name="text" rows="3" maxlength="400" placeholder="Aapka experience kaisa raha?"></textarea></label>
       <label class="check"><input type="checkbox" name="consent"> <span>Mera naam aur review app mein dikha sakte hain</span></label>
@@ -53,6 +54,7 @@ function reviewsView() {
       <button class="btn shine" type="submit">Review submit karein</button>
     </form>
     <section><h2>Clients ki baatein</h2><div id="rlist">${reviewList()}</div></section>`;
+  reviewFor = '';
   pariSays(PARI_ASK);
 }
 function pickStar(n, button) {

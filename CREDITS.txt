@@ -54,7 +54,10 @@ SERVICE PHOTOS
 img/kit/ - Kanpeki facial kit product photos, (c) the Kanpeki brand, from kanpekicare.com (cropped).
 img/kit/box-o3s.webp - O3+ Shine & Glow kit photo, (c) the O3+ brand, from o3plus.com (cropped).
 img/kit/a1-a4.webp, box-o3a.webp - O3+ Anti Ageing kit photos, (c) the O3+ brand, from o3plus.com (cropped).
-img/s/ and img/ing/ - free photos from Pexels (pexels.com/license), cropped and resized; they show the kind of
-step or ingredient, not We Care Salon. pexels.com/photo/<number>/:
-6663361, 6663368, 6663369, 6663374, 6663559, 6663563, 6663567, 6663571, 12115040, 12115045, 6220709, 2239676,
-370014, 10487658, 1830454, 16038187, 30229020, 4361644, 4041391, 6690236, 16728138.
+img/s/ and img/f/ - free photos from Pexels (pexels.com/license), cropped, cut out and laid together; they show the
+kind of step, ingredient or tool, not We Care Salon, its staff or its clients. The mirror, blackhead tool, petri
+dishes and stone blocks are drawn. Kit boxes in img/f/kit-*.webp belong to Kanpeki and O3+.
+pexels.com/photo/<number>/:
+6663361, 6663368, 6663369, 6663374, 6663559, 6663563, 6663567, 6663571, 12115040, 12115045, 35884499, 6954613,
+28232658, 5793499, 6640696, 6774985, 5128112, 6220709, 8205505, 1414110, 10487658, 4041391, 61130, 4361644,
+6690236, 31251030, 205923, 8468134, 9096593, 4404976, 4202383, 6621355.
