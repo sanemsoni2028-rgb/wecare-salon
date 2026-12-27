@@ -456,6 +456,8 @@ function infoSheet(id) {
   const head = `<small class="shcat">${esc(i.cat)}${i.title ? ' · ' + esc(i.title) : ''}</small><h2>${esc(title)}</h2>`;
   const buy = options ? `<div class="choices">${options.map((v, n) => `<div><span>${esc(t.cols[n])}</span>${price(ITEMS[v])}${ctl(v)}</div>`).join('')}</div>`
     : `<div class="shprice"><div>${price(i)}${save(i) ? `<span class="savetag">Save ${inr(save(i))}</span>` : ''}</div>${ctl(id)}</div>`;
+  const tr = treatmentOf(i);
+  if (tr) return openSheet(treatmentPage(tr), tr.name);
   if (facialOf(i)) {   // facials get the long page (facials.js)
     const time = FACIAL_TIME[i.row] || facialOf(i).time;
     return openSheet(facialPage(i, head + buy.replace('</div>', `${time ? `<small class="mins">• ${esc(time)}</small>` : ''}</div>`)), title);
@@ -1002,7 +1004,7 @@ function closeWelcome(button) {
 
 /* ---------- Routing and events ---------- */
 const route = () => location.hash.slice(1) || 'home';
-const VIEWS = {home, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy};
+const VIEWS = {home, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, treatments:treatmentsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy};
 function chrome() {
   const h = route();
   const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','spin-demo','pay'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
@@ -1082,7 +1084,7 @@ document.addEventListener('click', e => {
   }
   if (engageClick(el, d)) return;
   if (d.ask) { play('tick'); ask(d.ask); return; }
-  if (d.go !== undefined) return closeWelcome(el);
+  if (d.go === '') return closeWelcome(el);
   if (d.zoom) {
     const z = document.createElement('div');
     z.id = 'zoom';
