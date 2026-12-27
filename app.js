@@ -269,7 +269,7 @@ function bannerSlides() {
   return [
     ...offers.map(o => ({chip:'Special offer', title:esc(o.title), sub:esc(o.details + (o.till ? ` · ${niceDate(o.till)} tak` : '')), cta:'WhatsApp par puchein',
       href:wa(SALON.whatsapp, 'Hello, I want to know about the offer: ' + o.title), art:['g3.jpg', 'p/facial.webp', 'g2.jpg']})),
-    festiveOn() && {cls:'festive', chip:FESTIVE.chip, title:FESTIVE.title, sub:FESTIVE.sub, cta:'Dekhein', href:'#festive', art:['p/lipbrush.webp', 'p/styling.webp', 'p/nails-red.webp']},
+    festNow()?.sets.length > 0 && {cls:'festive', chip:festNow().name, title:festNow().title || `${festNow().name} ke liye taiyar?`, sub:festNow().sub || 'Apna time pehle se le lein', cta:'Dekhein', href:'#festive', art:['p/lipbrush.webp', 'p/styling.webp', 'p/nails-red.webp']},
     pass && {lang:'hi', chip:'ख़ास ऑफ़र', title:'पूरे साल थ्रेडिंग फ्री!', sub:`सिर्फ़ ${inr(pass.price)} एक बार, फिर जितनी बार चाहें`, cta:'अभी बुक करें', href:'#pass', art:['threading.jpg', 'p/brow.webp', 'p/face3.webp']},
     REFER.on && {chip:'Dost bulaayein', title:`${REFER.need} dost = ${inr(REFER.reward)} free`, sub:`Har dost ${inr(REFER.min)} se zyada ki service le`, cta:'Apna link lein', href:'#refer', art:['p/facial2.webp', 'p/massager.webp', 'p/nails-art.webp']},
     off > 0 && {chip:'Bridal offer', title:`Bridal packages par ${off}% tak off`, sub:`${inr(Math.min(...BRIDALS.map(p => p.price)))} se shuru`, cta:'Packages dekhein', href:'#bridal', art:['g2.jpg', 'g3.jpg', 'g5.jpg']},
@@ -284,7 +284,7 @@ function banner() {
     <span class="hbart">${x.art.map(src => `<img src="img/${src}" alt="" ${n ? 'loading="lazy"' : ''}>`).join('')}</span>`;
   return `<div class="hb" data-at="0"><div class="hbtrack">${list.map((x, n) => x.spin ? `<button type="button" class="hbslide" data-spinopen>${inner(x, n)}</button>`
       : `<a class="hbslide${x.cls ? ' ' + x.cls : ''}" ${x.lang ? `lang="${x.lang}"` : ''} href="${x.href}" ${x.href.startsWith('https') ? ext : ''}>${inner(x, n)}</a>`).join('')}</div>
-    <div class="hbtools"><button type="button" class="iconbtn" data-sound="" aria-label="Tap sound on or off">${soundLabel()}</button><button type="button" class="iconbtn" data-share aria-label="Share the app">${li('share')}</button></div>
+    <div class="hbtools"><a class="iconbtn" href="#calendar" aria-label="Mera Calendar">${li('calendar')}</a><button type="button" class="iconbtn" data-sound="" aria-label="Tap sound on or off">${soundLabel()}</button><button type="button" class="iconbtn" data-share aria-label="Share the app">${li('share')}</button></div>
     <div class="hbbars">${list.map((_, n) => `<button type="button" class="${n ? '' : 'on'}" data-slide="${n}" aria-label="Offer ${n + 1} of ${list.length}"><i></i></button>`).join('')}</div></div>`;
 }
 const bannerShow = (hb, n) => { const t = hb.querySelector('.hbtrack'); t.scrollTo({left:n * t.clientWidth, behavior:'smooth'}); };
@@ -331,7 +331,7 @@ function homeBody() {
   const savers = Object.values(ITEMS).filter(i => save(i) && i.cat !== 'Bridal').sort((a, b) => save(b) - save(a));
   const why = [SALON.homeService && ['home', 'Salon ya ghar', 'Salon aaiye, ya home service bulaiye'], ['tag', 'Rate pehle se saaf', 'Har service ka rate app mein likha hai'],
     ['calendar', 'Har din khula', `${t12(SALON.open)} se ${t12(SALON.close)} tak`], ['wallet', 'Payment baad mein', 'Service ke baad, cash ya UPI se']].filter(Boolean);
-  return `${nextVisit()}${birthdayCard()}${brideCard()}${invitedCard()}${careCard()}${againCard()}${spinCard()}
+  return `${nextVisit()}${specialCards()}${brideCard()}${invitedCard()}${careCard()}${againCard()}${spinCard()}
   ${quickRow()}
   <section class="band"><h2>Services</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"></span>${esc(t.label)}</a>`).join('')}</div></section>
   ${playTiles()}
@@ -371,12 +371,12 @@ const ourWork = () => `<section class="band"><h2>Our work</h2><div class="shots"
 const instaCard = () => `<section><a class="insta" href="https://www.instagram.com/${SALON.instagram}" ${ext}>${li('insta')}<span><b>Follow us on Instagram</b><small>@${SALON.instagram} · new looks and offers</small></span><em>›</em></a></section>`;
 
 function home() {
-  const first = profile.name.trim().split(' ')[0], today = birthdayNear(nowIST().date)?.away === 0;
-  view.innerHTML = `${banner()}<header class="hero">
+  const first = firstName(), mine = Object.keys(KINDS).find(kind => specialNear(kind, nowIST().date)?.away === 0);
+  view.innerHTML = `${festStrip()}${banner()}<header class="hero">
     <h1 class="logo">We Care Salon</h1><p class="tag">&amp; Cosmetology Centre</p>
     <a class="loc" href="${SALON.mapUrl}" ${ext}>${li('pin')}<span><b>Ashiyana, Lucknow</b><small>${t12(SALON.open)} – ${t12(SALON.close)} · Har din</small></span></a>
     <a class="grate" href="#reviews"><b>★ ${GOOGLE.rating}</b> Google · ${GOOGLE.count} reviews ›</a>
-    <p class="greet">${today ? `Happy Birthday${first ? ' ' + esc(first) : ''}!` : `Namaste${first ? ' ' + esc(first) : ''}, aaj kya karwana hai?`}</p>
+    <p class="greet">${mine ? `Happy ${KINDS[mine].name}${first ? ' ' + esc(first) : ''}!` : `Namaste${first ? ' ' + esc(first) : ''}, aaj kya karwana hai?`}</p>
     <label class="search">${icon('search')}<input id="q" type="search" placeholder="Search facial, wax, makeup…" value="${esc(query)}" aria-label="Search services"></label>
   </header><div id="body">${query ? results() : homeBody()}</div>`;
 }
@@ -389,13 +389,13 @@ function category(id) {
     ? `<div class="card multi"><div class="mhead"><div class="info"><b>${esc(name)}</b><small>from ${inr(Math.min(...t.ids[r].map(v => ITEMS[v].price)))}</small>${more(ITEMS[t.ids[r][0]])}</div>${thumb(ITEMS[t.ids[r][0]])}</div><div class="vars">${t.cols.map((v, i) => `<div><span>${esc(v)}</span><em>${inr(ITEMS[t.ids[r][i]].price)}</em>${ctl(t.ids[r][i])}</div>`).join('')}</div></div>`
     : row(ITEMS[t.ids[r][0]])).join('')}</section>`).join('') + (c.note ? `<section><p class="note">${esc(c.note)}</p></section>` : '');
 }
-// a New Year page of services already on the rate list; it goes away by itself after FESTIVE.till
-const festiveOn = () => { const today = nowIST().date; return FESTIVE.on && today >= FESTIVE.from && today <= FESTIVE.till; };
+// the festival's own page: services already on the rate list; it goes away when the festival is over
 function festiveView() {
-  if (!festiveOn()) return home();
-  view.innerHTML = bar(FESTIVE.chip, '#home') + `<section><div class="card fhero">${playIcon('spark')}<h2>New Year ki taiyari</h2><p>Salon har din khula hai. Apna time pehle se le lein.</p></div></section>` +
-    FESTIVE.groups.map(([title, picks]) => `<section><h2>${title}</h2>${picks.map(planItem).filter(Boolean).map(i => row(i, true)).join('')}</section>`).join('') +
-    `<section><a class="btn" href="${wa(SALON.whatsapp, 'Hello We Care Salon, New Year ke liye party look karwana hai. Kab ka time khali hai?')}" ${ext}>New Year ka time puchein</a></section>`;
+  const f = festNow();
+  if (!f?.sets.length) return home();
+  view.innerHTML = bar(f.name, '#home') + `<section><div class="card fhero">${festArt(f)}<h2>${esc(f.name)} ki taiyari</h2><p>Salon har din khula hai. Apna time pehle se le lein.</p></div></section>` +
+    f.sets.map(id => { const [title, picks] = FEST_SETS[id]; return `<section><h2>${title}</h2>${picks.map(planItem).filter(Boolean).map(i => row(i, true)).join('')}</section>`; }).join('') +
+    `<section><a class="btn" href="${wa(SALON.whatsapp, `Hello We Care Salon, ${f.name} ke liye taiyar hona hai. Kab ka time khali hai?`)}" ${ext}>${esc(f.name)} ka time puchein</a></section>`;
 }
 function bridal() {
   view.innerHTML = tabHead('Bridal Packages', 'bridal') + `<section class="list">${brideTile()}${BRIDALS.map((p, n) => packCard(p, ['g3','g2','g5'][n])).join('')}<a class="btn line" href="#cat-makeup">Bridal, engagement and party makeup rates</a></section>`;
@@ -599,8 +599,7 @@ async function submitBooking(form) {
       : `Threading Pass visit (FREE): Eyebrows, Forehead, Upper Lip, Full Face - ${mine ? 'Pass ID ' + mine.id : 'pass pehle se hai, mobile number se check karein'}`});
   const ref = referralFor(b);
   if (ref) { b.ref = ref; b.services += `\nReferral: ${refLabel(ref)} ke kehne par`; }
-  const bday = birthdayFor(b);
-  if (bday) { b.bday = bday; b.services += '\n' + birthdayNote(); }
+  for (const s of specialsFor(b)) { b[s.field] = s.year; b.services += '\n' + specialNote(s.kind); }
   if (SALON.apiUrl) {
     const go = $('#go'), label = go.textContent;
     go.disabled = true; go.textContent = 'Sending…';
@@ -785,7 +784,7 @@ function account() {
       ${field('phone', 'Mobile number', profile.phone, 'type="tel" inputmode="numeric" maxlength="16"')}
       ${field('address', 'Address', profile.address, 'autocomplete="street-address"')}
       <button class="btn" type="submit">Save details</button></form>
-    ${BIRTHDAY.on ? `<section><a class="reftile bday" href="#birthday"><i>${li('cake')}</i><span><b>${birthday() ? `Birthday: ${birthdayName(birthday())}` : 'Apna birthday bataayein'}</b><small>Birthday wale hafte mein khaas wish</small></span><em>›</em></a></section>` : ''}
+    ${SPECIAL.on ? `<section><a class="reftile bday" href="#calendar"><i>${li('calendar')}</i><span><b>Mera Calendar</b><small>${special('birthday') ? `Birthday: ${dayName(special('birthday'))}` : 'Birthday, anniversary aur tyohaar'}</small></span><em>›</em></a></section>` : ''}
     ${spinCard()}
     ${pariCard()}
     <section><h2>Sound</h2><div class="card"><button type="button" class="btn line" data-sound="long">${soundLabel(true)}</button></div></section>
@@ -815,7 +814,7 @@ function privacy() {
     ...(WHEEL.on ? ['Lucky spin ek hi baar milta hai. Isliye uska record “data hatayein” ke baad bhi is phone mein rehta hai.'] : []),
     'Glow Challenge ki progress sirf isi phone mein rehti hai.',
     'Dulhan Countdown ki date aur care reminder sirf isi phone mein rehte hain.',
-    ...(BIRTHDAY.on ? ['Birthday mein sirf din aur mahina save hota hai, isi phone mein. Birthday wale hafte ki booking ke saath salon ko jaata hai.'] : []),
+    ...(SPECIAL.on ? ['Birthday aur anniversary ka sirf din aur mahina save hota hai, isi phone mein. Us hafte ki booking ke saath, ya aap “Salon ko apni date bhejein” dabayein, tabhi salon ko jaata hai.'] : []),
     ...(REFER.on ? ['Dost bulaane wale link mein aapka pehla naam aur number ke aakhri 4 ank jaate hain.', 'Kisi ke link se aane par unka naam aapki booking ke saath salon ko jaata hai.'] : []),
     'App mein koi ads ya tracking nahi, aur aapki jaankari bechi nahi jaati.',
     'App GitHub Pages par chalta hai, jo security ke liye visitor ka IP address record kar sakta hai.',
@@ -980,7 +979,7 @@ ${won ? `<small class="won">Lucky spin: ${esc(won.label)} · ${esc(won.code)}</s
 function ownerView() {
   const head = bar('Owner Panel', '#account');
   if (!SALON.apiUrl) {
-    view.innerHTML = head + `<section><div class="card"><h3>Booking par zor ki ghanti (abhi)</h3><p>Har booking salon ke WhatsApp par <b>NAYI BOOKING</b> likh kar aati hai. Salon ke phone mein WhatsApp → Settings → Notifications → Notification tone mein ek lambi ringtone chun lein. Dhyan rahe, wo har WhatsApp message par bajegi.</p></div><div class="card"><h3>Pehle Google Sheet jodni hogi</h3><p>Is panel mein bookings aur client ki details aapki apni free Google Sheet se aati hain. Sheet judne tak bookings aapke WhatsApp par aati rahengi.</p><a class="btn" href="sheet-setup.html">Sheet jodne ke steps</a></div><div class="card alarmcard"><b>${li('bell')}Booking alarm</b><p class="note">Sheet judne ke baad yahan alarm chalu hoga: nayi booking aate hi ghanti bajegi. Awaaz abhi sun sakti hain.</p><button type="button" class="btn line" data-alarmtest>Alarm ki awaaz sunein</button></div></section>`;
+    view.innerHTML = head + `<section><div class="card"><h3>Booking par zor ki ghanti (abhi)</h3><p>Har booking salon ke WhatsApp par <b>NAYI BOOKING</b> likh kar aati hai. Salon ke phone mein WhatsApp → Settings → Notifications → Notification tone mein ek lambi ringtone chun lein. Dhyan rahe, wo har WhatsApp message par bajegi.</p></div><div class="card"><h3>Pehle Google Sheet jodni hogi</h3><p>Is panel mein bookings aur client ki details aapki apni free Google Sheet se aati hain. Sheet judne tak bookings aapke WhatsApp par aati rahengi.</p><a class="btn" href="sheet-setup.html">Sheet jodne ke steps</a></div><div class="card alarmcard"><b>${li('bell')}Booking alarm</b><p class="note">Sheet judne ke baad yahan alarm chalu hoga: nayi booking aate hi ghanti bajegi. Awaaz abhi sun sakti hain.</p><button type="button" class="btn line" data-alarmtest>Alarm ki awaaz sunein</button></div>${wishCard()}${previewCard()}</section>`;
     return;
   }
   if (!pw) {
@@ -1000,6 +999,8 @@ function ownerView() {
     body = chips(['New','Today','Upcoming','All'], owner.filter, 'filter') + (list.map(ownerCard).join('') || '<p class="empty">Nothing here.</p>');
   } else if (owner.tab === 'Clients') {
     body = `<div class="card">${field('cq', 'Search by name or number', owner.q, 'id="cq"')}</div><div id="clients">${clientCards()}</div>`;
+  } else if (owner.tab === 'Khaas din') {
+    body = ownerSpecial(owner.data);
   } else if (owner.tab === 'Reviews') {
     body = (owner.data.reviews || []).map(r => `<article class="card review"><div class="top"><b>${esc(r.name)}</b><span class="gold">${starText(r.rating)}</span></div>
       <small>${[r.phone, niceDate(r.date), r.tags].filter(Boolean).map(esc).join(' · ')}</small>${r.text ? `<p>${esc(r.text)}</p>` : ''}
@@ -1017,7 +1018,7 @@ function ownerView() {
   const okbox = given ? `<div class="card okbox"><b>✓ ${esc(given.name)}: ${esc(when(given))}</b><p class="note">Slot save ho gaya. Ab client ko batayein.</p><a class="btn" href="${wa('91' + String(given.phone).replace(/\D/g, ''), ownerText(given))}" ${ext}>Send confirmation on WhatsApp</a></div>` : '';
   const alarmCard = `<div class="card alarmcard ${alarm.on ? 'on' : ''}"><b>${li('bell')}Booking alarm ${alarm.on ? 'CHALU hai' : 'band hai'}</b><p class="note">${alarm.on ? 'Nayi booking aate hi ghanti bajegi. Is phone par app khuli rakhein, charger laga rahe to behtar.' : 'Chalu karein: nayi booking aate hi is phone par zor se ghanti bajegi.'}</p><button type="button" class="btn ${alarm.on ? 'line' : ''}" data-alarm="${alarm.on ? '' : '1'}">${alarm.on ? 'Alarm band karein' : 'Alarm chalu karein'}</button></div>`;
   view.innerHTML = head + `<section>${alarmCard}<div class="stats">${stats.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div></section>
-    <section>${chips(['Bookings','Clients','Reviews','Offers','Rates','Walk-in'], owner.tab, 'tab', 'wrap')}${okbox}${body}<div class="acts"><button type="button" data-refresh>Refresh</button><button type="button" data-logout>Log out</button></div></section>`;
+    <section>${chips(['Bookings','Clients','Khaas din','Reviews','Offers','Rates','Walk-in'], owner.tab, 'tab', 'wrap')}${okbox}${body}<div class="acts"><button type="button" data-refresh>Refresh</button><button type="button" data-logout>Log out</button></div></section>`;
 }
 
 /* ---------- Welcome card, shown once on each phone ---------- */
@@ -1041,10 +1042,10 @@ function closeWelcome(button) {
 
 /* ---------- Routing and events ---------- */
 const route = () => location.hash.slice(1) || 'home';
-const VIEWS = {home, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, treatments:treatmentsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy, glow:glowView, quiz:quizView, refer:referView, dulhan:brideView, festive:festiveView, birthday:birthdayView};
+const VIEWS = {home, calendar:calendarView, birthday:calendarView, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, treatments:treatmentsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy, glow:glowView, quiz:quizView, refer:referView, dulhan:brideView, festive:festiveView};
 function chrome() {
   const h = route();
-  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','spin-demo','pay','glow','quiz','refer','dulhan','festive','birthday'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
+  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','spin-demo','pay','glow','quiz','refer','dulhan','festive','calendar','birthday'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + section));
   const cartbar = $('#cartbar'), n = count();
   cartbar.hidden = !n || h.startsWith('pay') || h.startsWith('pass') || ['cart','book','done','admin','account','privacy','reviews','spin-demo'].includes(h);
@@ -1058,7 +1059,10 @@ function render() {
   const h = route(), was = $('.tabs')?.scrollLeft || 0;
   $('#zoom')?.remove();   // the phone's Back button must not leave a photo covering the page
   $('#sheet')?.remove();
+  $('#festpop')?.remove();
+  $('.shower')?.remove();
   clearInterval(typing);
+  festDress();
   if (h.startsWith('cat-')) category(h.slice(4)); else if (h === 'pay' || h.startsWith('pay-')) payView(h.slice(4)); else (VIEWS[h] || home)();
   chrome();
   const strip = $('.tabs'), on = strip?.querySelector('.on');
@@ -1075,6 +1079,8 @@ function render() {
   spinFab();
   if (h === 'bookings') refreshStatus();
   if (h === 'admin') refreshOwner();
+  // a look being tried out greets the same way the real one will
+  if (festFresh && h === 'home') { festFresh = false; festSplash(); }
 }
 // Back (the phone's button or the arrow on top) returns to the same spot; new pages start at the top
 const spots = {};
@@ -1229,7 +1235,12 @@ document.addEventListener('submit', async e => {
   else if (form.id === 'jf') submitJoin(form);
   else if (form.id === 'mf') submitReferral(values);
   else if (form.id === 'wed') submitWedding(values);
-  else if (form.id === 'bdf') submitBirthday(values);
+  else if (form.id === 'bdf' || form.id === 'anf') saveSpecial(form.id === 'bdf' ? 'birthday' : 'anniversary', Number(values.d), Number(values.m));
+  else if (form.id === 'gf') {
+    button.disabled = true;
+    if (!await ownerAction('gifts', {gifts:values}, 'Save ho gaya')) button.disabled = false;
+    else store.set('gifts', values);
+  }
   else if (form.id === 'hf') { const q = values.q.trim(); if (q) { form.reset(); ask(q); } }
   else if (form.id === 'pf') {
     if (values.phone.trim() && !/^[6-9]\d{9}$/.test(values.phone.replace(/\D/g, '').slice(-10))) { form.elements.phone.focus(); return toast('10 ank ka sahi mobile number likhein'); }
@@ -1271,13 +1282,15 @@ showNet();
 captureRef();
 render();
 if (spinOnOpen()) startSpin(); else if (route() !== 'spin-demo') welcome();
-birthdayParty();
+// one greeting at a time: the client's own day comes before a festival
+if (!specialParty() && route() === 'home' && !festSplash() && !$('#spinbox') && !$('#welcome')) festShower();
 refreshStatus();
 if (SALON.apiUrl) api().then(r => {
   offers = r.offers || [];
   reviews = [...(r.reviews || []), ...REVIEWS];
   let repriced = false;
   if (r.rates) { store.set('rates', r.rates); repriced = applyRates(r.rates); }
+  if (r.gifts) store.set('gifts', r.gifts);
   const h = route();
   if (h === 'reviews') { const list = $('#rlist'); if (list) list.innerHTML = reviewList(); }
   // pages with typed text (search, booking form) are left alone; they use the new price when sent
@@ -1289,7 +1302,7 @@ if (SALON.apiUrl) api().then(r => {
 if ('serviceWorker' in navigator && window.top === window.self && location.protocol === 'https:') {
   const sw = navigator.serviceWorker, hadVersion = Boolean(sw.controller);   // none on the very first visit
   let stale = false;
-  const apply = () => { if (stale && !spinning && !alarm.on && !$('#sheet') && !['book','pass-new','pass-visit','help','account','reviews','admin','quiz','refer','dulhan','birthday'].includes(route())) location.reload(); };
+  const apply = () => { if (stale && !spinning && !alarm.on && !$('#sheet') && !['book','pass-new','pass-visit','help','account','reviews','admin','quiz','refer','dulhan','calendar','birthday'].includes(route())) location.reload(); };
   sw.addEventListener('controllerchange', () => { if (hadVersion) { stale = true; if (document.hidden) apply(); } });
   sw.register('sw.js').then(reg => document.addEventListener('visibilitychange', () => {
     if (document.hidden) apply(); else reg.update().catch(() => {});

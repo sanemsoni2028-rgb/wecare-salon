@@ -14,6 +14,7 @@
  * Baad mein code badlein to: Deploy > Manage deployments > pencil > Version: New version > Deploy
  * PASSWORD BADALNA: sheet ke "Password" tab mein likh dein (8 ya zyada akshar, sirf number nahi).
  * RATE BADALNA: app mein Account > Owner login > Rates > "Rate list sheet mein bhejein".
+ * BIRTHDAY/ANNIVERSARY GIFT: app mein Account > Owner login > Khaas din.
  * Phir sheet ke "Rates" tab mein sirf Price wala column badlein. App apne aap naya rate dikhata hai.
  */
 const TZ = 'Asia/Kolkata';
@@ -24,6 +25,9 @@ const RATE_HEAD = ['ID (mat badlein)', 'Category', 'Service', 'Price (yahan badl
 const REVIEW_HEAD = ['ID', 'Date', 'Name', 'Phone', 'Stars', 'Service', 'Review', 'Client ki ijazat', 'App mein dikhayein (yes)'];
 const SPIN_HEAD = ['Code', 'Date', 'Name', 'Phone', 'Prize', 'Offer'];
 const PASS_HEAD = ['Owner password (badalna ho to neeche likhein)'];
+const GIFT_HEAD = ['Khaas din (mat badlein)', 'Gift (yahan likhein)'];
+const DATE_HEAD = ['Phone', 'Name', 'Birthday (mahina-din)', 'Anniversary (mahina-din)', 'Updated'];
+const GIFT_KINDS = ['birthday', 'anniversary'];
 
 // Run once by the owner: makes the sheet, its tabs and a password nobody else knows.
 function setup() {
@@ -31,6 +35,8 @@ function setup() {
   sheet_('Offers', OFFER_HEAD);
   sheet_('Reviews', REVIEW_HEAD);
   sheet_('Spins', SPIN_HEAD);
+  sheet_('Gifts', GIFT_HEAD);
+  sheet_('Dates', DATE_HEAD);
   const sh = sheet_('Password', PASS_HEAD);
   if (!password_()) write_(sh, 2, ['wc' + Utilities.getUuid().replace(/-/g, '').slice(0, 6)]);
   const ss = ss_();
@@ -59,7 +65,7 @@ function password_() {
 
 function doGet() {
   const ready = Boolean(PropertiesService.getScriptProperties().getProperty('READY'));   // has setup been run?
-  return json_({ok: true, ready: ready, offers: offers_(), rates: rates_(), reviews: reviews_()});
+  return json_({ok: true, ready: ready, offers: offers_(), rates: rates_(), reviews: reviews_(), gifts: gifts_()});
 }
 
 function doPost(e) {
@@ -73,6 +79,7 @@ function doPost(e) {
     if (d.action === 'cancel') return json_(cancel_(d));
     if (d.action === 'review') return json_(review_(d));
     if (d.action === 'spin') return json_(spin_(d));
+    if (d.action === 'dates') return json_(dates_(d));
     if (d.action === 'admin') return json_(admin_(d));
     return json_({ok: false, error: 'Unknown request'});
   } finally {
@@ -179,7 +186,7 @@ function admin_(d) {
       id: r[0], status: r[3], name: r[4], phone: r[5], mode: r[6], address: r[7],
       date: r[8], time: r[9], services: r[10], total: Number(r[11]) || 0, note: r[12]
     }));
-    return {ok: true, bookings: bookings, offers: offers_(), reviews: allReviews_(), spins: spins_()};
+    return {ok: true, bookings: bookings, offers: offers_(), reviews: allReviews_(), spins: spins_(), gifts: gifts_(), dates: allDates_()};
   }
   if (d.op === 'status') {
     const sh = sheet_('Bookings', HEAD);
@@ -215,6 +222,7 @@ function admin_(d) {
     return {ok: true};
   }
   if (d.op === 'rates') return addRates_(d.list);
+  if (d.op === 'gifts') return saveGifts_(d.gifts || {});
   if (d.op === 'delOffer') {
     const sh = sheet_('Offers', OFFER_HEAD);
     const i = rows_(sh).findIndex(r => r[0] === d.id);
@@ -309,6 +317,41 @@ function spin_(d) {
 
 function spins_() {
   return rows_(sheet_('Spins', SPIN_HEAD)).map(r => ({code: r[0], date: r[1], name: r[2], phone: r[3], label: r[5]}));
+}
+
+// The owner's own words for what a client gets on a birthday or an anniversary. Blank until the owner writes it.
+function gifts_() {
+  const sh = ss_().getSheetByName('Gifts');
+  const out = {birthday: '', anniversary: ''};
+  if (!sh) return out;
+  rows_(sh).forEach(r => { if (GIFT_KINDS.indexOf(r[0]) >= 0) out[r[0]] = String(r[1] || ''); });
+  return out;
+}
+
+function saveGifts_(gifts) {
+  const sh = sheet_('Gifts', GIFT_HEAD);
+  GIFT_KINDS.forEach(kind => {
+    const i = rows_(sh).findIndex(r => r[0] === kind);
+    write_(sh, i < 0 ? sh.getLastRow() + 1 : i + 2, [kind, clean_(gifts[kind], 80)]);
+  });
+  return {ok: true};
+}
+
+// A client sends their own dates (day and month only). One row for each mobile number.
+function dates_(d) {
+  const phone = phone_(d.phone), name = clean_(d.name, 60);
+  const day = v => /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(v) ? v : '';
+  const birthday = day(d.birthday), anniversary = day(d.anniversary);
+  if (!phone || !name || (!birthday && !anniversary)) return {ok: false, error: 'Please check your name, mobile number and dates.'};
+  if (!allow_('dates', 60)) return {ok: false, error: 'Too many requests right now. Please try later.'};
+  const sh = sheet_('Dates', DATE_HEAD);
+  const i = rows_(sh).findIndex(r => r[0] === phone);
+  write_(sh, i < 0 ? sh.getLastRow() + 1 : i + 2, [phone, name, birthday, anniversary, today_()]);
+  return {ok: true};
+}
+
+function allDates_() {
+  return rows_(sheet_('Dates', DATE_HEAD)).map(r => ({phone: r[0], name: r[1], birthday: r[2], anniversary: r[3]}));
 }
 
 function offers_() {

@@ -78,99 +78,6 @@ function submitWedding(values) {
   play('chime');
 }
 
-/* ---------- Birthday: a wish in the birthday week, and the salon's gift if it has one (BIRTHDAY in data.js) ---------- */
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const monthDays = m => [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
-
-function birthday() {
-  const b = store.get('birthday', null);
-  return BIRTHDAY.on && b && b.m >= 1 && b.m <= 12 && b.d >= 1 && b.d <= monthDays(b.m) ? b : null;
-}
-const birthdayName = b => `${b.d} ${MONTHS[b.m - 1]}`;
-function birthdayIn(year, b) {
-  const d = b.m === 2 && b.d === 29 && new Date(Date.UTC(year, 1, 29)).getUTCMonth() !== 1 ? 28 : b.d;   // 29 February in an ordinary year
-  return `${year}-${String(b.m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-}
-// the birthday closest to a date; 'away' is how many days after that date it falls (negative: just gone)
-function birthdayNear(date) {
-  const b = birthday();
-  if (!b) return null;
-  const year = Number(date.slice(0, 4));
-  const near = [year - 1, year, year + 1].map(y => ({date:birthdayIn(y, b), away:daysBetween(date, birthdayIn(y, b))})).sort((x, y) => Math.abs(x.away) - Math.abs(y.away))[0];
-  return {...near, inWeek:near.away <= BIRTHDAY.before && near.away >= -BIRTHDAY.after};
-}
-const firstName = () => profile.name.trim().split(' ')[0];
-
-function birthdayTile() {
-  if (!BIRTHDAY.on) return '';
-  const b = birthday();
-  return `<a class="ptile bday" href="#birthday"><i>${li('cake')}</i><b>Birthday</b><small>${!b ? 'Date bataayein ›' : birthdayNear(nowIST().date).away === 0 ? 'Aaj hai! ›' : birthdayName(b) + ' ›'}</small></a>`;
-}
-
-// on Home, during the birthday week
-function birthdayCard() {
-  const n = birthdayNear(nowIST().date);
-  if (!n?.inWeek) return '';
-  const title = n.away === 0 ? 'Happy Birthday!' : n.away > 0 ? 'Aapka birthday aa raha hai!' : 'Belated Happy Birthday!';
-  return `<section><a class="bdaycard" href="#birthday"><i>${li('cake')}</i><span><b>${title}</b><small>${BIRTHDAY.gift ? `Aapka gift: ${esc(BIRTHDAY.gift)}` : 'Birthday look book karein'}</small></span><em>›</em></a></section>`;
-}
-
-// a yearly note in the phone's calendar, five days before the birthday
-function birthdayReminder(b) {
-  const today = nowIST().date, year = Number(today.slice(0, 4));
-  const date = [year, year + 1, year + 2].map(y => addDays(birthdayIn(y, b), -5)).find(d => d > today);
-  return calendarNote(date, 'We Care: birthday look book karein', 'Birthday aa raha hai: ' + APP_URL + '#birthday') + '&recur=' + encodeURIComponent('RRULE:FREQ=YEARLY');
-}
-
-function birthdayView() {
-  if (!BIRTHDAY.on) return home();
-  const b = birthday(), n = b && birthdayNear(nowIST().date), name = firstName();
-  const title = !b ? 'Aapka birthday kab hai?' : !n.inWeek ? `Birthday: ${birthdayName(b)}`
-    : n.away === 0 ? `Happy Birthday${name ? ' ' + esc(name) : ''}!` : n.away > 0 ? 'Aapka birthday aa raha hai!' : 'Belated Happy Birthday!';
-  const ask = `Hello We Care Salon, mera birthday ${b ? birthdayName(b) : ''} ko hai. ${BIRTHDAY.gift ? `Birthday gift (${BIRTHDAY.gift}) ke saath` : 'Birthday look ke liye'} time chahiye.`;
-  view.innerHTML = bar('Birthday', '#home') + `<section><div class="card bdayhero"><i>${li('cake')}</i><h2>${title}</h2>
-      <p>${BIRTHDAY.gift ? `Birthday wale hafte mein aapka gift: <b>${esc(BIRTHDAY.gift)}</b>` : !b ? 'Date bataiye, birthday wale hafte mein app aapko wish karega.'
-        : n.inWeek ? 'We Care ki taraf se dher saari shubhkaamnayein!' : 'Birthday wale hafte mein app aapko wish karega.'}</p></div></section>` +
-    (n?.inWeek ? `<section><a class="btn" href="${wa(SALON.whatsapp, ask)}" ${ext}>${BIRTHDAY.gift ? 'Gift ke saath time puchein' : 'Birthday look ka time puchein'}</a><a class="btn line" href="#cat-makeup">Party makeup dekhein</a></section>` : '') +
-    `<section><form id="bdf" class="card"><h3>${b ? 'Date badlein' : 'Din aur mahina chunein'}</h3>
-        <div class="bdrow"><select name="d" required aria-label="Din"><option value="">Din</option>${Array.from({length:31}, (_, i) => `<option${b?.d === i + 1 ? ' selected' : ''}>${i + 1}</option>`).join('')}</select>
-        <select name="m" required aria-label="Mahina"><option value="">Mahina</option>${MONTHS.map((m, i) => `<option value="${i + 1}"${b?.m === i + 1 ? ' selected' : ''}>${m}</option>`).join('')}</select></div>
-        <button class="btn" type="submit">Save karein</button></form>
-      ${b ? `<a class="btn line" href="${birthdayReminder(b)}" ${ext}>${li('bell')} Har saal yaad dilayein</a><button type="button" class="linkbtn" data-bdayclear>Birthday hatayein</button>` : ''}
-      <p class="note">Saal nahi poochte, sirf din aur mahina. Birthday wale hafte mein booking karne par salon ko bhi pata chalta hai.${BIRTHDAY.gift ? ' Gift saal mein ek baar.' : ''}</p></section>`;
-}
-
-function submitBirthday(values) {
-  const d = Number(values.d), m = Number(values.m);
-  if (!(m >= 1 && m <= 12 && d >= 1 && d <= monthDays(m))) return toast('Sahi din aur mahina chunein');
-  store.set('birthday', {d, m});
-  birthdayView();
-  window.scrollTo(0, 0);
-  if (birthdayNear(nowIST().date).away === 0) return birthdayParty();
-  FX.confetti();
-  play('chime');
-  toast('Birthday save ho gaya');
-}
-
-// on the day itself, once, as the app opens
-function birthdayParty() {
-  const n = birthdayNear(nowIST().date);
-  if (!n || n.away !== 0 || store.get('bdayparty', '') === n.date) return;
-  store.set('bdayparty', n.date);
-  FX.ribbon('HAPPY BIRTHDAY', firstName() || 'We Care ki taraf se');
-  FX.poppers();
-  play('party');
-}
-
-// a booking inside the birthday week tells the salon; the year is returned so that one birthday is claimed once
-function birthdayFor(b) {
-  const n = birthdayNear(b.date);
-  if (!n?.inWeek || b.pass) return '';
-  const year = n.date.slice(0, 4);
-  return bookings.some(x => x.bday === year && x.status !== 'Cancelled') ? '' : year;
-}
-const birthdayNote = () => `Birthday wala hafta (birthday ${birthdayName(birthday())})${BIRTHDAY.gift ? `. Birthday gift: ${BIRTHDAY.gift}` : ''}`;
-
 /* ---------- Care reminders: what was booked before and may be due again ---------- */
 const careSkip = /Membership|^Hair Wash/;
 const careItem = id => { const i = ITEMS[id]; return i && CARE_CYCLE[i.cat] && !careSkip.test(i.label) ? i : null; };
@@ -208,12 +115,10 @@ function careReminder(b) {
 }
 
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-wedtick],[data-wedclear],[data-careadd],[data-caresnooze],[data-bdayclear]');
+  const el = e.target.closest('[data-wedtick],[data-wedclear],[data-careadd],[data-caresnooze]');
   if (!el) return;
   const d = el.dataset;
-  if (d.bdayclear !== undefined) {
-    if (confirmTap(el)) { store.set('birthday', null); birthdayView(); window.scrollTo(0, 0); }
-  } else if (d.wedtick) {
+  if (d.wedtick) {
     const w = wedding();
     if (!w) return;
     const on = !w.done.includes(d.wedtick), at = el.getBoundingClientRect();

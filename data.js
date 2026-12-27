@@ -79,18 +79,49 @@ const BRIDE_PLAN = [
 // "Care ka time ho gaya?" yaad dilana: pichhli booking ke kitne din baad. Yeh bhi aam salah hai, salon badal sakta hai.
 const CARE_CYCLE = {'Threading':21, 'Face Waxing':25, 'Body Waxing':28, 'Bleach':30, 'D-Tan Pack':30, 'Clean-up':30, 'Facials & Masks':30,
   'Hair Cut & Spa':35, 'Hair Colour':35, 'Manicure & Pedicure':25, 'Body Massage & Polishing':30};
-// New Year banner: 'from' se 'till' tak hi dikhta hai, phir apne aap hat jata hai. on: false se turant band.
-// Isme koi discount nahi likha hai. Salon koi offer de to 'sub' mein likhein.
-const FESTIVE = {on:true, from:'2026-12-20', till:'2027-01-01', chip:'New Year 2027', title:'Party look ke liye taiyar?', sub:'Makeup, hair aur nails ka time pehle se lein',
-  groups:[
-    ['Party makeup', [['Makeup', 'Junior Artist · Party Makeup'], ['Makeup', 'Senior Makeup Artist · Party Makeup'], ['Makeup', 'HD Makeup · Party Makeup']]],
-    ['Baal', [['Hair Cut & Spa', 'Hair Cut with Wash'], ['Hair Cut & Spa', 'Regular · Hair Spa'], ['Hair Colour', 'Root Touch-up · L’Oréal']]],
-    ['Chehre par glow', [['Advanced Skin Treatments', 'Hydra Facial – Basic'], ['Facials & Masks', 'O3 Shine & Glow']]],
-    ['Haath aur pair', [['Manicure & Pedicure', 'Regular (Mani)'], ['Manicure & Pedicure', 'Regular (Pedi)']]]
-  ]};
-// Birthday: 'gift' khaali ho to app sirf wish karta hai. Salon ki haan ke baad gift likhein, jaise 'Free head massage'.
-// Birthday wala hafta = 'before' din pehle se 'after' din baad tak. on: false se poora feature band.
-const BIRTHDAY = {on: true, gift: '', before: 3, after: 3};
+// Tyohaar ki sajawat: 'from' se 'till' tak app apne aap us tyohaar ke rang mein aa jata hai aur wish dikhata hai.
+// 'day' = tyohaar ki date. Har saal badalne wali dates India ki 2027 holiday list se hain (Teej, Navratri panchang se);
+// Eid chaand par hai. 2028 ki dates yahan jodni hongi. Isme koi discount nahi likha hai. FEST_ON=false se sajawat band.
+const FEST_ON = true;
+// tyohaar wale page par dikhne wali services, sab rate list se
+const FEST_SETS = {
+  makeup:['Party makeup', [['Makeup', 'Junior Artist · Party Makeup'], ['Makeup', 'Senior Makeup Artist · Party Makeup'], ['Makeup', 'HD Makeup · Party Makeup']]],
+  hair:['Baal', [['Hair Cut & Spa', 'Hair Cut with Wash'], ['Hair Cut & Spa', 'Regular · Hair Spa'], ['Hair Colour', 'Root Touch-up · L’Oréal']]],
+  face:['Chehre par glow', [['Advanced Skin Treatments', 'Hydra Facial – Basic'], ['Facials & Masks', 'O3 Shine & Glow']]],
+  hands:['Haath aur pair', [['Manicure & Pedicure', 'Regular (Mani)'], ['Manicure & Pedicure', 'Regular (Pedi)']]],
+  color:['Rang khelne ke baad', [['D-Tan Pack', 'Face (O3)'], ['Clean-up', 'Regular'], ['Hair Cut & Spa', 'Hair Wash with Deep Conditioning'], ['Hair Cut & Spa', 'Regular · Hair Spa']]],
+  relax:['Aaram ke liye', [['Body Massage & Polishing', 'Oil Body Massage'], ['Body Massage & Polishing', 'Body Polishing · Regular']]]
+};
+const FESTS = [
+  {key:'christmas', name:'Christmas', day:'2026-12-25', from:'2026-12-20', till:'2026-12-25', wish:'Merry Christmas!', line:'Khushiyon bhara din ho.', sets:['makeup', 'hair', 'hands']},
+  {key:'newyear', name:'New Year', day:'2027-01-01', from:'2026-12-20', till:'2027-01-02', wish:'Happy New Year 2027!', line:'Naya saal aapke liye khushiyan, sehat aur glow laaye.',
+    title:'Party look ke liye taiyar?', sub:'Makeup, hair aur nails ka time pehle se lein', sets:['makeup', 'hair', 'face', 'hands']},
+  {key:'sankranti', name:'Makar Sankranti', day:'2027-01-14', from:'2027-01-12', till:'2027-01-14', wish:'Happy Makar Sankranti!', line:'Til-gud si mithaas aur patang si udaan ho.', sets:['face', 'hair']},
+  {key:'republic', name:'Republic Day', day:'2027-01-26', from:'2027-01-25', till:'2027-01-26', wish:'Happy Republic Day!', line:'Jai Hind!', sets:[]},
+  {key:'basant', name:'Basant Panchami', day:'2027-02-11', from:'2027-02-10', till:'2027-02-11', wish:'Happy Basant Panchami!', line:'Peele rang si khushiyan aapke ghar aayein.', sets:['face', 'hands']},
+  {key:'valentine', name:'Valentine’s Day', day:'2027-02-14', from:'2027-02-07', till:'2027-02-14', wish:'Happy Valentine’s Day!', line:'Khud se pyaar bhi zaroori hai.', sets:['makeup', 'face', 'hands']},
+  {key:'women', name:'Women’s Day', day:'2027-03-08', from:'2027-03-06', till:'2027-03-08', wish:'Happy Women’s Day!', line:'Aaj ka din aapke naam.', sets:['relax', 'face', 'hands']},
+  {key:'eid', name:'Eid', day:'2027-03-10', from:'2027-03-09', till:'2027-03-11', wish:'Eid Mubarak!', line:'Eid ki khushiyan aapke ghar aayein.', sets:['makeup', 'face', 'hands']},
+  {key:'holi', name:'Holi', day:'2027-03-23', from:'2027-03-18', till:'2027-03-23', wish:'Happy Holi!', line:'Rang khelein, skin aur baalon ka dhyaan bhi rakhein.', sets:['color', 'face']},
+  {key:'mother', name:'Mother’s Day', day:'2027-05-09', from:'2027-05-07', till:'2027-05-09', wish:'Happy Mother’s Day!', line:'Maa ke liye ek pyara sa din.', sets:['relax', 'face', 'hands']},
+  {key:'bakrid', name:'Eid al-Adha', day:'2027-05-17', from:'2027-05-15', till:'2027-05-17', wish:'Eid al-Adha Mubarak!', line:'Khushiyan aur barkat aapke saath hon.', sets:['face', 'hands']},
+  {key:'teej', name:'Hariyali Teej', day:'2027-08-04', from:'2027-08-01', till:'2027-08-04', wish:'Happy Hariyali Teej!', line:'Hariyali, jhoole aur solah shringaar ka tyohaar.', sets:['makeup', 'hands', 'face']},
+  {key:'freedom', name:'Independence Day', day:'2027-08-15', from:'2027-08-13', till:'2027-08-15', wish:'Happy Independence Day!', line:'Jai Hind!', sets:[]},
+  {key:'rakhi', name:'Raksha Bandhan', day:'2027-08-17', from:'2027-08-09', till:'2027-08-17', wish:'Happy Raksha Bandhan!', line:'Bhai-behen ke pyaar ka tyohaar.', sets:['face', 'hands', 'hair']},
+  {key:'janmashtami', name:'Janmashtami', day:'2027-08-25', from:'2027-08-23', till:'2027-08-25', wish:'Happy Janmashtami!', line:'Jai Shri Krishna!', sets:['face', 'hands']},
+  {key:'ganesh', name:'Ganesh Chaturthi', day:'2027-09-04', from:'2027-09-02', till:'2027-09-04', wish:'Happy Ganesh Chaturthi!', line:'Ganpati Bappa Morya!', sets:['face', 'hands']},
+  {key:'navratri', name:'Navratri', day:'2027-09-30', from:'2027-09-29', till:'2027-10-08', wish:'Shubh Navratri!', line:'Nau din aapke liye mangalmay hon.', sets:['makeup', 'face', 'hands']},
+  {key:'dussehra', name:'Dussehra', day:'2027-10-09', from:'2027-10-09', till:'2027-10-10', wish:'Happy Dussehra!', line:'Achchhai ki jeet ho, khushiyan aapke saath rahein.', sets:['face', 'hair']},
+  {key:'karwa', name:'Karwa Chauth', day:'2027-10-18', from:'2027-10-12', till:'2027-10-18', wish:'Happy Karwa Chauth!', line:'Aapka solah shringaar khil uthe.', sets:['makeup', 'hands', 'face', 'hair']},
+  {key:'diwali', name:'Diwali', day:'2027-10-29', from:'2027-10-22', till:'2027-10-31', wish:'Shubh Deepawali!', line:'Diyon si roshni aapke ghar aur chehre par rahe.', sets:['face', 'makeup', 'hair', 'hands']},
+  {key:'christmas', name:'Christmas', day:'2027-12-25', from:'2027-12-20', till:'2027-12-25', wish:'Merry Christmas!', line:'Khushiyon bhara din ho.', sets:['makeup', 'hair', 'hands']},
+  {key:'newyear', name:'New Year', day:'2028-01-01', from:'2027-12-26', till:'2028-01-02', wish:'Happy New Year 2028!', line:'Naya saal aapke liye khushiyan, sehat aur glow laaye.',
+    title:'Party look ke liye taiyar?', sub:'Makeup, hair aur nails ka time pehle se lein', sets:['makeup', 'hair', 'face', 'hands']}
+];
+// Mera Calendar: birthday aur anniversary. 'gift' khaali ho to app “salon ki taraf se ek special service” likhta hai.
+// Owner jo batayein wahi yahan likhein; Google Sheet judne ke baad owner app se khud likh sakte hain.
+// Khaas hafta = 'before' din pehle se 'after' din baad tak. on: false se calendar band.
+const SPECIAL = {on: true, gift: {birthday: '', anniversary: ''}, before: 3, after: 3};
 const PASS = {on: true, months: 12, item: 'threading-1-year-membership-full-face-threading-one-time',
   includes: ['आइब्रो', 'फ़ोरहेड (माथा)', 'अपर लिप', 'फुल फेस थ्रेडिंग']};
 
