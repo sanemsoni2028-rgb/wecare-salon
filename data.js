@@ -57,10 +57,10 @@ const LIKED = [
 // 7 din Glow Challenge poora karne ka inaam. Salon ki haan ke baad hi likhein, jaise 'Eyebrow threading free'.
 // Khali rahe to sirf "Glow Star" badge dikhta hai.
 const GLOW = {reward: ''};
-// Dost bulaayein (referral): 'need' naye dost, har ek ka bill 'min' se zyada ho, to 'reward' tak ki service free.
+// Dost bulaayein (referral): 'need' naye dost, har ek ka bill kam se kam 'min' ka ho, to 'reward' tak ki service free.
 // Salon ki haan ke saath rakhein. on: false se offer poori app se chhup jayega.
 const REFER = {on: true, need: 5, min: 500, reward: 1500};
-// Loyalty card (salon ke niyam): 'gift' gole salon ki taraf se pehle se bhare; har 'min' ya zyada ke bill par ek stamp; 'offAt' visit par 'off'% kam;
+// Loyalty card (salon ke niyam): 'gift' gole salon ki taraf se pehle se bhare; kam se kam 'min' ke bill par ek stamp; 'offAt' visit par 'off'% kam;
 // 'visits' poori hone par Facial ya Hair Spa ('worth' wali) free. on: false karein to card app se chhup jayega.
 // 'code' salon ke 4 ank wale stamp code ka chhupa roop (SHA-256) hai, code khud yahan nahi likha jata.
 const LOYALTY = {on: true, visits: 10, gift: 2, min: 500, offAt: 5, off: 10, worth: 1500,

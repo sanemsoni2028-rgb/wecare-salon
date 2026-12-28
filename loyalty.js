@@ -1,5 +1,5 @@
 'use strict';
-/* Loyalty card: one stamp for each visit with a bill of ₹500 or more. The salon stamps it on the client's own phone with
+/* Loyalty card: one stamp for each visit with a bill of at least ₹500. The salon stamps it on the client's own phone with
    its 4-digit code, and the card is kept on that phone. The numbers are in data.js (LOYALTY). */
 
 const loyalty = () => { const c = store.get('loyalty', null); return c && Array.isArray(c.stamps) ? c : {stamps:[], used:0}; };
@@ -16,7 +16,7 @@ const loyaltyRules = () => [
   `Free Facial: <b>VLCC ya Blossom Kochhar</b> (${inr(LOYALTY.worth)} wala), D-Tan ke saath.`,
   `Free Hair Spa: <b>Streax ya Matrix</b> (${inr(LOYALTY.worth)} wala).`,
   'Ye services badli nahi jayengi. Aapki jagah ghar ka koi member bhi le sakta hai.',
-  `Har visit par <b>${inr(LOYALTY.min)} ya zyada</b> ki service lena zaroori hai.`
+  `Har visit par <b>minimum ${inr(LOYALTY.min)}/-</b> ki service lena zaroori hai.`
 ];
 
 // the card itself, in the colours of the salon's sample, with Chiku on it
@@ -111,7 +111,7 @@ async function stampCard(form, undo) {
     if (!undo && !full) {
       amount = Number(form.elements.amount.value.replace(/[^\d]/g, ''));
       if (!amount) return stampError(form, 'Aaj ka bill likhein.');
-      if (amount < LOYALTY.min) return stampError(form, `Stamp ${inr(LOYALTY.min)} ya zyada ke bill par hi lagta hai.`);
+      if (amount < LOYALTY.min) return stampError(form, `Stamp ke liye bill minimum ${inr(LOYALTY.min)}/- ka hona chahiye.`);
       if (before.stamps.at(-1)?.date === today) return stampError(form, 'Aaj ka stamp lag chuka hai.');
     }
     if (!await codeOk(form)) return;

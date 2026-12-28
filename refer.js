@@ -24,7 +24,7 @@ function captureRef() {
 function referralFor(b) {
   const code = store.get('ref', '');
   if (!REFER.on || !REF_CODE.test(code) || b.pass === 'visit' || code === myRefCode()) return '';
-  return bookings.some(x => x.ref === code && x.status !== 'Cancelled' && x.total > REFER.min) ? '' : code;
+  return bookings.some(x => x.ref === code && x.status !== 'Cancelled' && x.total >= REFER.min) ? '' : code;
 }
 
 function invitedCard() {
@@ -34,15 +34,15 @@ function invitedCard() {
 }
 
 // poora offer ek line mein, jahan bhi dikhe
-const referLine = () => `Aap ${REFER.need} naye dost ko refer karein aur wo ${inr(REFER.min)} se zyada ki service lein, to aapko ${inr(REFER.reward)} tak ki service FREE.`;
+const referLine = () => `Aap ${REFER.need} naye dost ko refer karein aur wo minimum ${inr(REFER.min)}/- ki service lein, to aapko ${inr(REFER.reward)} tak ki service FREE.`;
 const referTile = () => REFER.on ? `<a class="reftile" href="#refer"><i>${li('gift')}</i><span><b>${REFER.need} dost bulaayein</b><small>${referLine()}</small></span><em>›</em></a>` : '';
 
 function referView() {
   if (!REFER.on) return home();
   const code = myRefCode();
-  const steps = [['Apna link bhejein', 'WhatsApp par apne doston ko'], ['Dost service lein', `Har dost ${inr(REFER.min)} se zyada ki service le`],
+  const steps = [['Apna link bhejein', 'WhatsApp par apne doston ko'], ['Dost service lein', `Har dost minimum ${inr(REFER.min)}/- ki service le`],
     [`${REFER.need} dost poore karein`, `${inr(REFER.reward)} tak ki ek service aapko free`]];
-  const terms = ['Dost naye client hon, yaani We Care mein pehli baar aayein.', `Har dost ka bill ${inr(REFER.min)} se zyada ho. Ek dost ek hi baar gina jaata hai.`,
+  const terms = ['Dost naye client hon, yaani We Care mein pehli baar aayein.', `Har dost ka bill minimum ${inr(REFER.min)}/- ho. Ek dost ek hi baar gina jaata hai.`,
     'Dost aapke link se book karein, ya salon mein aapka naam aur number batayein.', 'Ginti salon apne record se karta hai.'];
   view.innerHTML = bar('Dost bulaayein', '#home') + `
     <section><div class="card refhero"><i>${li('gift')}</i><h2>${REFER.need} dost bulaayein,<br>${inr(REFER.reward)} ki service FREE</h2><p>${referLine()}</p></div></section>

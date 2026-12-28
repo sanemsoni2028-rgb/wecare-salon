@@ -157,7 +157,7 @@ function helpReply(question) {
     link('Mera Calendar kholein', '#calendar');
   }
   if (REFER.on && is('refer')) {
-    say(`${REFER.need} dost bulaayein: har dost ${inr(REFER.min)} se zyada ki service le, to aapko ${inr(REFER.reward)} tak ki service free. Apna link yahan se bhejein.`);
+    say(`${REFER.need} dost bulaayein: har dost minimum ${inr(REFER.min)}/- ki service le, to aapko ${inr(REFER.reward)} tak ki service free. Apna link yahan se bhejein.`);
     link('Dost bulaayein', '#refer');
   }
   if (is('spin')) {
