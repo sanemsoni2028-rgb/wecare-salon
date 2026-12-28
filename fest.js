@@ -20,7 +20,9 @@ const SHAPES = {
   lantern:'<path fill="none" stroke="currentColor" stroke-width="1.5" d="M12 0v4"/><path d="M8 4h8l3 7-3 8H8l-3-8zM9 19h6v3H9z"/><path fill="#fff3b0" d="M10 7.5h4l1.200 4-1.2 4h-4l-1.200-4z"/>',
   feather:'<path fill="#14a39f" d="M12 1c6 3 7.5 9.5 4 14-1.5 2-4 2.5-4 2.500s-2.500-.5-4-2.5c-3.500-4.5-2-11 4-14z"/><ellipse cx="12" cy="9" rx="3.6" ry="4.6" fill="#ffd166"/><ellipse cx="12" cy="9.500" rx="2" ry="2.7" fill="#1e3a8a"/><path fill="none" stroke="#a7f3d0" stroke-width="1.2" d="M12 17.500V23"/>',
   rakhi:'<path fill="none" stroke="currentColor" stroke-width="1.8" d="M0 12h6M18 12h6"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="4" fill="#fff3b0"/><circle cx="12" cy="12" r="1.7" fill="#c2185b"/>',
-  balloon:'<path d="M12 1.5a7 7.500 0 017 7.500c0 4-3.8 7.500-7 7.500s-7-3.5-7-7.500a7 7.500 0 017-7.500z"/><path fill="none" stroke="#fff" d="M12 16.500c-2 2 2 3 0 6"/>'
+  balloon:'<path d="M12 1.5a7 7.500 0 017 7.500c0 4-3.8 7.500-7 7.500s-7-3.5-7-7.500a7 7.500 0 017-7.500z"/><path fill="none" stroke="#fff" d="M12 16.500c-2 2 2 3 0 6"/>',
+  petal:'<path d="M12 22C6 19 2 13 3.500 7.500C4.500 4 8 2.500 10.500 4c.6.4 1.100 1 1.500 1.600c.4-.6.9-1.200 1.500-1.600C16 2.500 19.500 4 20.500 7.500C22 13 18 19 12 22z"/><path fill="none" stroke="#ffffff73" stroke-width="1.400" stroke-linecap="round" d="M7.500 8c-.8 3 .4 6.500 3 9"/>',
+  streamer:'<path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M4 3c10 2-4 7 6 9s-4 7 6 9"/>'
 };
 const shape = (name, color) => `<svg class="shp" viewBox="0 0 24 24" aria-hidden="true" style="color:${color}">${SHAPES[name]}</svg>`;
 
@@ -50,7 +52,6 @@ const LOOKS = {
 };
 
 let festPreview = '';   // any festival's look can be tried ahead of time; it lasts until switched off or the app restarts
-let festFresh = false;
 function festNow(date = nowIST().date) {
   if (festPreview) return FESTS.find(f => f.key === festPreview) || null;
   return FEST_ON ? FESTS.find(f => date >= f.from && date <= f.till) || null : null;
@@ -74,7 +75,7 @@ function festStrip() {
   return `<a class="feststrip" href="#calendar">${garland(LOOKS[f.key])}<b>${esc(festWish(f))}</b></a>` +
     (festPreview ? `<button type="button" class="previewoff" data-previewoff>Yeh preview hai · band karein</button>` : '');
 }
-// three big shapes, for the wish card and the festival page
+// three big shapes, for the festival page
 const festArt = f => { const l = LOOKS[f.key]; return `<div class="festart">${[0, 1, 2].map(i => `<i${i === 1 ? ' class="big"' : ''}>${shape(l.fall[i % l.fall.length], l.inks[i % l.inks.length])}</i>`).join('')}</div>`; };
 
 // the colours of the whole app follow the festival
@@ -85,44 +86,24 @@ function festDress() {
   document.querySelector('meta[name="theme-color"]').content = l ? l.bg[0] : '#ffffff';
 }
 
-// a short fall of shapes; it never blocks a tap. Inside the wish card's backdrop it falls behind the card.
-function festShower(host = document.body) {
+// a short fall of shapes; it never blocks a tap
+function festShower(host = document.body, fall, inks, many = 22) {
   const f = festNow();
   if (!f || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const l = LOOKS[f.key], box = document.createElement('div');
+  const l = {fall:fall || LOOKS[f.key].fall, inks:inks || LOOKS[f.key].inks}, box = document.createElement('div');
   document.querySelector('.shower')?.remove();
   box.className = 'shower';
   box.setAttribute('aria-hidden', 'true');
-  box.innerHTML = Array.from({length:22}, (_, i) => `<i style="left:${(i * 4.4 + Math.random() * 4).toFixed(1)}%;--d:${(Math.random() * 2.4).toFixed(2)}s;--t:${(3.6 + Math.random() * 2.4).toFixed(2)}s;--z:${13 + Math.round(Math.random() * 13)}px">${shape(l.fall[i % l.fall.length], l.inks[i % l.inks.length])}</i>`).join('');
+  box.innerHTML = Array.from({length:many}, (_, i) => `<i style="left:${(i * 96 / many + Math.random() * 4).toFixed(1)}%;--d:${(Math.random() * 2.4).toFixed(2)}s;--t:${(3.6 + Math.random() * 2.4).toFixed(2)}s;--z:${13 + Math.round(Math.random() * 13)}px">${shape(l.fall[i % l.fall.length], l.inks[i % l.inks.length])}</i>`).join('');
   host.prepend(box);
   setTimeout(() => box.remove(), 9000);
 }
 
-// the wish pops up once before the day and once on the day; it keeps out of the way of the welcome card and the wheel
-function festSplash() {
-  const f = festNow();
-  if (!f || route() !== 'home' || $('#welcome') || $('#spinbox') || $('#sheet') || $('#festpop')) return false;
-  const today = nowIST().date, stamp = f.key + f.day + (today >= f.day ? ' day' : '');
-  if (!festPreview) {
-    if (store.get('festseen', '') === stamp) return false;
-    store.set('festseen', stamp);
-  }
-  const name = firstName(), w = document.createElement('div');
-  w.id = 'festpop';
-  w.innerHTML = `<div class="festcard" role="dialog" aria-label="${esc(f.name)}">${festArt(f)}<h2>${esc(festWish(f))}${name ? `<span>${esc(name)}</span>` : ''}</h2><p>${esc(f.line)}</p>
-    ${f.sets.length ? `<a class="btn" href="#festive">${esc(f.name)} ki taiyari dekhein</a>` : ''}<button type="button" class="linkbtn" data-festshut>Band karein</button></div>`;
-  document.body.appendChild(w);
-  festShower(w);
-  play('chime');
-  return true;
-}
-
 document.addEventListener('click', e => {
-  if (e.target.id === 'festpop' || e.target.closest('[data-festshut], #festpop a')) $('#festpop')?.remove();
   const el = e.target.closest('[data-preview],[data-previewoff]');
   if (!el) return;
   festPreview = el.dataset.preview || '';
-  festFresh = Boolean(festPreview);
   if (route() === 'home') render(); else location.hash = 'home';
   window.scrollTo(0, 0);
+  if (festPreview) openSplash(() => festShower(), true);   // a look being tried out opens the same way the real one will
 });

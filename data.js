@@ -83,6 +83,9 @@ const CARE_CYCLE = {'Threading':21, 'Face Waxing':25, 'Body Waxing':28, 'Bleach'
 // 'day' = tyohaar ki date. Har saal badalne wali dates India ki 2027 holiday list se hain (Teej, Navratri panchang se);
 // Eid chaand par hai. 2028 ki dates yahan jodni hongi. Isme koi discount nahi likha hai. FEST_ON=false se sajawat band.
 const FEST_ON = true;
+// kuch bhi tap karne par gulaab ki pankhudiyan, party, snow, phool (Holi par rang, Diwali par patakhe). false se band.
+const TAP_FX = true;
+// wishFrom: us din se app khulte hi badhai wali screen (till tak). Na likha ho to 'from' se.
 // tyohaar wale page par dikhne wali services, sab rate list se
 const FEST_SETS = {
   makeup:['Party makeup', [['Makeup', 'Junior Artist · Party Makeup'], ['Makeup', 'Senior Makeup Artist · Party Makeup'], ['Makeup', 'HD Makeup · Party Makeup']]],
@@ -94,8 +97,8 @@ const FEST_SETS = {
 };
 const FESTS = [
   {key:'christmas', name:'Christmas', day:'2026-12-25', from:'2026-12-20', till:'2026-12-25', wish:'Merry Christmas!', line:'Khushiyon bhara din ho.', sets:['makeup', 'hair', 'hands']},
-  {key:'newyear', name:'New Year', day:'2027-01-01', from:'2026-12-20', till:'2027-01-02', wish:'Happy New Year 2027!', line:'Naya saal aapke liye khushiyan, sehat aur glow laaye.',
-    title:'Party look ke liye taiyar?', sub:'Makeup, hair aur nails ka time pehle se lein', sets:['makeup', 'hair', 'face', 'hands']},
+  {key:'newyear', name:'New Year', day:'2027-01-01', from:'2026-12-20', wishFrom:'2027-01-01', till:'2027-01-07', wish:'Happy New Year 2027!', line:'Naya saal aapke liye khushiyan, sehat aur glow laaye.',
+    title:'Party look ke liye taiyar?', afterTitle:'Naye saal mein naya look!', sub:'Makeup, hair aur nails ka time pehle se lein', sets:['makeup', 'hair', 'face', 'hands']},
   {key:'sankranti', name:'Makar Sankranti', day:'2027-01-14', from:'2027-01-12', till:'2027-01-14', wish:'Happy Makar Sankranti!', line:'Til-gud si mithaas aur patang si udaan ho.', sets:['face', 'hair']},
   {key:'republic', name:'Republic Day', day:'2027-01-26', from:'2027-01-25', till:'2027-01-26', wish:'Happy Republic Day!', line:'Jai Hind!', sets:[]},
   {key:'basant', name:'Basant Panchami', day:'2027-02-11', from:'2027-02-10', till:'2027-02-11', wish:'Happy Basant Panchami!', line:'Peele rang si khushiyan aapke ghar aayein.', sets:['face', 'hands']},
@@ -115,8 +118,8 @@ const FESTS = [
   {key:'karwa', name:'Karwa Chauth', day:'2027-10-18', from:'2027-10-12', till:'2027-10-18', wish:'Happy Karwa Chauth!', line:'Aapka solah shringaar khil uthe.', sets:['makeup', 'hands', 'face', 'hair']},
   {key:'diwali', name:'Diwali', day:'2027-10-29', from:'2027-10-22', till:'2027-10-31', wish:'Shubh Deepawali!', line:'Diyon si roshni aapke ghar aur chehre par rahe.', sets:['face', 'makeup', 'hair', 'hands']},
   {key:'christmas', name:'Christmas', day:'2027-12-25', from:'2027-12-20', till:'2027-12-25', wish:'Merry Christmas!', line:'Khushiyon bhara din ho.', sets:['makeup', 'hair', 'hands']},
-  {key:'newyear', name:'New Year', day:'2028-01-01', from:'2027-12-26', till:'2028-01-02', wish:'Happy New Year 2028!', line:'Naya saal aapke liye khushiyan, sehat aur glow laaye.',
-    title:'Party look ke liye taiyar?', sub:'Makeup, hair aur nails ka time pehle se lein', sets:['makeup', 'hair', 'face', 'hands']}
+  {key:'newyear', name:'New Year', day:'2028-01-01', from:'2027-12-26', wishFrom:'2028-01-01', till:'2028-01-07', wish:'Happy New Year 2028!', line:'Naya saal aapke liye khushiyan, sehat aur glow laaye.',
+    title:'Party look ke liye taiyar?', afterTitle:'Naye saal mein naya look!', sub:'Makeup, hair aur nails ka time pehle se lein', sets:['makeup', 'hair', 'face', 'hands']}
 ];
 // Mera Calendar: birthday aur anniversary. 'gift' khaali ho to app “salon ki taraf se ek special service” likhta hai.
 // Owner jo batayein wahi yahan likhein; Google Sheet judne ke baad owner app se khud likh sakte hain.

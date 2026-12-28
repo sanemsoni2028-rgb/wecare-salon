@@ -72,6 +72,8 @@ const FX = (() => {
     cheer() { tone(vary(520, .03), 0, .09, 'triangle', .1, 700); tone(vary(780, .03), .08, .12, 'triangle', .1, 1050); tone(1318, .18, .26, 'sine', .08); },
     medal() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .35, 'triangle', .11)); },
     party() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, i * .08, .5, 'triangle', .1)); for (let i = 0; i < 24; i++) noise(.3 + Math.random() * .9, .05, {f:vary(1900, .45), q:.7, v:.13}); },
+    // one small cracker: the bang and its crackle
+    cracker() { noise(0, .07, {f:1100, q:.6, v:.45}); tone(170, 0, .1, 'sine', .14, 60); for (let i = 0; i < 12; i++) noise(.08 + Math.random() * .34, .022, {f:vary(3300, .45), q:1.3, v:.14}); },
     // a party popper: the pop, then a little fanfare and falling crackles
     blast() { noise(0, .09, {f:900, q:.6, v:.7}); tone(190, 0, .17, 'sine', .25, 60); noise(.04, .28, {f:3400, type:'highpass', v:.17}); [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, .14 + i * .07, .5, 'triangle', .09)); for (let i = 0; i < 34; i++) noise(.2 + Math.random() * 1.3, .04, {f:vary(2600, .5), q:1, v:.12}); }
   };

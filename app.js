@@ -269,7 +269,7 @@ function bannerSlides() {
   return [
     ...offers.map(o => ({chip:'Special offer', title:esc(o.title), sub:esc(o.details + (o.till ? ` · ${niceDate(o.till)} tak` : '')), cta:'WhatsApp par puchein',
       href:wa(SALON.whatsapp, 'Hello, I want to know about the offer: ' + o.title), art:['g3.jpg', 'p/facial.webp', 'g2.jpg']})),
-    festNow()?.sets.length > 0 && {cls:'festive', chip:festNow().name, title:festNow().title || `${festNow().name} ke liye taiyar?`, sub:festNow().sub || 'Apna time pehle se le lein', cta:'Dekhein', href:'#festive', art:['p/lipbrush.webp', 'p/styling.webp', 'p/nails-red.webp']},
+    festNow()?.sets.length > 0 && {cls:'festive', chip:festNow().name, title:(nowIST().date >= festNow().day && festNow().afterTitle) || festNow().title || `${festNow().name} ke liye taiyar?`, sub:festNow().sub || 'Apna time pehle se le lein', cta:'Dekhein', href:'#festive', art:['p/lipbrush.webp', 'p/styling.webp', 'p/nails-red.webp']},
     pass && {lang:'hi', chip:'ख़ास ऑफ़र', title:'पूरे साल थ्रेडिंग फ्री!', sub:`सिर्फ़ ${inr(pass.price)} एक बार, फिर जितनी बार चाहें`, cta:'अभी बुक करें', href:'#pass', art:['threading.jpg', 'p/brow.webp', 'p/face3.webp']},
     REFER.on && {chip:'Dost bulaayein', title:`${REFER.need} dost = ${inr(REFER.reward)} free`, sub:`Har dost ${inr(REFER.min)} se zyada ki service le`, cta:'Apna link lein', href:'#refer', art:['p/facial2.webp', 'p/massager.webp', 'p/nails-art.webp']},
     off > 0 && {chip:'Bridal offer', title:`Bridal packages par ${off}% tak off`, sub:`${inr(Math.min(...BRIDALS.map(p => p.price)))} se shuru`, cta:'Packages dekhein', href:'#bridal', art:['g2.jpg', 'g3.jpg', 'g5.jpg']},
@@ -618,6 +618,7 @@ async function submitBooking(form) {
   setTimeout(() => {
     FX.ribbon(b.synced ? 'REQUEST SENT' : 'ALMOST DONE', b.synced ? 'Salon aapka slot pakka karega' : 'Send it on WhatsApp');
     FX.confetti();
+    window.festCelebrate?.();
     play('booked');
     try { navigator.vibrate?.([150, 80, 150, 80, 300]); } catch { /* not supported */ }
   }, 200);
@@ -1059,7 +1060,6 @@ function render() {
   const h = route(), was = $('.tabs')?.scrollLeft || 0;
   $('#zoom')?.remove();   // the phone's Back button must not leave a photo covering the page
   $('#sheet')?.remove();
-  $('#festpop')?.remove();
   $('.shower')?.remove();
   clearInterval(typing);
   festDress();
@@ -1079,8 +1079,6 @@ function render() {
   spinFab();
   if (h === 'bookings') refreshStatus();
   if (h === 'admin') refreshOwner();
-  // a look being tried out greets the same way the real one will
-  if (festFresh && h === 'home') { festFresh = false; festSplash(); }
 }
 // Back (the phone's button or the arrow on top) returns to the same spot; new pages start at the top
 const spots = {};
@@ -1280,10 +1278,17 @@ addEventListener('offline', showNet);
 showNet();
 
 captureRef();
+// a link like #preview-holi opens the app in that festival's look
+const tried = location.hash.match(/^#preview-(\w+)$/);
+if (tried && LOOKS[tried[1]]) { festPreview = tried[1]; history.replaceState(null, '', '#home'); }
 render();
-if (spinOnOpen()) startSpin(); else if (route() !== 'spin-demo') welcome();
-// one greeting at a time: the client's own day comes before a festival
-if (!specialParty() && route() === 'home' && !festSplash() && !$('#spinbox') && !$('#welcome')) festShower();
+// the opening screen comes first; the greetings wait until it is gone, so nothing plays behind it
+const greetings = () => {
+  if (spinOnOpen()) startSpin(); else if (route() !== 'spin-demo') welcome();
+  // one greeting at a time: the client's own day comes before a festival
+  if (!specialParty() && route() === 'home' && !$('#spinbox') && !$('#welcome')) festShower();
+};
+if (window.openSplash) openSplash(greetings, Boolean(festPreview)); else { $('#splash')?.remove(); greetings(); }
 refreshStatus();
 if (SALON.apiUrl) api().then(r => {
   offers = r.offers || [];

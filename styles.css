@@ -970,16 +970,98 @@ body[data-fest] #nav a.on{color:var(--f2)}
 .shower{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
 .shower i{position:absolute;top:-40px;width:var(--z);height:var(--z);animation:festfall var(--t) var(--d) linear both}
 @keyframes festfall{to{transform:translateY(110vh) rotate(300deg)}}
-#festpop .shower{z-index:0}
-#festpop{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:24px;background:#0000008c}
-.festcard{position:relative;z-index:1;width:100%;max-width:340px;border-radius:22px;padding:24px 20px 12px;text-align:center;color:#fff;background:linear-gradient(160deg,var(--f1),var(--f2));box-shadow:0 22px 50px #0000007a;animation:festpop .45s cubic-bezier(.2,1.35,.4,1)}
-@keyframes festpop{from{transform:scale(.7);opacity:0}}
-.festcard h2{font-size:24px;line-height:1.3;margin:12px 0 6px;color:var(--fa)}
-.festcard h2 span{display:block;font-size:17px;color:#fff}
-.festcard p{font-size:14px;margin:0 0 14px;color:#f6f1ea}
-.festcard .btn{background:var(--fa);border-color:var(--fa);color:var(--f1)}
-.festcard .linkbtn{color:#fff}
-@media (prefers-reduced-motion:reduce){.garland .tw,.festcard{animation:none}}
+@media (prefers-reduced-motion:reduce){.garland .tw{animation:none}}
+/* ---------- The opening screen (splash.js) ---------- */
+@font-face{font-family:'GreatVibes';src:url(fonts/greatvibes.woff2) format('woff2');font-display:block}
+@font-face{font-family:'SpecialElite';src:url(fonts/specialelite.woff2) format('woff2');font-display:block}
+.sp{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:#0f1712;color:#fff;text-align:center;cursor:pointer;transition:opacity .38s;animation:spgone .4s ease 9s forwards}
+.sp.live{animation:none}
+.sp.out{opacity:0;pointer-events:none}
+@keyframes spgone{to{opacity:0;visibility:hidden}}
+.splogo{width:146px;height:146px;border-radius:34px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 20px 48px #0007;animation:splogo .55s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes splogo{from{transform:scale(.8);opacity:0}}
+.splogo b{font-family:'Playfair',serif;font-weight:500;font-size:31px;line-height:1.1;color:#2f5239}
+.splogo i{font-style:normal;font-weight:800;font-size:12px;letter-spacing:.45em;margin:7px -.45em 0 0;color:#3f6a4b}
+.sp-foot{position:absolute;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));font-size:10px;font-weight:700;letter-spacing:.18em;color:#9db8a2}
+.sp svg:not(.shp){stroke:none;fill:none}
+.sp .shower{z-index:0;opacity:.85}
+.sp-words,.sp-mid{position:relative;z-index:1;width:100%;padding:0 14px}
+.sp-words{animation:spup .7s .12s cubic-bezier(.2,.9,.3,1) both}
+.sp-mid .sp-words{padding:0}
+@keyframes spup{from{opacity:0;transform:translateY(24px)}}
+.sp-script{font-family:'GreatVibes',cursive;font-size:clamp(56px,19vw,86px);line-height:1.05}
+.sp-big{font-family:'Playfair',serif;font-weight:500;font-size:clamp(40px,12.6vw,62px);line-height:1.15}
+.sp-small{margin:10px -.42em 0 0!important;font-size:13px;font-weight:800;letter-spacing:.42em}
+.sp-type{position:relative;z-index:1;width:100%;max-width:440px;padding:0 26px;font-family:'SpecialElite','Courier New',monospace;font-size:clamp(17px,5.1vw,21px);line-height:1.6}
+.sp-type .unseen{visibility:hidden}
+.sp-type span:first-child{border-right:2px solid currentColor;animation:caret .8s steps(1) infinite}
+@keyframes caret{50%{border-color:transparent}}
+.sp-skip{position:absolute;z-index:2;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));font-size:11.500px;font-weight:700;opacity:.62}
+/* New Year: pine, "happy NEW YEAR", and the wish on a torn paper */
+.sp-newyear{background:radial-gradient(130% 85% at 50% 32%,#fcf7ed,#efe4ce);color:#1d3122}
+.sp-pine{position:absolute;top:calc(env(safe-area-inset-top) - 6px);left:-16px;width:min(94vw,420px);height:auto}
+.sp-pine.two{top:auto;left:auto;right:-58px;bottom:-30px;width:min(58vw,260px);transform:rotate(196deg);opacity:.92}
+.sp-newyear .sp-words{margin-top:52px}
+.sp-newyear .sp-script{color:#3f5e3c;margin-bottom:-6px}
+.sp-newyear .sp-small{color:#8a6a2f}
+.sp-paper{position:relative;z-index:1;width:108%;display:flex;justify-content:center;margin-top:30px;padding:6px 0;background:#fffdf7;clip-path:polygon(0% 5px,3% 2px,6% 6px,9% 0px,12% 1px,15% 8px,18% 1px,21% 5px,24% 9px,27% 0px,30% 8px,33% 3px,36% 0px,39% 1px,42% 6px,45% 6px,48% 1px,51% 3px,54% 1px,57% 8px,60% 6px,63% 0px,66% 9px,69% 1px,72% 3px,75% 9px,78% 0px,81% 9px,84% 9px,87% 6px,90% 0px,93% 3px,96% 0px,99% 8px,100% 2px,100% calc(100% - 4px),97% calc(100% - 6px),94% calc(100% - 2px),91% calc(100% - 8px),88% calc(100% - 1px),85% calc(100% - 9px),82% calc(100% - 4px),79% calc(100% - 8px),76% calc(100% - 2px),73% calc(100% - 1px),70% calc(100% - 9px),67% calc(100% - 9px),64% calc(100% - 3px),61% calc(100% - 5px),58% calc(100% - 1px),55% calc(100% - 8px),52% calc(100% - 1px),49% calc(100% - 9px),46% calc(100% - 0px),43% calc(100% - 9px),40% calc(100% - 3px),37% calc(100% - 7px),34% calc(100% - 8px),31% calc(100% - 6px),28% calc(100% - 5px),25% calc(100% - 7px),22% calc(100% - 9px),19% calc(100% - 7px),16% calc(100% - 5px),13% calc(100% - 4px),10% calc(100% - 3px),7% calc(100% - 2px),4% calc(100% - 3px),1% calc(100% - 1px),0% calc(100% - 9px));transform:rotate(-1.800deg)}
+.sp-paper .sp-type{max-width:none;padding:30px 12%;background:#4a1420;color:#f8ecd8;clip-path:polygon(0% 4px,3% 8px,6% 7px,9% 5px,12% 7px,15% 4px,18% 1px,21% 1px,24% 8px,27% 6px,30% 2px,33% 5px,36% 2px,39% 7px,42% 6px,45% 0px,48% 1px,51% 8px,54% 5px,57% 5px,60% 5px,63% 7px,66% 7px,69% 1px,72% 1px,75% 4px,78% 7px,81% 1px,84% 0px,87% 4px,90% 7px,93% 4px,96% 6px,99% 5px,100% 0px,100% calc(100% - 7px),97% calc(100% - 5px),94% calc(100% - 2px),91% calc(100% - 1px),88% calc(100% - 7px),85% calc(100% - 0px),82% calc(100% - 3px),79% calc(100% - 4px),76% calc(100% - 2px),73% calc(100% - 3px),70% calc(100% - 6px),67% calc(100% - 6px),64% calc(100% - 7px),61% calc(100% - 1px),58% calc(100% - 2px),55% calc(100% - 7px),52% calc(100% - 6px),49% calc(100% - 8px),46% calc(100% - 4px),43% calc(100% - 2px),40% calc(100% - 6px),37% calc(100% - 8px),34% calc(100% - 4px),31% calc(100% - 6px),28% calc(100% - 5px),25% calc(100% - 6px),22% calc(100% - 3px),19% calc(100% - 2px),16% calc(100% - 1px),13% calc(100% - 2px),10% calc(100% - 2px),7% calc(100% - 3px),4% calc(100% - 3px),1% calc(100% - 0px),0% calc(100% - 7px))}
+.sp-newyear .sp-paper+.sp-roll{position:relative;z-index:2;width:112%;height:20px;margin-top:-9px;border-radius:50%/100%;background:linear-gradient(#fffef9,#e9dec6 55%,#b9a783);box-shadow:0 9px 14px #3a2a1030;transform:rotate(.900deg)}
+/* Holi: bowls of colour */
+.sp-holi{background:radial-gradient(#0000000a 1px,transparent 1.600px) 0 0/7px 7px,#fbf8f3;color:#1f2a44}
+.sp-splat{position:absolute;width:min(66vw,280px);height:auto;aspect-ratio:1}
+.sp-splat.one{top:-36px;left:-44px}
+.sp-splat.two{bottom:-36px;right:-44px;transform:rotate(180deg)}
+.sp-holi .sp-script{color:#c2185b;margin-bottom:-4px}
+.sp-holi .sp-big{display:flex;justify-content:center;align-items:baseline;font-size:clamp(80px,28vw,124px);line-height:1}
+.sp-bowl.o{width:.72em;height:.62em;margin:0 .015em}
+.sp-bowls{display:flex;justify-content:center;align-items:flex-end;margin-top:20px}
+.sp-bowls .sp-bowl{width:31%;max-width:118px;height:auto;margin:0 -3px}
+.sp-bowls .sp-bowl:nth-child(2){margin-bottom:20px}
+.sp-holi .sp-type{margin-top:28px}
+/* Diwali: fireworks and diyas */
+.sp-diwali{background:radial-gradient(115% 78% at 50% 36%,#8d2c14,#44102b 56%,#17040f);color:#ffe9b8}
+.sp-diwali .garland,.sp-plain .garland{position:absolute;top:env(safe-area-inset-top);left:0;height:auto}
+.sp-fw{position:absolute;width:150px;height:150px;animation:spfw 1.700s ease-out infinite both}
+.sp-fw.one{top:9%;left:2%}
+.sp-fw.two{top:13%;right:1%;width:122px;height:122px;animation-delay:.55s}
+.sp-fw.three{top:4%;left:41%;width:86px;height:86px;animation-delay:1.050s}
+@keyframes spfw{0%{scale:.15;opacity:0}22%{opacity:1}72%{scale:1;opacity:.95}100%{scale:1.120;opacity:0}}
+.sp-diwali .sp-words{margin-top:40px}
+.sp-diwali .sp-script{color:#ffd166}
+.sp-diwali .sp-big{color:#fff3d2;text-transform:uppercase;font-size:clamp(36px,11.500vw,56px);text-shadow:0 0 22px #ffb70380}
+.sp-diyas{position:relative;z-index:1;display:flex;justify-content:center;gap:7px;margin:26px 0 24px}
+.sp-diya{width:56px;height:52px;overflow:visible}
+.sp-diya .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .42s ease-in-out infinite alternate}
+.sp-diya:nth-child(even) .flame{animation-delay:.21s}
+@keyframes flick{to{transform:scale(1.140,.9) rotate(3deg)}}
+/* Valentine: hanging blossoms and two hearts */
+.sp-valentine{background:linear-gradient(180deg,#f7efe3,#efe0ce);color:#6d0c29}
+.sp-vines{position:absolute;top:0;left:50%;translate:-50% 0;width:max(100%,390px);max-width:560px;height:auto}
+.sp-hearts{position:relative;z-index:1;display:flex;justify-content:center;margin-top:70px}
+.sp-heart{width:96px;height:96px;rotate:-13deg;animation:beat 1.100s ease-in-out infinite}
+.sp-heart.right{width:78px;height:78px;rotate:15deg;margin:30px 0 0 -18px;animation-delay:.28s}
+@keyframes beat{50%{scale:1.100}}
+.sp-valentine .sp-script{color:#b0123f;margin-bottom:-2px}
+.sp-valentine .sp-big{font-size:clamp(28px,8.600vw,42px)}
+.sp-valentine .sp-type{margin-top:24px}
+/* every other festival: its own colours, garland and shapes */
+.sp-plain{background:linear-gradient(165deg,var(--f1),var(--f2));color:#fff}
+.sp-plain .festart{margin-bottom:16px}
+.sp-plain .festart i{width:54px;height:54px}
+.sp-plain .festart i.big{width:100px;height:100px}
+.sp-plain .sp-script{color:var(--fa)}
+.sp-plain .sp-big{font-size:clamp(30px,9.600vw,48px)}
+.sp-plain .sp-type{margin-top:28px}
+@media (max-height:640px){.sp-script{font-size:50px}.sp-newyear .sp-words{margin-top:40px}.sp-paper{margin-top:18px}.sp-paper .sp-type{padding:22px 12%}.sp-diyas{margin:16px 0}.sp-hearts{margin-top:40px}.sp-plain .festart i.big{width:76px;height:76px}}
+/* ---------- What flies out when something is tapped ---------- */
+.tp{position:absolute;display:block;translate:-50% -50%;line-height:0;opacity:0}
+.tp .shp{filter:drop-shadow(0 1px 1px #3c28143d)}
+.tp.bit{width:7px;height:11px;border-radius:1.500px}
+.tp.dot,.tp.puff,.tp.flash{border-radius:50%}
+.tp.flash{background:radial-gradient(circle,#fff 0,#ffd54f 30%,#ff8f0000 70%)}
+.tp.streak{width:4.500px;height:24px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){.sp,.sp *{animation:none!important}}
 /* ---------- Mera Calendar ---------- */
 .calhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .calhead h2{font-size:17px;margin:0}

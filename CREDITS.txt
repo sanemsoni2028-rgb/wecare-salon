@@ -9,6 +9,11 @@ APP ICONS
   are trademarks of Meta, used here only to link to the salon's own chat and page.
   The map with a location pin was drawn for this app.
 
+FONTS OF THE OPENING SCREEN
+  Great Vibes, SIL Open Font License 1.1 (fonts/OFL-GreatVibes.txt).
+  Special Elite, Apache License 2.0 (fonts/LICENSE-SpecialElite.txt).
+  The pine branch, blossoms, bowls of colour, diyas and fireworks were drawn for this app.
+
 MIT License
 
 Copyright (c) Microsoft Corporation.
