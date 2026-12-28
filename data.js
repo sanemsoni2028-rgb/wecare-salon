@@ -130,7 +130,9 @@ const FESTS = [
 // Khaas hafta = 'before' din pehle se 'after' din baad tak. on: false se calendar band.
 const SPECIAL = {on: true, gift: {birthday: '', anniversary: ''}, before: 3, after: 3};
 const PASS = {on: true, months: 12, item: 'threading-1-year-membership-full-face-threading-one-time',
-  includes: ['आइब्रो', 'फ़ोरहेड (माथा)', 'अपर लिप', 'फुल फेस थ्रेडिंग']};
+  includes: ['आइब्रो', 'फ़ोरहेड (माथा)', 'अपर लिप', 'फुल फेस थ्रेडिंग'],
+  // free gift with a new pass booked up to and including `until`; after that day it disappears by itself
+  gift: {until: '2026-12-31', worth: 350}};
 
 // ---- Lucky spin: pehli baar ID banane wale client ko, sirf ek baar ----
 // on: true = chalu, false = band. Wheel ke hisse yahin badlein. weight = kitni baar aaye (sab barabar = 1).
@@ -174,7 +176,7 @@ const ABOUT = {
 
 // ---- Rates: edit here. [name, price, price, ...] ----
 const CATS = [
- {name:'Threading', img:'threading', tables:[{rows:[['Eyebrows',30],['Forehead',20],['Upper Lip',20],['Chin',20],['Jawline',50],['Side Lock',50],['Combo: Eyebrows + Forehead + Upper Lip',50],['Combo: Eyebrows + Forehead + Upper Lip + Chin',70],['1 Year Membership: Full Face Threading (one-time)',500]]}]},
+ {name:'Threading', img:'threading', tables:[{rows:[['Eyebrows',30],['Forehead',20],['Upper Lip',20],['Chin',20],['Jawline',50],['Side Lock',50],['Combo: Eyebrows + Forehead + Upper Lip',50],['Combo: Eyebrows + Forehead + Upper Lip + Chin',70],['1 Year Membership: Full Face Threading (one-time)',499]]}]},
  {name:'Face Waxing', img:'facewax', tables:[{rows:[['Eyebrows',100],['Forehead',70],['Upper Lip',50],['Chin',50],['Jawline',100],['Side Lock',100]]},{title:'Full Face Wax',rows:[['Honey',250],['Chocolate',350],['Rica',550]]}]},
  {name:'Body Waxing', img:'c/bodywax', tables:[{cols:['Honey','Choco','Rica'],rows:[['Full Hand',250,350,550],['Full Leg',500,700,1000],['Half Leg',300,400,550],['Under Arm',100,120,150],['Front',200,250,350],['Back',250,350,500],['Tummy',250,350,500],['Bikini',1000,1500,2500],['Full Hand + Full Leg',600,800,1200],['Full Body Wax',1000,1500,2000]]}]},
  {name:'Bleach', img:'c/bleach', tables:[{rows:[['Face Bleach',100],['Face & Neck Bleach',200],['Hand Bleach',300],['Full Leg Bleach',500],['Half Leg Bleach',300],['Full Front Bleach',500],['Full Back Bleach',500],['Half Front Bleach',300],['Half Back Bleach',300]]}]},

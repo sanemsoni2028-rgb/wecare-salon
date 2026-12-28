@@ -108,6 +108,7 @@ function helpReply(question) {
   const asked = passItem();
   if (asked && (is('pass') || (words.includes('threading') && (is('offer') || words.includes('free'))))) {
     say(`पूरे साल थ्रेडिंग फ्री! सिर्फ़ एक बार ${inr(asked.price)} दीजिए, फिर 1 साल तक आइब्रो, फ़ोरहेड, अपर लिप और फुल फेस थ्रेडिंग जितनी बार चाहें करवाइए।`);
+    if (passGift()) say(`31 दिसंबर तक नया पास बुक करने पर ${inr(passGift().worth)} का ${GIFT_HI} सैलून पर बिल्कुल फ्री।`);
     link('ऑफ़र देखें और बुक करें', '#pass');
     return reply();
   }

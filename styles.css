@@ -1349,3 +1349,9 @@ body.has-pkbar #buddy{bottom:calc(134px + env(safe-area-inset-bottom))}
 .bgirl{transition:translate .35s,rotate .35s,opacity .3s,transform .25s}
 #buddy.tucked:not(.talking):not(.dragging) .bgirl{translate:66% 0;rotate:-24deg}
 #buddy.tucked.lefty:not(.talking):not(.dragging) .bgirl{translate:-66% 0;rotate:24deg}
+
+/* the free gift with the threading pass */
+.passcard .giftline{display:block;margin-top:6px;font-weight:800;font-size:12px;line-height:1.45;color:#ffd97a}
+.card.passgift{display:flex;gap:12px;margin:10px 0 0;background:#fff6de;border-color:#efd58f}
+.passgift>.li{flex:none;width:28px;height:28px;color:#a8740c}
+.passgift p{margin:4px 0;font-size:13px}

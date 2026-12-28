@@ -271,7 +271,7 @@ function bannerSlides() {
     ...offers.map(o => ({chip:'Special offer', title:esc(o.title), sub:esc(o.details + (o.till ? ` · ${niceDate(o.till)} tak` : '')), cta:'WhatsApp par puchein',
       href:wa(SALON.whatsapp, 'Hello, I want to know about the offer: ' + o.title)})),
     festNow()?.sets.length > 0 && {cls:'festive', chip:festNow().name, title:(nowIST().date >= festNow().day && festNow().afterTitle) || festNow().title || `${festNow().name} ke liye taiyar?`, sub:festNow().sub || 'Apna time pehle se le lein', cta:'Dekhein', href:'#festive'},
-    pass && {lang:'hi', chip:'ख़ास ऑफ़र', title:'पूरे साल थ्रेडिंग फ्री!', sub:`सिर्फ़ ${inr(pass.price)} एक बार, फिर जितनी बार चाहें`, cta:'अभी बुक करें', href:'#pass'},
+    pass && {lang:'hi', chip:'ख़ास ऑफ़र', title:'पूरे साल थ्रेडिंग फ्री!', sub:passGift() ? `सिर्फ़ ${inr(pass.price)} · 31 दिसंबर तक ${inr(passGift().worth)} का फेस पैक फ्री` : `सिर्फ़ ${inr(pass.price)} एक बार, फिर जितनी बार चाहें`, cta:'अभी बुक करें', href:'#pass'},
     REFER.on && {cls:'refer', title:`${REFER.need} dost = ${inr(REFER.reward)} free`, sub:referLine(), cta:'Apna link lein', href:'#refer'},
     off > 0 && {chip:'Bridal offer', title:`Bridal packages par ${off}% tak off`, sub:`${inr(Math.min(...BRIDALS.map(p => p.price)))} se shuru`, cta:'Packages dekhein', href:'#bridal'},
     classic && {chip:'Combo deal', title:`Combo par ${inr(classic.old - classic.price)} ki bachat`, sub:`${esc(classic.name)}: ${inr(classic.old)} wala sirf ${inr(classic.price)}`, cta:'Combos dekhein', href:'#combos'},
@@ -422,13 +422,18 @@ const passEnd = date => { const x = new Date(date + 'T00:00:00Z'); x.setUTCMonth
 const hiDate = d => new Date(d + 'T00:00:00Z').toLocaleDateString('hi-IN', {timeZone:'UTC', day:'numeric', month:'long', year:'numeric'});
 // a pass bought through this phone that is still running
 const myPass = () => bookings.find(b => b.pass === 'new' && b.status !== 'Cancelled' && passEnd(b.date) >= nowIST().date);
-const passCard = (photo = true) => passItem() ? `<section><a class="passcard" href="#pass" lang="hi"><span class="ptxt"><small>ख़ास ऑफ़र</small><b>पूरे साल थ्रेडिंग फ्री!</b><span>सिर्फ़ ${inr(passItem().price)} एक बार, फिर जितनी बार चाहें</span><em>अभी बुक करें ›</em></span>${photo ? '<img src="img/threading.jpg" alt="थ्रेडिंग">' : ''}</a></section>` : '';
+const passGift = () => passItem() && PASS.gift && nowIST().date <= PASS.gift.until ? PASS.gift : null;
+const GIFT_HI = 'हर्बल डीप क्लीन्ज़िंग टैन रिमूवल फेस पैक, स्क्रब के साथ';
+const giftLine = () => passGift() ? `<span class="giftline">31 दिसंबर तक बुक करें: ${inr(passGift().worth)} का हर्बल टैन रिमूवल फेस पैक + स्क्रब फ्री</span>` : '';
+const passGiftCard = () => passGift() ? `<div class="card passgift" lang="hi">${li('gift')}<div><b>साथ में ${inr(passGift().worth)} का तोहफ़ा बिल्कुल फ्री</b><p>${GIFT_HI}। सभी स्किन टाइप के लिए, चेहरे की गहरी सफ़ाई।</p><small>सिर्फ़ नए पास की बुकिंग 31 दिसंबर 2026 तक करने पर। पैक सैलून पर ही लगेगा।</small></div></div>` : '';
+const passCard = (photo = true) => passItem() ? `<section><a class="passcard" href="#pass" lang="hi"><span class="ptxt"><small>ख़ास ऑफ़र</small><b>पूरे साल थ्रेडिंग फ्री!</b><span>सिर्फ़ ${inr(passItem().price)} एक बार, फिर जितनी बार चाहें</span>${giftLine()}<em>अभी बुक करें ›</em></span>${photo ? '<img src="img/threading.jpg" alt="थ्रेडिंग">' : ''}</a></section>` : '';
 function passView() {
   const item = passItem();
   if (!item) return home();
   const mine = myPass(), price = inr(item.price);
   view.innerHTML = bar('थ्रेडिंग ऑफ़र', '#home') + `<div lang="hi">
     <div class="passhead"><img src="img/threading.jpg" alt="थ्रेडिंग करवाते हुए"><div><h2>पूरे साल थ्रेडिंग फ्री!</h2><p>सिर्फ़ एक बार ${price}</p></div></div>
+    ${passGift() ? `<section>${passGiftCard()}</section>` : ''}
     <section><div class="card"><p>बार-बार पैसे देने की झंझट खत्म! बस <b>एक बार ${price}</b> दीजिए और <b>पूरे एक साल</b> तक थ्रेडिंग मुफ़्त करवाइए। महीने में चाहे जितनी बार आइए, थ्रेडिंग का कोई दूसरा चार्ज नहीं।</p></div></section>
     <section><h2>क्या-क्या शामिल है</h2><ul class="ticks">${PASS.includes.map(x => `<li>${x}</li>`).join('')}</ul></section>
     <section><h2>ऑफ़र कैसे लें</h2><ol class="howpass"><li>नीचे बटन दबाकर अपना पहला स्लॉट बुक करें।</li><li>शुरू में बस एक बार ${price} का पेमेंट करें, सैलून पर${upiOn() ? ' या UPI QR से' : ''}।</li><li>फिर साल भर हर बार सिर्फ़ स्लॉट बुक करें और आ जाइए।</li></ol></section>
@@ -566,7 +571,7 @@ function bookView(kind = '') {   // '' = cart, 'new' = buy the pass, 'visit' = f
   const step = (n, label, cls) => `<span class="${cls}"><b>${cls === 'ok' ? '✓' : n}</b>${label}</span>`;
   view.innerHTML = (kind ? bar(kind === 'new' ? 'थ्रेडिंग पास' : 'फ्री थ्रेडिंग स्लॉट', '#pass') : bar('Book Appointment', '#cart')) + `
     <div class="steps">${step(1, kind ? 'Pass' : 'Services', 'ok')}<i></i>${step(2, 'Time', 'on')}<i></i>${step(3, 'Slot confirm', '')}</div>
-    ${kind ? `<section><div class="card passsum" lang="hi"><b>${kind === 'new' ? 'पूरे साल थ्रेडिंग पास' : 'पास वाली थ्रेडिंग'}</b><span>${kind === 'new' ? inr(pass.price) + ' · एक बार' : 'फ्री · ₹0'}</span><small>${PASS.includes.join(' · ')}</small></div></section>` : ''}
+    ${kind ? `<section><div class="card passsum" lang="hi"><b>${kind === 'new' ? 'पूरे साल थ्रेडिंग पास' : 'पास वाली थ्रेडिंग'}</b><span>${kind === 'new' ? inr(pass.price) + ' · एक बार' : 'फ्री · ₹0'}</span><small>${PASS.includes.join(' · ')}</small></div>${kind === 'new' ? passGiftCard() : ''}</section>` : ''}
     <section><h2>${kind ? 'दिन चुनें' : 'Preferred date'}</h2><div class="dates" id="dates"></div><label class="moredate"><span>${li('calendar')}${kind ? 'आगे की कोई भी तारीख़' : 'Aage ki koi bhi date'}</span><input type="date" id="bdate" min="${today}" max="${addDays(today, 365)}"></label></section>
     <section><h2>${kind ? 'समय चुनें' : 'Preferred time'}</h2><div class="times" id="times"></div><p class="hint">${li('calendar')}<span>${kind ? 'सैलून खाली स्लॉट देखकर समय पक्का करेगा।' : 'Yeh aapka pasand ka time hai. Salon khali slot dekh kar time pakka karega.'}</span></p></section>
     <form id="bf" class="card" data-kind="${kind}" novalidate>
@@ -602,7 +607,7 @@ async function submitBooking(form) {
     total:B.pay, saved:B.saved, note:v('note'), items:{...cart}
   };
   if (kind) Object.assign(b, {mode:'Salon', address:'', pass:kind, coupon:'', saved:0, items:{}, total:kind === 'new' ? pass.price : 0,
-    services:kind === 'new' ? `NEW Threading Pass: 1 saal free threading (Eyebrows, Forehead, Upper Lip, Full Face) - ek baar ${inr(pass.price)}`
+    services:kind === 'new' ? `NEW Threading Pass: 1 saal free threading (Eyebrows, Forehead, Upper Lip, Full Face) - ek baar ${inr(pass.price)}${passGift() ? `\nFREE GIFT: Herbal deep cleansing tan removal face pack with scrub (${inr(passGift().worth)} wala), salon par` : ''}`
       : `Threading Pass visit (FREE): Eyebrows, Forehead, Upper Lip, Full Face - ${mine ? 'Pass ID ' + mine.id : 'pass pehle se hai, mobile number se check karein'}`});
   const ref = referralFor(b);
   if (ref) { b.ref = ref; b.services += `\nReferral: ${refLabel(ref)} ke kehne par`; }
