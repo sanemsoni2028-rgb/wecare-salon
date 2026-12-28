@@ -1092,7 +1092,9 @@ addEventListener('hashchange', () => {
   goingBack = false;
   visited();
   if (!spinning) { $('#spinbox')?.remove(); spinDemo = false; }
+  const tried = tryPreview();
   render();
+  if (tried) window.openSplash?.(() => festShower(), true);
   shown = route();
   if (back) window.scrollTo(0, spots[shown] || 0);
 });
@@ -1278,9 +1280,7 @@ addEventListener('offline', showNet);
 showNet();
 
 captureRef();
-// a link like #preview-holi opens the app in that festival's look
-const tried = location.hash.match(/^#preview-(\w+)$/);
-if (tried && LOOKS[tried[1]]) { festPreview = tried[1]; history.replaceState(null, '', '#home'); }
+const tried = tryPreview();
 render();
 // the opening screen comes first; the greetings wait until it is gone, so nothing plays behind it
 const greetings = () => {
@@ -1288,7 +1288,7 @@ const greetings = () => {
   // one greeting at a time: the client's own day comes before a festival
   if (!specialParty() && route() === 'home' && !$('#spinbox') && !$('#welcome')) festShower();
 };
-if (window.openSplash) openSplash(greetings, Boolean(festPreview)); else { $('#splash')?.remove(); greetings(); }
+if (window.openSplash) openSplash(greetings, tried); else { $('#splash')?.remove(); greetings(); }
 refreshStatus();
 if (SALON.apiUrl) api().then(r => {
   offers = r.offers || [];

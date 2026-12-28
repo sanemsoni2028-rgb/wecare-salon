@@ -99,6 +99,15 @@ function festShower(host = document.body, fall, inks, many = 22) {
   setTimeout(() => box.remove(), 9000);
 }
 
+// a link like #preview-holi opens the app in that festival's look
+function tryPreview() {
+  const [, key] = location.hash.match(/^#preview-(\w+)$/) || [];
+  if (!LOOKS[key]) return false;
+  festPreview = key;
+  history.replaceState(null, '', '#home');
+  return true;
+}
+
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-preview],[data-previewoff]');
   if (!el) return;
