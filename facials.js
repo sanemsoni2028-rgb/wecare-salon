@@ -223,7 +223,7 @@ function facialPage(i, top) {
       <div class="ba"><div><span>Before</span><ul>${f.before.map(x => `<li>${x}</li>`).join('')}</ul></div><div><span>After</span><ul>${f.after.map(x => `<li>${x}</li>`).join('')}</ul></div></div>
       <p class="note">${kit ? 'Based on the brand’s description. ' : ''}Results differ from skin to skin.</p>`)}
     <section class="trustcard"><img src="img/f/trust.webp" alt="" width="900" height="640" loading="lazy"><div>
-      <h3>${SALON.clientsServed ? `Trusted by ${SALON.clientsServed} women` : 'Why women choose We Care'}</h3>${ticks(['Clear prices', kit ? 'Branded facial kits' : 'Branded products', 'Open all 7 days', 'Sector H, Ashiyana'])}</div></section>
+      <h3>${SALON.clientsServed ? `Trusted by ${SALON.clientsServed} women` : 'Why women choose We Care'}</h3>${ticks(['Clear prices', kit ? 'Branded facial kits' : 'Branded products', 'Open all 7 days', 'Sector H, LDA Colony, Ashiyana'])}</div></section>
     ${block('', '<p class="ask">Share this service with your loved ones</p><button type="button" class="btn line" data-share>Share</button>', 'share')}
     ${ratingBlocks(i)}
     <p class="note credit">Model, ingredient and step photos are for illustration.</p></div>`;

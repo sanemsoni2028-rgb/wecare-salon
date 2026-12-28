@@ -4,9 +4,9 @@ const SALON = {
   owner: 'Shraddha Soni',
   phones: ['8188812032', '8299624669'],
   whatsapp: '918188812032',
-  address: 'Sector H, Ashiyana, Kanpur Road, Lucknow',
+  address: 'Sector H, LDA Colony, Ashiyana, Lucknow',
   landmark: 'Near Astha Maternity Hospital',
-  mapUrl: 'https://www.google.com/maps/search/?api=1&query=Astha+Maternity+Hospital+Sector+H+Ashiyana+Kanpur+Road+Lucknow',
+  mapUrl: 'https://www.google.com/maps/search/?api=1&query=We+Care+Salon+%26+Cosmetology+Centre+Sector+H+LDA+Colony+Ashiyana+Lucknow',
   instagram: 'wecaresalon1',
   open: '10:30',
   close: '20:30',
@@ -22,7 +22,7 @@ const SALON = {
 // ---- Saal bhar free threading pass: ek baar payment, 12 mahine. on: false karein to offer band ----
 // daam rate list ke item se aata hai (Threading > 1 Year Membership)
 // Google par salon ki listing: rating aur reviews ki ginti (27 Dec 2026 ke screenshot se). Badle to yahan badlein.
-const GOOGLE = {rating: '5.0', count: 20, url: 'https://www.google.com/maps/search/?api=1&query=We+Care+Salon+and+Cosmetology+Center+Sector+H+Ashiyana+Lucknow'};
+const GOOGLE = {rating: '5.0', count: 20, url: 'https://www.google.com/maps/search/?api=1&query=We+Care+Salon+%26+Cosmetology+Centre+Sector+H+LDA+Colony+Ashiyana+Lucknow'};
 // Reviews jo asli clients ne diye hain, unke apne shabdon mein. Sirf asli reviews likhein.
 // Ek review aise: {name: 'Naam', area: 'Area', rating: 5, text: 'Unke apne shabd', date: '2026-12-26'},
 // Google wale mein date ki jagah source: 'Google'. '…' matlab poora text Google par "More" mein hai.

@@ -377,7 +377,7 @@ function home() {
   const first = firstName(), mine = Object.keys(KINDS).find(kind => specialNear(kind, nowIST().date)?.away === 0);
   view.innerHTML = `${festStrip()}${banner()}<header class="hero">
     <h1 class="logo">We Care Salon</h1><p class="tag">&amp; Cosmetology Centre</p>
-    <a class="loc" href="${SALON.mapUrl}" ${ext}>${li('pin')}<span><b>Ashiyana, Lucknow</b><small>${t12(SALON.open)} – ${t12(SALON.close)} · Har din</small></span></a>
+    <a class="loc" href="${SALON.mapUrl}" ${ext}>${li('pin')}<span><b>Sec H, LDA Colony, Ashiyana, Lucknow</b><small>${t12(SALON.open)} – ${t12(SALON.close)} · Har din</small></span></a>
     <a class="grate" href="#reviews"><b>★ ${GOOGLE.rating}</b> Google · ${GOOGLE.count} reviews ›</a>
     <p class="greet">${mine ? `Happy ${KINDS[mine].name}${first ? ' ' + esc(first) : ''}!` : `Namaste${first ? ' ' + esc(first) : ''}, aaj kya karwana hai?`}</p>
     <label class="search">${icon('search')}<input id="q" type="search" placeholder="Search facial, wax, makeup…" value="${esc(query)}" aria-label="Search services"></label>
