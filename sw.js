@@ -1,10 +1,10 @@
 // Everything is saved on the first visit, so the app then opens without internet.
 // Pages and code: newest first, so updates show at once. Photos, fonts and Chiku's voice: the saved copy at once.
-const CACHE = 'wecare-v52';
+const CACHE = 'wecare-v54';
 const FILES = [
-  './', 'index.html', 'styles.css', 'data.js', 'facials.js', 'treat.js', 'care.js', 'mypack.js', 'glow.js', 'refer.js', 'plan.js', 'fest.js',
-  'scene.js', 'splash.js', 'cal.js', 'loyalty.js', 'fonts/greatvibes.woff2', 'fx.js', 'help.js', 'doll.js', 'engage.js', 'app.js', 'buddy.js',
-  'manifest.webmanifest', 'sheet-setup.html', 'google-sheet/Code.gs', 'icon-192.png', 'icon-512.png', 'CREDITS.txt', 'fonts/OFL.txt',
+  './', 'index.html', 'styles.css', 'data.js', 'facials.js', 'treat.js', 'care.js', 'mypack.js', 'closed.js', 'glow.js', 'refer.js', 'plan.js',
+  'fest.js', 'scene.js', 'splash.js', 'cal.js', 'loyalty.js', 'fonts/greatvibes.woff2', 'fx.js', 'help.js', 'doll.js', 'engage.js', 'app.js',
+  'buddy.js', 'manifest.webmanifest', 'sheet-setup.html', 'google-sheet/Code.gs', 'icon-192.png', 'icon-512.png', 'CREDITS.txt', 'fonts/OFL.txt',
   'fonts/jakarta-ext.woff2', 'fonts/jakarta-latin.woff2', 'fonts/playfair-500.woff2', 'fonts/OFL-Playfair.txt', 'img/facewax.jpg', 'img/g1.jpg',
   'img/g2.jpg', 'img/g3.jpg', 'img/g4.jpg', 'img/g5.jpg', 'img/g6.jpg', 'img/g7.jpg', 'img/makeup.jpg', 'img/massage.jpg', 'img/skin.jpg',
   'img/threading.jpg', 'img/upi-qr.png', 'img/c/bleach.jpg', 'img/c/bodywax.jpg', 'img/c/cleanup.jpg', 'img/c/color.jpg', 'img/c/combos.jpg',

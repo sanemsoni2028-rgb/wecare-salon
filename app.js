@@ -553,21 +553,22 @@ function cartView() {
 }
 function picks() {
   const today = nowIST().date;
-  if (!slots(draft.date).some(s => s.t === draft.time && !s.off)) draft.time = '';
+  if (!openSlots(draft.date).some(s => s.t === draft.time && !s.off)) draft.time = '';
   const days = Array.from({length:14}, (_, n) => addDays(today, n));
   const far = !days.includes(draft.date);   // picked from the calendar below
   if (far) days.push(draft.date);
   $('#dates').innerHTML = days.map(d => `<button type="button" data-date="${d}" class="${d === draft.date ? 'on' : ''}"><small>${d === today ? 'Today' : fmt(d, {weekday:'short'})}</small><b>${fmt(d, {day:'numeric'})}</b><small>${fmt(d, {month:'short'})}</small></button>`).join('');
   if (far) $('#dates').scrollLeft = $('#dates').scrollWidth;
   $('#bdate').value = draft.date;
-  $('#times').innerHTML = slots(draft.date).map(s => `<button type="button" data-time="${s.t}" ${s.off ? 'disabled' : ''} class="${s.t === draft.time ? 'on' : ''}">${t12(s.t)}</button>`).join('');
+  $('#times').innerHTML = (dayClosed(draft.date) ? '<p class="note shut">Is din booking band hai. Koi aur din chunein.</p>' : '') + openSlots(draft.date).map(s => `<button type="button" data-time="${s.t}" ${s.off ? 'disabled' : ''} class="${s.t === draft.time ? 'on' : ''}">${t12(s.t)}</button>`).join('');
 }
 function bookView(kind = '') {   // '' = cart, 'new' = buy the pass, 'visit' = free visit on a pass
   const pass = kind ? passItem() : null, mode = kind ? 'Salon' : draft.mode;
   if (kind && !pass) return home();
   if (!kind && !count()) { location.replace('#cart'); return; }
   const today = nowIST().date;
-  if (!draft.date || draft.date < today) draft.date = slots(today).some(s => !s.off) ? today : addDays(today, 1);
+  if (!draft.date || draft.date < today) draft.date = firstOpenDay(today);
+  if (SALON.apiUrl) api().then(r => { if (!r.ok) return; setOffers(r.offers); if ($('#times')) picks(); }).catch(() => {});   // a day may have been closed since the app opened
   const step = (n, label, cls) => `<span class="${cls}"><b>${cls === 'ok' ? '✓' : n}</b>${label}</span>`;
   view.innerHTML = (kind ? bar(kind === 'new' ? 'थ्रेडिंग पास' : 'फ्री थ्रेडिंग स्लॉट', '#pass') : bar('Book Appointment', '#cart')) + `
     <div class="steps">${step(1, kind ? 'Pass' : 'Services', 'ok')}<i></i>${step(2, 'Time', 'on')}<i></i>${step(3, 'Slot confirm', '')}</div>
@@ -592,7 +593,7 @@ async function submitBooking(form) {
   const need = (field, m) => { form.elements[field].focus(); fail(m); };
   const kind = form.dataset.kind || '', pass = kind ? passItem() : null, mine = kind === 'visit' ? myPass() : null, mode = kind ? 'Salon' : draft.mode;
   if (mine && draft.date > passEnd(mine.date)) return fail(`आपका पास ${hiDate(passEnd(mine.date))} तक है। उससे पहले की तारीख़ चुनें।`);
-  if (!draft.time || slots(draft.date).find(s => s.t === draft.time)?.off !== false) { $('#times').scrollIntoView({block:'center', behavior:'smooth'}); return fail('Please choose a time slot.'); }
+  if (!draft.time || openSlots(draft.date).find(s => s.t === draft.time)?.off !== false) { $('#times').scrollIntoView({block:'center', behavior:'smooth'}); return fail('Please choose a time slot.'); }
   if (!name) return need('name', 'Please enter your name.');
   if (!/^[6-9]\d{9}$/.test(phone)) return need('phone', 'Please enter a valid 10-digit mobile number.');
   if (mode === 'Home' && !address) return need('address', 'Please enter your home address.');
@@ -914,7 +915,7 @@ async function loadOwner() {
   try {
     const r = await ownerCall('list');
     owner.data = r;
-    offers = r.offers;
+    setOffers(r.offers);
     try { sessionStorage.setItem('wc_pw', pw); } catch { /* ignore */ }
     if (owner.remember) store.set('ownerpw', pw);
     else if (owner.remember === false) forgetPw();
@@ -929,7 +930,7 @@ async function ownerAction(op, extra, message) {
   try {
     await ownerCall(op, extra);
     const r = await ownerCall('list');
-    owner.data = r; offers = r.offers;
+    owner.data = r; setOffers(r.offers);
     ringFor(r.bookings);
     toast(message);
   } catch (e) { toast(e.message); return false; }
@@ -948,8 +949,8 @@ async function refreshOwner() {
     const known = new Set(before.bookings.map(b => b.id));
     const fresh = r.bookings.filter(b => b.status === 'New' && !known.has(b.id));
     const changed = JSON.stringify(r) !== JSON.stringify(before);
-    owner.data = r; offers = r.offers;
-    if (changed && route() === 'admin' && ['Bookings','Clients','Reviews'].includes(owner.tab) && document.activeElement?.tagName !== 'INPUT') ownerView();
+    owner.data = r; setOffers(r.offers);
+    if (changed && route() === 'admin' && ['Bookings','Kamai','Clients','Reviews','Yaad karein'].includes(owner.tab) && document.activeElement?.tagName !== 'INPUT') ownerView();
     if (fresh.length && !alarm.on) { play('party'); toast(`New booking: ${fresh[0].name}`); try { navigator.vibrate?.(200); } catch { /* not supported */ } }
   } catch (e) {
     if (e.message === 'Wrong password') { signOut(); if (route() === 'admin') ownerView(); }
@@ -1003,6 +1004,32 @@ ${won ? `<small class="won">Lucky spin: ${esc(won.label)} · ${esc(won.code)}</s
     <div class="acts"><button type="button" class="go" data-history="${esc(c.phone)}" aria-expanded="${open}">${open ? 'History band karein ▴' : 'Poori history ▾'}</button><a href="${wa('91' + c.phone, `Hello ${c.name}, `)}" ${ext}>WhatsApp</a><a href="tel:+91${c.phone}">Call</a></div>${history}</article>`;
   }).join('') || '<p class="empty">No clients found.</p>';
 }
+// the owner's earnings, counted only from bookings marked "Done" (status Completed)
+function earnReport(all) {
+  const done = all.filter(b => b.status === 'Completed'), today = nowIST().date;
+  const monthOf = back => { const x = new Date(today.slice(0, 7) + '-01T00:00:00Z'); x.setUTCMonth(x.getUTCMonth() - back); return x.toISOString().slice(0, 7); };
+  const sum = list => list.reduce((s, b) => s + Number(b.total || 0), 0);
+  const inMonth = m => done.filter(b => b.date.slice(0, 7) === m);
+  const week = addDays(today, -6);
+  const cards = [['Aaj', done.filter(b => b.date === today)], ['Pichhle 7 din', done.filter(b => b.date >= week && b.date <= today)],
+    ['Is mahine', inMonth(monthOf(0))], ['Pichhle mahine', inMonth(monthOf(1))]];
+  const months = Array.from({length:6}, (_, i) => { const m = monthOf(i), list = inMonth(m); return {m, total:sum(list), n:list.length}; });
+  const top = Math.max(1, ...months.map(x => x.total));
+  const monthName = m => new Date(m + '-01T00:00:00Z').toLocaleDateString('en-IN', {timeZone:'UTC', month:'short', year:'numeric'});
+  // app bookings list each service as "Category: name x2 = ₹100"; visits typed by hand are free text and are not split
+  const sold = {};
+  for (const b of inMonth(monthOf(0))) for (const line of String(b.services).split('\n')) {
+    const m = line.match(/^(.+?): (.+) x(\d+) = ₹([\d,]+)/);
+    if (!m) continue;
+    const s = sold[`${m[1]}: ${m[2]}`] ||= {n:0, money:0};
+    s.n += Number(m[3]); s.money += Number(m[4].replace(/,/g, ''));
+  }
+  const best = Object.entries(sold).sort((a, b) => b[1].n - a[1].n || b[1].money - a[1].money).slice(0, 5);
+  return `<div class="stats">${cards.map(([k, list]) => `<div><b>${inr(sum(list))}</b><span>${k}</span><small>${list.length} visit${list.length === 1 ? '' : 's'}</small></div>`).join('')}</div>
+    <div class="card"><h3>Pichhle 6 mahine</h3>${months.map(x => `<div class="kmonth"><span>${monthName(x.m)}</span><i><u style="width:${Math.round(x.total / top * 100)}%"></u></i><b>${inr(x.total)}</b></div>`).join('')}</div>
+    <div class="card"><h3>Is mahine sabse zyada</h3>${best.length ? `<ol class="kbest">${best.map(([name, s]) => `<li><span>${esc(name)}</span><b>${s.n} baar · ${inr(s.money)}</b></li>`).join('')}</ol>` : '<p class="note">Abhi koi service Done nahi hui.</p>'}</div>
+    <p class="note">Sirf wahi booking gini jaati hai jis par <b>Done</b> dabaya gaya ho. Walk-in visit bhi ismein judti hai. Yeh app ke rate ka hisaab hai, asli payment alag ho sakta hai.</p>`;
+}
 function ownerView() {
   const head = bar('Owner Panel', '#account');
   if (!SALON.apiUrl) {
@@ -1024,6 +1051,12 @@ function ownerView() {
     const list = all.filter(b => ({New:b.status === 'New', Today:b.date === today && b.status !== 'Cancelled', Upcoming:b.date > today && b.status !== 'Cancelled', All:true})[owner.filter])
       .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) * (owner.filter === 'All' ? -1 : 1));
     body = chips(['New','Today','Upcoming','All'], owner.filter, 'filter') + (list.map(ownerCard).join('') || '<p class="empty">Nothing here.</p>');
+  } else if (owner.tab === 'Chhutti') {
+    body = ownerClosed();
+  } else if (owner.tab === 'Yaad karein') {
+    body = ownerMissed(all);
+  } else if (owner.tab === 'Kamai') {
+    body = earnReport(all);
   } else if (owner.tab === 'Clients') {
     body = `<div class="card">${field('cq', 'Search by name or number', owner.q, 'id="cq"')}</div><div id="clients">${clientCards()}</div>`;
   } else if (owner.tab === 'Khaas din') {
@@ -1045,7 +1078,7 @@ function ownerView() {
   const okbox = given ? `<div class="card okbox"><b>✓ ${esc(given.name)}: ${esc(when(given))}</b><p class="note">Slot save ho gaya. Ab client ko batayein.</p><a class="btn" href="${wa('91' + String(given.phone).replace(/\D/g, ''), ownerText(given))}" ${ext}>Send confirmation on WhatsApp</a></div>` : '';
   const alarmCard = `<div class="card alarmcard ${alarm.on ? 'on' : ''}"><b>${li('bell')}Booking alarm ${alarm.on ? 'CHALU hai' : 'band hai'}</b><p class="note">${alarm.on ? 'Nayi booking aate hi ghanti bajegi. Is phone par app khuli rakhein, charger laga rahe to behtar.' : 'Chalu karein: nayi booking aate hi is phone par zor se ghanti bajegi.'}</p><button type="button" class="btn ${alarm.on ? 'line' : ''}" data-alarm="${alarm.on ? '' : '1'}">${alarm.on ? 'Alarm band karein' : 'Alarm chalu karein'}</button></div>`;
   view.innerHTML = head + `<section>${alarmCard}<div class="stats">${stats.map(([k, v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('')}</div></section>
-    <section>${chips(['Bookings','Clients','Khaas din','Reviews','Offers','Rates','Walk-in'], owner.tab, 'tab', 'wrap')}${okbox}${body}<div class="acts"><button type="button" data-refresh>Refresh</button><button type="button" data-logout>Log out</button></div></section>`;
+    <section>${chips(['Bookings','Kamai','Chhutti','Yaad karein','Clients','Khaas din','Reviews','Offers','Rates','Walk-in'], owner.tab, 'tab', 'wrap')}${okbox}${body}<div class="acts"><button type="button" data-refresh>Refresh</button><button type="button" data-logout>Log out</button></div></section>`;
 }
 
 /* ---------- Welcome card, shown once on each phone ---------- */
@@ -1230,7 +1263,7 @@ document.addEventListener('click', e => {
   else if (d.filter) { owner.filter = d.filter; ownerView(); boing(`[data-filter="${d.filter}"]`); }
   else if (d.set) { if (confirmTap(el, d.set === 'Cancelled' ? 'Pakka cancel?' : 'Pakka ho gaya?')) { el.disabled = true; ownerAction('status', {id:d.id, status:d.set}, 'Marked ' + d.set); } }
   else if (d.showreview) { el.disabled = true; ownerAction('showReview', {id:d.showreview, show:d.show === '1'}, d.show === '1' ? 'Review ab app mein dikhega' : 'Review chhupa diya'); }
-  else if (d.deloffer) { if (confirmTap(el, 'Pakka hatayein?')) { el.disabled = true; ownerAction('delOffer', {id:d.deloffer}, 'Offer removed'); } }
+  else if (d.deloffer) { if (confirmTap(el, 'Pakka hatayein?')) { el.disabled = true; ownerAction('delOffer', {id:d.deloffer}, d.unshut === undefined ? 'Offer removed' : 'Booking khul gayi'); } }
   else if (d.refresh !== undefined) { owner.data = null; ownerView(); }
   else if (d.logout !== undefined) { signOut(); ownerView(); }
 });
@@ -1278,6 +1311,8 @@ document.addEventListener('submit', async e => {
     if (canSpin() && hasId()) startSpin();
   } else if (form.id === 'lf') {
     pw = values.password.trim(); owner.remember = Boolean(values.remember); owner.data = null; owner.error = ''; ownerView();
+  } else if (form.id === 'cf') {
+    await closeSubmit(form, button);
   } else if (form.id === 'of') {
     if (!values.title.trim()) return toast('Enter the offer name');
     button.disabled = true;
@@ -1319,7 +1354,7 @@ const greetings = () => {
 if (window.openSplash) openSplash(greetings, tried); else { $('#splash')?.remove(); greetings(); }
 refreshStatus();
 if (SALON.apiUrl) api().then(r => {
-  offers = r.offers || [];
+  setOffers(r.offers);
   reviews = [...(r.reviews || []), ...REVIEWS];
   let repriced = false;
   if (r.rates) { store.set('rates', r.rates); repriced = applyRates(r.rates); }
