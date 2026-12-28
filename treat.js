@@ -8,7 +8,8 @@ const NEEDLE_CARE = ['Do not touch or wash your face for the first few hours, or
 const NEEDLE_NOTE = ['A consultation is needed first', 'Tell us if you are pregnant or diabetic, have a blood disorder, take blood thinners, or have an infection or cold sores',
   'Ask for a new sealed needle to be opened in front of you'];
 
-// items = names exactly as in the rate list (data.js). Photos: img/t/<k>-2.webp, one whole 4:5 picture each
+// items = names exactly as in the rate list (data.js). Photos: img/t/<k>-2.webp, one whole 4:5 picture each.
+// A replaced photo needs a new number (RENEWED), or phones go on showing the saved old one.
 const TREATMENTS = [
   {k:'hydra', g:'skin', name:'Hydra Facial', items:['Hydra Facial – Basic', 'Hydra Facial – Advance'], sizes:['Basic', 'Advance'], tag:'Hydrate. Cleanse. Glow.',
     good:['Deep cleansing & gentle exfoliation', 'Intense hydration & moisture', 'Unclogs pores & removes blackheads', 'Smoother, softer skin texture', 'Instant glow, no downtime'],
@@ -106,7 +107,9 @@ const TREATMENTS = [
 
 const trItem = (t, label) => findItem(t.g === 'hair' ? 'Hair Treatments' : 'Advanced Skin Treatments', label);
 const treatmentOf = i => TREATMENTS.find(t => t.items.some(label => trItem(t, label)?.id === i.id));
-const trCard = t => `<button type="button" class="trcard" data-treat="${t.k}"><img src="img/t/${t.k}-2.webp" alt="" width="880" height="1100" loading="lazy">
+const RENEWED = {acne:3, blemish:3, hand:3, derma:3};
+const trPhoto = k => `img/t/${k}-${RENEWED[k] || 2}.webp`;
+const trCard = t => `<button type="button" class="trcard" data-treat="${t.k}"><img src="${trPhoto(t.k)}" alt="" width="880" height="1100" loading="lazy">
   <b>${esc(t.name)}</b><span>${esc(t.tag)}</span><em>${t.items.map(label => inr(trItem(t, label).price)).join(' / ')}</em></button>`;
 
 function treatmentsView() {
@@ -120,7 +123,7 @@ function treatmentPage(t) {
   const list = (items, cls) => `<ul class="${cls}">${items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
   const buy = t.items.map((label, n) => { const i = trItem(t, label);
     return `<div class="trbuy"><span><small>${t.sizes ? esc(t.sizes[n]) : 'Treatment price'}</small><b>${inr(i.price)}/-</b></span>${ctl(i.id)}</div>`; }).join('');
-  return `<img class="trimg" src="img/t/${t.k}-2.webp" alt="${esc(t.name)}" width="880" height="1100">
+  return `<img class="trimg" src="${trPhoto(t.k)}" alt="${esc(t.name)}" width="880" height="1100">
     <div class="trpage"><header><h2>${esc(t.name)}</h2><small>We Care Salon &amp; Cosmetology Centre</small><p>${esc(t.tag)}</p></header>
     <h3>5 key benefits</h3>${list(t.good, 'trgood')}
     <div class="trbest"><h3>Best suited for</h3>${list(t.best, '')}</div>

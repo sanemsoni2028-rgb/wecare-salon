@@ -1,6 +1,6 @@
 // Everything is saved on the first visit, so the app then opens without internet.
 // Pages and code: newest first, so updates show at once. Photos, stickers and fonts: the saved copy at once.
-const CACHE = 'wecare-v39';
+const CACHE = 'wecare-v40';
 const FILES = [
   './', 'index.html', 'styles.css', 'data.js', 'facials.js', 'treat.js', 'glow.js', 'refer.js', 'plan.js', 'fest.js', 'splash.js', 'cal.js',
   'img/fest/pine.svg', 'img/fest/blossoms.svg', 'fonts/greatvibes.woff2', 'fonts/specialelite.woff2', 'fx.js', 'help.js', 'doll.js', 'engage.js',
@@ -17,9 +17,9 @@ const FILES = [
   'img/s/setup.webp', 'img/s/tap.webp', 'img/s/wipe.webp', 'img/f/diff.webp', 'img/f/head-a.webp', 'img/f/head-b.webp', 'img/f/head-g.webp',
   'img/f/head-s.webp', 'img/f/head-t.webp', 'img/f/head-x.webp', 'img/f/ing-a.webp', 'img/f/ing-b.webp', 'img/f/ing-g.webp', 'img/f/ing-s.webp',
   'img/f/ing-t.webp', 'img/f/kit-a.webp', 'img/f/kit-b.webp', 'img/f/kit-g.webp', 'img/f/kit-s.webp', 'img/f/kit-t.webp', 'img/f/one-a.webp',
-  'img/f/one-b.webp', 'img/f/one-g.webp', 'img/f/one-s.webp', 'img/f/one-t.webp', 'img/f/tools.webp', 'img/f/trust.webp', 'img/t/acne-2.webp',
-  'img/t/blemish-2.webp', 'img/t/carbon-2.webp', 'img/t/dandruff-2.webp', 'img/t/derma-2.webp', 'img/t/eight-2.webp', 'img/t/glass-2.webp',
-  'img/t/glow-2.webp', 'img/t/hand-2.webp', 'img/t/hydra-2.webp', 'img/t/keratin-2.webp', 'img/t/lip-2.webp', 'img/t/meso-2.webp',
+  'img/f/one-b.webp', 'img/f/one-g.webp', 'img/f/one-s.webp', 'img/f/one-t.webp', 'img/f/tools.webp', 'img/f/trust.webp', 'img/t/acne-3.webp',
+  'img/t/blemish-3.webp', 'img/t/carbon-2.webp', 'img/t/dandruff-2.webp', 'img/t/derma-3.webp', 'img/t/eight-2.webp', 'img/t/glass-2.webp',
+  'img/t/glow-2.webp', 'img/t/hand-3.webp', 'img/t/hydra-2.webp', 'img/t/keratin-2.webp', 'img/t/lip-2.webp', 'img/t/meso-2.webp',
   'img/t/nano-2.webp', 'img/t/neck-2.webp', 'img/t/oil-2.webp', 'img/t/olaplex-2.webp', 'img/t/prp-2.webp', 'img/t/rebond-2.webp',
   'img/t/underarm-2.webp', 'img/t/vampire-2.webp', 'img/p/arm.webp', 'img/p/artist-smile.webp', 'img/p/artist.webp', 'img/p/back.webp',
   'img/p/blade.webp', 'img/p/blush.webp', 'img/p/brow-artist.webp', 'img/p/brow.webp', 'img/p/browsalon.webp', 'img/p/candle.webp', 'img/p/chin.webp',
