@@ -705,21 +705,18 @@ body:has(#sheet){overflow:hidden}
 
 /* ---------- The offer banner on Home ---------- */
 .hb{position:relative;color:#fff;background:linear-gradient(150deg,#152c1d,#2d553b);padding-top:env(safe-area-inset-top)}
-.hbtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.hbtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;margin-left:calc(12px + min(41%,176px))}
+.hbphoto{position:absolute;z-index:2;left:12px;top:calc(12px + env(safe-area-inset-top));width:min(41%,176px);height:calc(100% - 36px - env(safe-area-inset-top));object-fit:cover;object-position:42% 0;border-radius:14px;box-shadow:0 6px 18px #00000047}
 .hbtrack::-webkit-scrollbar{display:none}
-.hbslide{position:relative;flex:0 0 100%;height:226px;scroll-snap-align:start;scroll-snap-stop:always;display:block;overflow:hidden;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left}
-.hbtext{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:7px;width:58%;height:100%;padding:20px 0 30px 16px}
-.hbchip{background:#ffffff1f;border:1px solid #ffffff3d;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:800;white-space:nowrap}
-.hbtext b{font:800 21px/1.28 'Plus Jakarta Sans',system-ui,sans-serif}
-.hbtext small{font-size:12px;font-weight:600;line-height:1.45;color:#dfe9e0}
-.hbtext em{margin-top:auto;font-style:normal;background:#fff;color:var(--deep);border-radius:8px;padding:7px 13px;font-size:12px;font-weight:800;white-space:nowrap}
-.hbart{position:absolute;top:0;bottom:24px;right:0;width:40%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px}
-.hbart img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;border-radius:12px}
-.hbart img:first-child{grid-row:1/3;align-self:end;height:calc(100% - 58px)}
-.hbart img:nth-child(2){border-radius:0 0 0 12px}
-.hbart img:last-child{border-radius:12px 0 0 12px}
-.hbtools{position:absolute;z-index:3;top:calc(10px + env(safe-area-inset-top));right:10px;display:flex;gap:8px}
-.hbtools .iconbtn{width:38px;height:38px;border:0;color:var(--deep);box-shadow:0 2px 10px #0000003d}
+.hbslide{position:relative;flex:0 0 100%;height:232px;scroll-snap-align:start;scroll-snap-stop:always;display:block;overflow:hidden;border:0;padding:0;background:none;color:inherit;font:inherit;text-align:left}
+.hbtext{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:6px;height:100%;padding:50px 12px 22px}
+@media(max-width:359px){.hbslide{height:252px}}
+.hbchip{background:#ffffff1f;border:1px solid #ffffff3d;border-radius:8px;padding:3px 9px;font-size:11px;font-weight:800;white-space:nowrap}
+.hbtext b{font:800 18px/1.28 'Plus Jakarta Sans',system-ui,sans-serif}
+.hbtext small{font-size:11.5px;font-weight:600;line-height:1.4;color:#dfe9e0}
+.hbtext em{margin-top:auto;font-style:normal;background:#fff;color:var(--deep);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:800;white-space:nowrap}
+.hbtools{position:absolute;z-index:3;top:calc(8px + env(safe-area-inset-top));right:10px;display:flex;gap:8px}
+.hbtools .iconbtn{width:36px;height:36px;border:0;color:var(--deep);box-shadow:0 2px 10px #0000003d}
 .hbbars{position:absolute;z-index:3;left:16px;right:16px;bottom:9px;display:flex;gap:7px}
 .hbbars button{flex:1;border:0;background:none;padding:9px 0;margin:-9px 0}
 .hbbars i{display:block;position:relative;height:3px;border-radius:99px;overflow:hidden;background:#ffffff4d}
@@ -808,6 +805,7 @@ body:has(#sheet){overflow:hidden}
 .refhero i{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:#e9c46a;color:#2f3626}
 .refhero i .li{width:34px;height:34px}
 .refhero h2{font-size:22px;line-height:1.35;margin:0}
+.refhero p{margin:10px 0 0;font-size:14px;line-height:1.55;color:#eef3e6}
 .glowhead{display:flex;gap:16px;align-items:center}
 .glowhead h2,.quizcard h2{font-size:18px;margin:4px 0}
 .glowhead p{color:var(--muted);font-size:13px}
@@ -921,6 +919,9 @@ body:has(#sheet){overflow:hidden}
 .hbslide.festive,.fhero{background-image:radial-gradient(circle at 8% 14%,#f1c45270 0 2.500px,transparent 3px),radial-gradient(circle at 47% 10%,#ffffff55 0 2px,transparent 2.500px),
   radial-gradient(circle at 56% 44%,#f1c452 0 1.500px,transparent 2px),radial-gradient(circle at 50% 80%,#f1c45288 0 3px,transparent 3.500px),radial-gradient(circle at 36% 93%,#ffffff44 0 2px,transparent 2.500px),
   radial-gradient(ellipse at 80% 0,#f1c4523a,transparent 62%)}
+/* on the banner the sparkles sit clear of the words */
+.hbslide.festive{background-image:radial-gradient(circle at 8% 13%,#f1c45270 0 2.500px,transparent 3px),radial-gradient(circle at 94% 36%,#f1c452 0 1.500px,transparent 2px),
+  radial-gradient(circle at 90% 82%,#f1c45288 0 3px,transparent 3.500px),radial-gradient(circle at 62% 81%,#ffffff44 0 2px,transparent 2.500px),radial-gradient(ellipse at 80% 0,#f1c4523a,transparent 62%)}
 .festive .hbchip{background:var(--fa,#e9c46a);border-color:var(--fa,#e9c46a);color:var(--f1,#2f3626)}
 .festive .hbtext b{color:var(--fa,#f6d98b)}
 .festive .hbtext em{background:var(--fa,#e9c46a);color:var(--f1,#2f3626)}
@@ -959,7 +960,8 @@ body:has(#sheet){overflow:hidden}
 .feststrip b{display:block;padding:0 12px 5px;line-height:17px;font-size:13.500px;letter-spacing:.02em;color:var(--fa)}
 .previewoff{display:block;width:100%;border:0;background:#fff7df;color:#6d4c0d;padding:8px;font-weight:800;font-size:12px}
 body[data-fest] .hb{background:linear-gradient(150deg,var(--f1),var(--f2));padding-top:0}
-body[data-fest] .hbtools{top:10px}
+body[data-fest] .hbtools{top:8px}
+body[data-fest] .hbphoto{top:12px;height:calc(100% - 36px)}
 body[data-fest] .hero{padding-top:8px;background:linear-gradient(180deg,color-mix(in srgb,var(--f2) 11%,#fff),#fff 75%)}
 body[data-fest] .bar{border-bottom:3px solid var(--fa)}
 body[data-fest] #nav{border-top:2px solid var(--fa)}

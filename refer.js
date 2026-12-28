@@ -33,7 +33,9 @@ function invitedCard() {
   return `<section><div class="card invited">${li('gift')}<span><b>${esc(refName(code))} ne aapko We Care bulaya hai</b><small>App se book karein, unka naam salon tak apne aap pahunch jayega.</small></span></div></section>`;
 }
 
-const referTile = () => REFER.on ? `<a class="reftile" href="#refer"><i>${li('gift')}</i><span><b>${REFER.need} dost bulaayein</b><small>${inr(REFER.reward)} ki service FREE paayein</small></span><em>›</em></a>` : '';
+// poora offer ek line mein, jahan bhi dikhe
+const referLine = () => `Aap ${REFER.need} naye dost ko refer karein aur wo ${inr(REFER.min)} se zyada ki service lein, to aapko ${inr(REFER.reward)} tak ki service FREE.`;
+const referTile = () => REFER.on ? `<a class="reftile" href="#refer"><i>${li('gift')}</i><span><b>${REFER.need} dost bulaayein</b><small>${referLine()}</small></span><em>›</em></a>` : '';
 
 function referView() {
   if (!REFER.on) return home();
@@ -43,7 +45,7 @@ function referView() {
   const terms = ['Dost naye client hon, yaani We Care mein pehli baar aayein.', `Har dost ka bill ${inr(REFER.min)} se zyada ho. Ek dost ek hi baar gina jaata hai.`,
     'Dost aapke link se book karein, ya salon mein aapka naam aur number batayein.', 'Ginti salon apne record se karta hai.'];
   view.innerHTML = bar('Dost bulaayein', '#home') + `
-    <section><div class="card refhero"><i>${li('gift')}</i><h2>${REFER.need} dost bulaayein,<br>${inr(REFER.reward)} ki service FREE</h2></div></section>
+    <section><div class="card refhero"><i>${li('gift')}</i><h2>${REFER.need} dost bulaayein,<br>${inr(REFER.reward)} ki service FREE</h2><p>${referLine()}</p></div></section>
     <section><ol class="how">${steps.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ol></section>
     <section>${code ? `<div class="card"><h3>Aapka link taiyaar hai</h3><p class="note">Is link se aaye dost ki booking ke saath aapka naam salon tak jaata hai.</p>
         <button type="button" class="btn" data-refwa>WhatsApp par dost ko bhejein</button><button type="button" class="btn line" data-refcopy>Link copy karein</button></div>`

@@ -268,22 +268,22 @@ function bannerSlides() {
   const party = Math.min(...Object.values(ITEMS).filter(i => i.title === 'Party Makeup').map(i => i.price));
   return [
     ...offers.map(o => ({chip:'Special offer', title:esc(o.title), sub:esc(o.details + (o.till ? ` · ${niceDate(o.till)} tak` : '')), cta:'WhatsApp par puchein',
-      href:wa(SALON.whatsapp, 'Hello, I want to know about the offer: ' + o.title), art:['g3.jpg', 'p/facial.webp', 'g2.jpg']})),
-    festNow()?.sets.length > 0 && {cls:'festive', chip:festNow().name, title:(nowIST().date >= festNow().day && festNow().afterTitle) || festNow().title || `${festNow().name} ke liye taiyar?`, sub:festNow().sub || 'Apna time pehle se le lein', cta:'Dekhein', href:'#festive', art:['p/lipbrush.webp', 'p/styling.webp', 'p/nails-red.webp']},
-    pass && {lang:'hi', chip:'ख़ास ऑफ़र', title:'पूरे साल थ्रेडिंग फ्री!', sub:`सिर्फ़ ${inr(pass.price)} एक बार, फिर जितनी बार चाहें`, cta:'अभी बुक करें', href:'#pass', art:['threading.jpg', 'p/brow.webp', 'p/face3.webp']},
-    REFER.on && {chip:'Dost bulaayein', title:`${REFER.need} dost = ${inr(REFER.reward)} free`, sub:`Har dost ${inr(REFER.min)} se zyada ki service le`, cta:'Apna link lein', href:'#refer', art:['p/facial2.webp', 'p/massager.webp', 'p/nails-art.webp']},
-    off > 0 && {chip:'Bridal offer', title:`Bridal packages par ${off}% tak off`, sub:`${inr(Math.min(...BRIDALS.map(p => p.price)))} se shuru`, cta:'Packages dekhein', href:'#bridal', art:['g2.jpg', 'g3.jpg', 'g5.jpg']},
-    classic && {chip:'Combo deal', title:`Combo par ${inr(classic.old - classic.price)} ki bachat`, sub:`${esc(classic.name)}: ${inr(classic.old)} wala sirf ${inr(classic.price)}`, cta:'Combos dekhein', href:'#combos', art:['p/facial2.webp', 'p/nails-art.webp', 'p/styling.webp']},
-    canSpin() ? {chip:'Pehli booking', title:'Pehli baar? Lucky spin ghumayein', sub:`Naye client ke liye ek spin · offer ${WHEEL.days} din tak`, cta:'Spin karein', spin:true, art:['p/massager.webp', 'p/cutwash.webp', 'p/cleanup.webp']}
-      : {chip:'Party season', title:`Party makeup ${inr(party)} se`, sub:'Junior, Senior aur HD makeup artist', cta:'Rate dekhein', href:'#cat-makeup', art:['p/artist-smile.webp', 'p/flatlay.webp', 'p/palettes.webp']}
+      href:wa(SALON.whatsapp, 'Hello, I want to know about the offer: ' + o.title)})),
+    festNow()?.sets.length > 0 && {cls:'festive', chip:festNow().name, title:(nowIST().date >= festNow().day && festNow().afterTitle) || festNow().title || `${festNow().name} ke liye taiyar?`, sub:festNow().sub || 'Apna time pehle se le lein', cta:'Dekhein', href:'#festive'},
+    pass && {lang:'hi', chip:'ख़ास ऑफ़र', title:'पूरे साल थ्रेडिंग फ्री!', sub:`सिर्फ़ ${inr(pass.price)} एक बार, फिर जितनी बार चाहें`, cta:'अभी बुक करें', href:'#pass'},
+    REFER.on && {cls:'refer', title:`${REFER.need} dost = ${inr(REFER.reward)} free`, sub:referLine(), cta:'Apna link lein', href:'#refer'},
+    off > 0 && {chip:'Bridal offer', title:`Bridal packages par ${off}% tak off`, sub:`${inr(Math.min(...BRIDALS.map(p => p.price)))} se shuru`, cta:'Packages dekhein', href:'#bridal'},
+    classic && {chip:'Combo deal', title:`Combo par ${inr(classic.old - classic.price)} ki bachat`, sub:`${esc(classic.name)}: ${inr(classic.old)} wala sirf ${inr(classic.price)}`, cta:'Combos dekhein', href:'#combos'},
+    canSpin() ? {chip:'Pehli booking', title:'Pehli baar? Lucky spin ghumayein', sub:`Naye client ke liye ek spin · offer ${WHEEL.days} din tak`, cta:'Spin karein', spin:true}
+      : {chip:'Party season', title:`Party makeup ${inr(party)} se`, sub:'Junior, Senior aur HD makeup artist', cta:'Rate dekhein', href:'#cat-makeup'}
   ].filter(Boolean);
 }
 function banner() {
   const list = bannerSlides();
-  const inner = (x, n) => `<span class="hbtext"><span class="hbchip">${x.chip}</span><b>${x.title}</b><small>${x.sub}</small><em>${x.cta} ›</em></span>
-    <span class="hbart">${x.art.map(src => `<img src="img/${src}" alt="" ${n ? 'loading="lazy"' : ''}>`).join('')}</span>`;
-  return `<div class="hb" data-at="0"><div class="hbtrack">${list.map((x, n) => x.spin ? `<button type="button" class="hbslide" data-spinopen>${inner(x, n)}</button>`
-      : `<a class="hbslide${x.cls ? ' ' + x.cls : ''}" ${x.lang ? `lang="${x.lang}"` : ''} href="${x.href}" ${x.href.startsWith('https') ? ext : ''}>${inner(x, n)}</a>`).join('')}</div>
+  const inner = x => `<span class="hbtext">${x.chip ? `<span class="hbchip">${x.chip}</span>` : ''}<b>${x.title}</b><small>${x.sub}</small><em>${x.cta} ›</em></span>`;
+  // one photo, the owner at work, stays put; only the words beside it change
+  return `<div class="hb" data-at="0"><img class="hbphoto" src="img/p/owner.webp" alt="We Care Salon mein skin treatment" width="640" height="806"><div class="hbtrack">${list.map(x => x.spin ? `<button type="button" class="hbslide" data-spinopen>${inner(x)}</button>`
+      : `<a class="hbslide${x.cls ? ' ' + x.cls : ''}" ${x.lang ? `lang="${x.lang}"` : ''} href="${x.href}" ${x.href.startsWith('https') ? ext : ''}>${inner(x)}</a>`).join('')}</div>
     <div class="hbtools"><a class="iconbtn" href="#calendar" aria-label="Mera Calendar">${li('calendar')}</a><button type="button" class="iconbtn" data-sound="" aria-label="Tap sound on or off">${soundLabel()}</button><button type="button" class="iconbtn" data-share aria-label="Share the app">${li('share')}</button></div>
     <div class="hbbars">${list.map((_, n) => `<button type="button" class="${n ? '' : 'on'}" data-slide="${n}" aria-label="Offer ${n + 1} of ${list.length}"><i></i></button>`).join('')}</div></div>`;
 }

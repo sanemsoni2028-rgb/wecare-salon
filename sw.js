@@ -1,6 +1,6 @@
 // Everything is saved on the first visit, so the app then opens without internet.
 // Pages and code: newest first, so updates show at once. Photos, stickers and fonts: the saved copy at once.
-const CACHE = 'wecare-v38';
+const CACHE = 'wecare-v39';
 const FILES = [
   './', 'index.html', 'styles.css', 'data.js', 'facials.js', 'treat.js', 'glow.js', 'refer.js', 'plan.js', 'fest.js', 'splash.js', 'cal.js',
   'img/fest/pine.svg', 'img/fest/blossoms.svg', 'fonts/greatvibes.woff2', 'fonts/specialelite.woff2', 'fx.js', 'help.js', 'doll.js', 'engage.js',
@@ -32,12 +32,12 @@ const FILES = [
   'img/p/iron.webp', 'img/p/jar.webp', 'img/p/jaw.webp', 'img/p/keratin.webp', 'img/p/kp-bridal.webp', 'img/p/kp-glass.webp', 'img/p/kp-tan.webp',
   'img/p/laser.webp', 'img/p/led.webp', 'img/p/leg.webp', 'img/p/lip.webp', 'img/p/lipbrush.webp', 'img/p/mani.webp', 'img/p/mask-band.webp',
   'img/p/massage-face.webp', 'img/p/massager.webp', 'img/p/meso.webp', 'img/p/moisturizer.webp', 'img/p/mud.webp', 'img/p/nails-art.webp',
-  'img/p/nails-gloves.webp', 'img/p/nails-red.webp', 'img/p/neck.webp', 'img/p/oilbowl.webp', 'img/p/oilpump.webp', 'img/p/palette-macro.webp',
-  'img/p/palettes.webp', 'img/p/pedi.webp', 'img/p/pedi2.webp', 'img/p/peel.webp', 'img/p/peeloff.webp', 'img/p/polish.webp', 'img/p/prp.webp',
-  'img/p/root.webp', 'img/p/scrub.webp', 'img/p/serum.webp', 'img/p/sheet.webp', 'img/p/side.webp', 'img/p/smooth.webp', 'img/p/spa.webp',
-  'img/p/spabowl.webp', 'img/p/steam.webp', 'img/p/straight.webp', 'img/p/strip.webp', 'img/p/styling.webp', 'img/p/towelmask.webp',
-  'img/p/tummy.webp', 'img/p/turban.webp', 'img/p/underarm.webp', 'img/p/vampire.webp', 'img/p/wash.webp', 'img/p/wax.webp', 'img/p/waxstrip.webp',
-  'img/p/whitemask.webp', 'img/3d/party.webp'
+  'img/p/nails-gloves.webp', 'img/p/nails-red.webp', 'img/p/neck.webp', 'img/p/oilbowl.webp', 'img/p/oilpump.webp', 'img/p/owner.webp',
+  'img/p/palette-macro.webp', 'img/p/palettes.webp', 'img/p/pedi.webp', 'img/p/pedi2.webp', 'img/p/peel.webp', 'img/p/peeloff.webp',
+  'img/p/polish.webp', 'img/p/prp.webp', 'img/p/root.webp', 'img/p/scrub.webp', 'img/p/serum.webp', 'img/p/sheet.webp', 'img/p/side.webp',
+  'img/p/smooth.webp', 'img/p/spa.webp', 'img/p/spabowl.webp', 'img/p/steam.webp', 'img/p/straight.webp', 'img/p/strip.webp', 'img/p/styling.webp',
+  'img/p/towelmask.webp', 'img/p/tummy.webp', 'img/p/turban.webp', 'img/p/underarm.webp', 'img/p/vampire.webp', 'img/p/wash.webp', 'img/p/wax.webp',
+  'img/p/waxstrip.webp', 'img/p/whitemask.webp', 'img/3d/party.webp'
 ];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
