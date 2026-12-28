@@ -14,8 +14,8 @@ FONTS OF THE OPENING SCREEN
   The festival hangings (pine, marigold, baubles, lanterns, kites) are drawn in the app's own code.
 
 HELPER CHARACTER
-  img/p/helper.webp and helper-blink.webp: a picture supplied for this app by the person who ordered it;
-  the background was removed and a closed-eyes copy was made.
+  img/mini/: a picture supplied for this app by the person who ordered it; the background was removed and it
+  was cut into parts that can move. The faces are drawn in the app's own code.
 
 MIT License
 

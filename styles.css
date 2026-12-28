@@ -304,6 +304,7 @@ a:active,button:active:not(:disabled){scale:.9;transition-duration:.06s}
 .askcard em{font-style:normal;font-size:24px;color:var(--muted)}
 .chat{padding-bottom:40px}
 .chatnote{font-size:11.5px;color:var(--muted);text-align:center;font-weight:600;margin-bottom:12px}
+.chatmini{width:96px;margin:0 auto 4px}
 .msg{white-space:pre-line;width:fit-content;max-width:88%;border-radius:18px;padding:11px 14px;margin-bottom:8px;font-weight:500;scroll-margin-top:76px}
 .msg.bot{background:var(--soft);border-bottom-left-radius:6px}
 .msg.me{background:var(--sage-d);color:#fff;margin-left:auto;border-bottom-right-radius:6px}
@@ -343,47 +344,162 @@ a:active,button:active:not(:disabled){scale:.9;transition-duration:.06s}
 #offline{background:#fdf0d5;color:#6d4c0d;font-size:12px;font-weight:700;text-align:center;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
 :focus-visible{outline:3px solid #d3a53a;outline-offset:2px}
 
-/* ---------- The salon girl (doll.js) ---------- */
-.doll{display:block;width:104px;flex:none;animation:dbob 3.2s ease-in-out infinite;transform-origin:50% 100%}
-.doll img{display:block;width:100%;height:auto}
+/* ---------- Mini, the salon's helper (doll.js) ---------- */
+.doll{display:block;width:104px;flex:none}
 .doll.big{width:170px;margin:0 auto}
 .doll.mid{width:112px;margin:0 auto}
 .doll.mini{width:66px}
-@keyframes dbob{50%{transform:translateY(-4px) rotate(-1.2deg)}}
 @keyframes twinkle{0%,100%{opacity:.3;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+.mn{position:relative;display:block;width:100%;aspect-ratio:415/520;user-select:none;-webkit-user-select:none}
+.mn img,.mn svg{position:absolute;inset:0;display:block;width:100%;height:100%;fill:none;stroke:none;overflow:visible;pointer-events:none;-webkit-touch-callout:none}
+.m-all,.m-top,.m-arml,.m-armr,.m-head{position:absolute;inset:0;transition:rotate .25s,translate .25s}
+.m-all{transform-origin:52% 98%}
+.m-top{transform-origin:52% 74%;animation:m-breath 3s ease-in-out infinite}
+.m-head{transform-origin:53.5% 41%;animation:m-nod 5.400s ease-in-out infinite}
+.m-arml{transform-origin:38% 48%;animation:m-swayl 3s ease-in-out infinite}
+.m-armr{transform-origin:66.5% 52%;animation:m-swayr 3s ease-in-out infinite}
+.mn img.m-legl{transform-origin:45% 74%;transition:rotate .2s}
+.mn img.m-legr{transform-origin:58% 74%;transition:rotate .2s}
+.m-shadow{position:absolute;left:31%;right:26%;bottom:-2%;height:6%;border-radius:50%;background:radial-gradient(closest-side,#0b1a1066,#0b1a1000)}
+@keyframes m-breath{50%{translate:0 -1.300%}}
+@keyframes m-nod{30%{rotate:2.500deg}70%{rotate:-2.200deg}}
+@keyframes m-swayl{50%{rotate:4deg}}
+@keyframes m-swayr{50%{rotate:4deg}}
 
-/* ---------- The same girl walking along the bottom (buddy.js) ---------- */
-#buddy{position:fixed;z-index:15;left:0;bottom:calc(64px + env(safe-area-inset-bottom));width:66px;transform:translateX(var(--x,0px));transition:transform var(--walk,0ms) linear,bottom .25s;pointer-events:none}
+/* her face: each look shows its own eyes and mouth */
+.mf-arc,.mf-shut,.mf-heart,.mf-mouth,.mf-blush{display:none}
+.mf-smile{display:inline}
+.mf-look{transform:translate(var(--lx,0px),var(--ly,0px));transition:transform .2s}
+.mf-open{transform-box:fill-box;transform-origin:50% 60%;animation:m-blink 4.300s linear infinite}
+@keyframes m-blink{0%,93%,98%,100%{scale:1}95.500%{scale:1 .08}}
+.mf-brow{transform-box:fill-box;transform-origin:50% 50%;transition:translate .2s,rotate .2s}
+.mn[data-face="happy"] .mf-open,.mn[data-face="love"] .mf-open,.mn[data-face="sleep"] .mf-open,.mn[data-face="wink"] .mf-r .mf-open{display:none}
+.mn[data-face="happy"] .mf-arc,.mn[data-face="wink"] .mf-r .mf-arc,.mn[data-face="love"] .mf-heart,.mn[data-face="sleep"] .mf-shut{display:inline}
+.mn:is([data-face="happy"],[data-face="wink"],[data-face="love"],[data-face="wow"],[data-face="sad"],[data-face="sleep"],[data-face="think"]) .mf-smile{display:none}
+.mn:is([data-face="happy"],[data-face="wink"],[data-face="love"]) .mf-laugh{display:inline}
+.mn:is([data-face="wow"],[data-face="sleep"]) .mf-o{display:inline}
+.mn[data-face="sleep"] .mf-o{transform-box:fill-box;transform-origin:center;scale:.6}
+.mn[data-face="think"] .mf-flat{display:inline}
+.mn[data-face="sad"] .mf-frown{display:inline}
+.mn:is([data-face="love"],[data-face="happy"],[data-face="wink"]) .mf-blush{display:inline;opacity:.45}
+.mf-heart{transform-box:fill-box;transform-origin:center;animation:m-beat .7s ease-in-out infinite}
+@keyframes m-beat{50%{scale:1.160}}
+.mn[data-face="wow"] .mf-open{scale:1.120;animation:none}
+.mn[data-face="wow"] .mf-brow{translate:0 -7px}
+.mn[data-face="think"] .mf-look{transform:translate(4px,-4px)}
+.mn[data-face="think"] .mf-brow.mf-r{translate:0 -7px;rotate:-6deg}
+.mn[data-face="sad"] .mf-brow.mf-l{rotate:-16deg;translate:0 3px}
+.mn[data-face="sad"] .mf-brow.mf-r{rotate:16deg;translate:0 3px}
+/* talking: the mouth opens and shuts */
+.mn.talking .mf-mouth{display:none}
+.mn.talking .mf-smile{display:inline;animation:m-talka .36s steps(1) infinite}
+.mn.talking .mf-laugh{display:inline;animation:m-talkb .36s steps(1) infinite}
+@keyframes m-talka{0%{opacity:1}50%{opacity:0}}
+@keyframes m-talkb{0%{opacity:0}50%{opacity:1}}
+
+/* what comes out as she moves */
+.m-air{opacity:0}
+.mn svg.m-air path{stroke:#8fd0f5;stroke-width:6;stroke-linecap:round;stroke-dasharray:14 12;animation:bair .45s linear infinite}
+@keyframes bair{to{stroke-dashoffset:-26}}
+.m-glint{opacity:0;fill:#fff4b8}
+.mn svg.m-glint{fill:#ffd84d}
+.mn svg.m-glint path{transform-box:fill-box;transform-origin:center;animation:m-pop .36s ease-in-out infinite alternate}
+.mn svg.m-glint path:nth-child(2){animation-delay:.18s}
+@keyframes m-pop{from{scale:.4}to{scale:1.150}}
+.m-extra g{opacity:0}
+.m-extra text{font:800 46px 'Jakarta',system-ui,sans-serif;fill:#4f7d5d;stroke:#fff;stroke-width:5;paint-order:stroke}
+.m-extra path{fill:#ee3d68;stroke:#fff;stroke-width:3}
+.m-z text,.m-notes text,.m-hearts path{animation:m-float 1.800s ease-in-out infinite}
+.m-z text:nth-child(2),.m-notes text:nth-child(2),.m-hearts path:nth-child(2){animation-delay:-.6s}
+.m-z text:nth-child(3),.m-notes text:nth-child(3){animation-delay:-1.200s}
+@keyframes m-float{0%{opacity:0;translate:0 14px}35%{opacity:1}100%{opacity:0;translate:8px -30px}}
+.mn[data-act="sleep"] .m-z,.mn[data-act="dance"] .m-notes,.mn[data-face="love"] .m-hearts{opacity:1}
+.mn[data-act="dry"] .m-air,.mn[data-act="snip"] .m-glint{opacity:1}
+
+/* her moves */
+.mn[data-act="walk"] .m-all{animation:m-step .23s ease-in-out infinite alternate}
+.mn[data-act="walk"] img.m-legl{animation:m-legl .46s ease-in-out infinite alternate}
+.mn[data-act="walk"] img.m-legr{animation:m-legr .46s ease-in-out infinite alternate}
+.mn[data-act="walk"] .m-arml{animation:m-arml .46s ease-in-out infinite alternate}
+.mn[data-act="walk"] .m-armr{animation:m-armr .46s ease-in-out infinite alternate}
+.mn[data-act="walk"] .m-head{animation:m-headw .46s ease-in-out infinite alternate}
+@keyframes m-step{to{translate:0 -3.500%}}
+@keyframes m-legl{from{rotate:17deg}to{rotate:-15deg}}
+@keyframes m-legr{from{rotate:-15deg}to{rotate:17deg}}
+@keyframes m-arml{from{rotate:-11deg}to{rotate:7deg}}
+@keyframes m-armr{from{rotate:-7deg}to{rotate:12deg}}
+@keyframes m-headw{from{rotate:-3.500deg}to{rotate:3.500deg}}
+.mn[data-act="wave"] .m-armr{animation:m-wave .3s ease-in-out infinite alternate}
+.mn[data-act="wave"] .m-head{animation:none;rotate:7deg}
+@keyframes m-wave{from{rotate:-9deg}to{rotate:26deg}}
+.mn[data-act="jump"] .m-all{animation:m-jump 1s cubic-bezier(.3,.6,.4,1) both}
+.mn[data-act="jump"] .m-arml{animation:m-upl 1s ease-in-out both}
+.mn[data-act="jump"] .m-armr{animation:m-upr 1s ease-in-out both}
+.mn[data-act="jump"] img.m-legl{animation:m-tuckl 1s ease-in-out both}
+.mn[data-act="jump"] img.m-legr{animation:m-tuckr 1s ease-in-out both}
+.mn[data-act="jump"] .m-shadow{animation:m-shade 1s ease-in-out both}
+@keyframes m-jump{0%,100%{scale:1;translate:0 0}14%{scale:1.100 .860}40%{scale:.940 1.080;translate:0 -20%}58%{scale:1;translate:0 -23%}80%{scale:1.090 .880;translate:0 0}}
+@keyframes m-upl{30%,65%{rotate:-19deg;translate:0 -2%}}
+@keyframes m-upr{30%,65%{rotate:21deg;translate:0 -2%}}
+@keyframes m-tuckl{40%,60%{rotate:20deg}}
+@keyframes m-tuckr{40%,60%{rotate:-20deg}}
+@keyframes m-shade{40%,60%{scale:.55;opacity:.55}}
+.mn[data-act="dance"] .m-all{animation:m-step .24s ease-in-out infinite alternate}
+.mn[data-act="dance"] .m-top{animation:m-groove .48s ease-in-out infinite alternate}
+.mn[data-act="dance"] .m-arml{animation:m-dancel .48s ease-in-out infinite alternate}
+.mn[data-act="dance"] .m-armr{animation:m-dancer .48s ease-in-out infinite alternate}
+.mn[data-act="dance"] .m-head{animation:m-danceh .48s ease-in-out infinite alternate}
+.mn[data-act="dance"] img.m-legl{animation:m-legl .96s ease-in-out infinite alternate}
+.mn[data-act="dance"] img.m-legr{animation:m-legr .96s ease-in-out infinite alternate}
+@keyframes m-groove{from{rotate:-7deg}to{rotate:7deg}}
+@keyframes m-dancel{from{rotate:9deg}to{rotate:-22deg}}
+@keyframes m-dancer{from{rotate:25deg}to{rotate:-9deg}}
+@keyframes m-danceh{from{rotate:8deg}to{rotate:-8deg}}
+.mn[data-act="dry"] .m-arml{animation:m-dry .5s ease-in-out infinite alternate}
+.mn[data-act="dry"] .m-head{animation:none;rotate:-5deg}
+@keyframes m-dry{from{rotate:-8deg}to{rotate:5deg}}
+.mn[data-act="snip"] .m-armr{animation:m-snip .17s ease-in-out infinite alternate}
+@keyframes m-snip{from{rotate:-7deg}to{rotate:5deg}}
+.mn[data-act="spin"] .m-all{animation:m-spin .9s ease-in-out both}
+@keyframes m-spin{0%{transform:rotateY(0);translate:0 0}50%{translate:0 -10%}100%{transform:rotateY(360deg);translate:0 0}}
+.mn[data-act="tilt"] .m-head{animation:none;rotate:12deg}
+.mn[data-act="sleep"] .m-top{animation-duration:4.200s}
+.mn[data-act="sleep"] .m-head{animation:m-doze 4.200s ease-in-out infinite}
+.mn[data-act="sleep"] .m-arml{animation:none;rotate:-18deg}
+.mn[data-act="sleep"] .m-armr{animation:none;rotate:14deg}
+@keyframes m-doze{0%,100%{rotate:8deg;translate:0 0}50%{rotate:13deg;translate:0 1.200%}}
+.mn[data-act="drag"] img.m-legl{animation:m-legl .3s ease-in-out infinite alternate}
+.mn[data-act="drag"] img.m-legr{animation:m-legr .3s ease-in-out infinite alternate}
+.mn[data-act="drag"] .m-arml{animation:m-upl .5s ease-in-out infinite}
+.mn[data-act="drag"] .m-armr{animation:m-upr .5s ease-in-out infinite}
+.mn[data-act="drag"] .m-shadow{opacity:0}
+.mn[data-act="land"] .m-all{animation:m-land .6s ease-out both}
+@keyframes m-land{25%{scale:1.160 .800}55%{scale:.940 1.080;translate:0 -5%}78%{scale:1.050 .950}}
+
+/* ---------- Mini walking along the bottom (buddy.js) ---------- */
+#buddy{position:fixed;z-index:15;left:0;bottom:calc(64px + env(safe-area-inset-bottom));width:74px;transform:translate(var(--x,0px),var(--lift,0px));transition:transform var(--walk,0ms) linear,bottom .25s;pointer-events:none}
 body.has-cart #buddy{bottom:calc(134px + env(safe-area-inset-bottom))}
 #buddy[hidden]{display:none}
-.bgirl{display:block;width:66px;border:0;background:none;padding:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 4px 6px rgba(20,35,25,.25));transition:translate .3s,opacity .3s}
-.bbody{display:block;position:relative;transform-origin:50% 100%;animation:bbreath 3s ease-in-out infinite}
-.bbody img{display:block;width:100%;height:auto}
-.bbody .beyes{position:absolute;inset:0;opacity:0;animation:bblink 4.3s steps(1) infinite}
-@keyframes bblink{0%{opacity:0}93%{opacity:1}97%{opacity:0}}
-@keyframes bbreath{50%{transform:translateY(-3px) rotate(-1.2deg)}}
-.bwind{position:absolute;left:-19px;top:23%;width:23px;height:20px;fill:none;stroke:#7fbfe6;stroke-width:2;stroke-linecap:round;opacity:0;animation:bwind 6s ease-out infinite}
-.bwind path{stroke-dasharray:11 9;animation:bair .6s linear infinite}
-@keyframes bwind{0%,55%,92%,100%{opacity:0}62%,84%{opacity:1}}
-@keyframes bair{to{stroke-dashoffset:-20}}
-#buddy.walking .bbody{animation:bstep .36s ease-in-out infinite alternate}
-#buddy.walking .bwind{animation:none}
-@keyframes bstep{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-6px) rotate(4deg)}}
+#buddy.dragging{z-index:40}
+.bgirl{display:block;width:74px;border:0;background:none;padding:0;pointer-events:auto;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 4px 5px rgba(20,35,25,.22));transform-origin:50% 100%;transition:translate .3s,opacity .3s,transform .3s}
+#buddy.talking .bgirl,#buddy.dragging .bgirl{transform:scale(1.180)}
 #buddy.turned .bgirl{scale:-1 1}
 #buddy.away .bgirl{translate:0 34px;opacity:0;pointer-events:none}
-.bsay{position:absolute;right:0;bottom:100%;margin:0 0 8px;width:max-content;max-width:min(206px,58vw);background:#fff;color:#1d2b22;border:1px solid #e1e7df;border-radius:14px;padding:9px 12px;font-size:12.5px;font-weight:700;line-height:1.4;box-shadow:0 8px 22px rgba(20,35,25,.18);opacity:0;translate:0 6px;transition:opacity .25s,translate .25s;pointer-events:none}
+.bsay{position:absolute;right:0;bottom:100%;margin:0 0 20px;width:max-content;max-width:min(206px,58vw);background:#fff;color:#1d2b22;border:1px solid #e1e7df;border-radius:14px;padding:9px 12px;font-size:12.500px;font-weight:700;line-height:1.400;box-shadow:0 8px 22px rgba(20,35,25,.18);opacity:0;translate:0 8px;pointer-events:none;transition:opacity .25s,translate .25s}
 #buddy.lefty .bsay{right:auto;left:0}
 #buddy.talking .bsay{opacity:1;translate:0 0;pointer-events:auto;cursor:pointer}
 #buddy.away .bsay{opacity:0;pointer-events:none}
 .bhead{display:flex;align-items:center;gap:12px;margin:0 36px 14px 0}
-.bhead img{flex:none;width:62px;height:auto}
+.bhead .mn{flex:none;width:92px}
+.bfun{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.bfun button{border:1px solid var(--line);border-radius:20px;background:var(--mist);color:var(--sage-d);padding:9px 2px;font-family:inherit;font-size:11.500px;font-weight:800;white-space:nowrap}
 .bhead h2{margin:0;font-size:17px;line-height:1.35}
 .bhead p{margin:3px 0 0;font-size:12px;font-weight:700;color:var(--muted)}
 .bopts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
 .bopts>*{display:flex;align-items:center;gap:9px;min-height:54px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:9px 11px;font-family:inherit;font-size:13px;font-weight:700;line-height:1.35;text-align:left;text-decoration:none}
 .bopts .li{flex:none;width:21px;height:21px;color:var(--sage-d)}
 .bhelp .linkbtn{display:block;margin:8px auto 0}
-@media (prefers-reduced-motion:reduce){.doll,.bbody,.beyes,.bwind,.bwind path{animation:none!important}#buddy{transition:none}}
+@media (prefers-reduced-motion:reduce){.mn *{animation:none!important}#buddy{transition:none}}
 
 /* ---------- reviews ---------- */
 .paricard{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 14px 8px 8px}

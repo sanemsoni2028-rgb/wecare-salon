@@ -340,7 +340,7 @@ function homeBody() {
   <section class="band"><div class="head"><h2>Save with combos</h2><a href="#offers">See all</a></div><div class="hscroll">${savers.map(dealCard).join('')}</div></section>
   <section><h2>Popular services</h2><div class="hscroll">${popular.map(popCard).join('')}</div></section>
   ${pariCard()}
-  <section><a class="askcard" href="#help">${li('chat')}<span><b>Koi sawal? We Care Helper se puchein</b><small>Rate, timing, booking · 24 ghante turant jawab</small></span><em>›</em></a></section>
+  <section><a class="askcard" href="#help">${li('chat')}<span><b>Koi sawal? Mini se puchein</b><small>Rate, timing, booking · 24 ghante turant jawab</small></span><em>›</em></a></section>
   <section class="band"><h2>Bridal packages</h2><div class="hscroll">${BRIDALS.map((p, n) => packCard(p, ['g3','g2','g5'][n])).join('')}</div></section>
   <section class="band"><h2>How booking works</h2><ol class="how"><li><b>Service chunein</b><span>Services cart mein daalein</span></li><li><b>Time bhejein</b><span>Apni pasand ka din aur time</span></li><li><b>Slot pakka</b><span>Salon khali slot confirm karta hai</span></li></ol></section>
   <section class="band"><h2>Why We Care</h2><div class="trust">${why.map(([k, t, d]) => `<div>${li(k)}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div></section>
@@ -620,6 +620,7 @@ async function submitBooking(form) {
     FX.ribbon(b.synced ? 'REQUEST SENT' : 'ALMOST DONE', b.synced ? 'Salon aapka slot pakka karega' : 'Send it on WhatsApp');
     FX.confetti();
     window.festCelebrate?.();
+    window.mini?.react('booked');
     play('booked');
     try { navigator.vibrate?.([150, 80, 150, 80, 300]); } catch { /* not supported */ }
   }, 200);
@@ -759,13 +760,23 @@ async function copyUpi() {
 let chat = [];
 const bubble = m => m.me ? `<div class="msg me">${esc(m.text)}</div>`
   : `<div class="msg bot">${esc(m.text)}</div>${m.ids?.length ? `<div class="msgcards">${m.ids.map(id => row(ITEMS[id], true, false)).join('')}</div>` : ''}${m.links?.length ? `<div class="msgacts">${m.links.map(l => `<a href="${esc(l.href)}" ${l.href.startsWith('https') ? ext : ''}>${esc(l.label)}</a>`).join('')}</div>` : ''}`;
-const HELLO = {text:'Namaste! 🙏 Rate, timing, address, booking… kuch bhi puchein.'};
+const HELLO = {text:'Namaste! 🙏 Main Mini hoon. Rate, timing, address, booking… kuch bhi puchein.'};
 function drawChat(typing) {
   const box = $('#msgs');
   if (!box) return;
   box.innerHTML = [HELLO, ...chat].map(bubble).join('') + (typing ? '<div class="msg bot typing" aria-label="Typing"><i></i><i></i><i></i></div>' : '');
+  miniThinks(typing);
   // the newest question goes to the top, so its answer reads from the start
   [...box.querySelectorAll('.msg.me')].pop()?.scrollIntoView({block:'start', behavior:'smooth'});
+}
+// on the chat page Mini thinks while the answer comes, then says it
+function miniThinks(thinking) {
+  const m = $('.chatmini .mn');
+  if (!m) return;
+  m.dataset.act = thinking ? 'tilt' : '';
+  m.dataset.face = thinking ? 'think' : 'smile';
+  m.classList.toggle('talking', !thinking && chat.length > 0);
+  if (!thinking) setTimeout(() => m.classList.remove('talking'), 1900);
 }
 function ask(question) {
   chat = [...chat, {me:true, text:question}].slice(-30);
@@ -773,7 +784,7 @@ function ask(question) {
   setTimeout(() => { chat.push(helpReply(question)); drawChat(); play('bubble'); }, 500);
 }
 function helpView() {
-  view.innerHTML = bar('We Care Helper', '#home') + `<section class="chat"><p class="chatnote">Turant jawab, 24 ghante. Yeh automatic helper hai, salon ki rate list se.</p><div id="msgs"></div></section>
+  view.innerHTML = bar('Mini · We Care Helper', '#home') + `<section class="chat"><div class="chatmini">${miniRig('smile', 'wave')}</div><p class="chatnote">Main Mini hoon. Turant jawab, 24 ghante. Yeh automatic helper hai, salon ki rate list se.</p><div id="msgs"></div></section>
     <form id="hf" class="chatbar"><div class="chips">${HELP_CHIPS.map(c => `<button type="button" data-ask="${c}">${c}</button>`).join('')}</div>
     <div class="askrow"><input name="q" placeholder="Apna sawal likhein…" maxlength="200" autocomplete="off" aria-label="Your question" enterkeyhint="send"><button type="submit" aria-label="Send">${li('send')}</button></div></form>`;
   drawChat();
@@ -1029,7 +1040,7 @@ function welcome() {
   const w = document.createElement('div');
   w.id = 'welcome';
   w.innerHTML = `<div class="wel" role="dialog" aria-label="Welcome">${doll('wave', 'mid')}
-    <h2>Welcome</h2><p><b>We Care Salon</b> mein aapka swagat hai. Kuch hi steps mein appointment book karein.</p>
+    <h2>Welcome</h2><p><b>Namaste! Main Mini hoon.</b> <b>We Care Salon</b> mein aapka swagat hai. Kuch hi steps mein appointment book karein.</p>
     <button type="button" class="btn" data-go>Shuru karein</button></div>`;
   document.body.appendChild(w);
 }
