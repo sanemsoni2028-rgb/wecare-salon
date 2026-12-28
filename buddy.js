@@ -114,7 +114,7 @@
     sayTimer = setTimeout(() => { el.classList.remove('talking'); if (!mn.dataset.act) mn.dataset.face = 'smile'; }, 4200);
   }
   const hush = () => { el.classList.remove('talking'); mn.classList.remove('talking'); };
-  const lineFor = key => { const [face, text] = SAY[key] || ['smile', 'Main yahin hoon, kuch bhi poochiye.']; return [text, face]; };
+  const lineFor = key => { const [face, text] = SAY[key] || ['smile', 'Main yahin hoon, kuch bhi poochiye.']; return [withName(text), face]; };
   // once for each page in a visit, a moment after it opens
   function greet() {
     const page = route(), key = pageKey(page);
@@ -124,7 +124,7 @@
       said.add(key);
       const f = festNow();
       if (page === 'home') act(f ? 'dance' : 'wave', 'happy', 2600);
-      if (page === 'home' && f) speak(`${festWish(f)} Taiyari mein madad chahiye?`, 'happy');
+      if (page === 'home' && f) speak(`${withName('Namaste!')} ${festWish(f)} Taiyari mein madad chahiye?`, 'happy');
       else speak(...lineFor(key));
     }, 1100);
   }
@@ -261,7 +261,7 @@
     const opt = (q, label, icon) => `<button type="button" data-bask="${esc(q)}">${li(icon)}<span>${label}</span></button>`;
     const fun = (move, face, ms, sound, label) => `<button type="button" data-bshow="${move} ${face} ${ms} ${sound}">${label}</button>`;
     openSheet(`<div class="shbody bhelp">
-      <div class="bhead">${miniRig('happy', 'wave')}<div><h2>Namaste! Main Chiku hoon. Aapki kya madad karoon?</h2><p>Turant jawab, 24 ghante</p></div></div>
+      <div class="bhead">${miniRig('happy', 'wave')}<div><h2>${esc(withName('Namaste! Main Chiku hoon. Aapki kya madad karoon?'))}</h2><p>Turant jawab, 24 ghante</p></div></div>
       <div class="bfun">${fun('', 'happy', 2400, 'laugh', 'Hasao')}${fun('dance', 'happy', 3000, 'yay', 'Dance')}${fun('spin', 'love', 1100, 'whee', 'Ghoomo')}
       ${fun('', 'wow', 1800, 'wow', 'Waah!')}${fun('dry', 'smile', 2600, 'giggle', 'Hair dry')}${fun('', 'sad', 2200, 'sad', 'Udaas')}</div>
       ${soundOn ? '' : '<button type="button" class="linkbtn bmute" data-bsound>App ki awaaz band hai. Yahan dabakar chalu karein</button>'}

@@ -771,7 +771,7 @@ const HELLO = {text:'Namaste! 🙏 Main Chiku hoon. Rate, timing, address, booki
 function drawChat(typing) {
   const box = $('#msgs');
   if (!box) return;
-  box.innerHTML = [HELLO, ...chat].map(bubble).join('') + (typing ? '<div class="msg bot typing" aria-label="Typing"><i></i><i></i><i></i></div>' : '');
+  box.innerHTML = [{text:withName(HELLO.text)}, ...chat].map(bubble).join('') + (typing ? '<div class="msg bot typing" aria-label="Typing"><i></i><i></i><i></i></div>' : '');
   miniThinks(typing);
   // the newest question goes to the top, so its answer reads from the start
   [...box.querySelectorAll('.msg.me')].pop()?.scrollIntoView({block:'start', behavior:'smooth'});

@@ -9,6 +9,8 @@ const KINDS = {
   anniversary:{name:'Anniversary', icon:'rings', field:'anniv', form:'anf', mine:'Meri anniversary', soon:'Aapki anniversary aa rahi hai!'}
 };
 const firstName = () => profile.name.trim().split(' ')[0];
+// Chiku's written "Namaste!" carries the client's name once it is known (the recorded voice cannot)
+const withName = text => firstName() ? text.replace(/^Namaste!/, () => `Namaste ${firstName()}!`) : text;
 
 function special(kind) {
   const v = store.get(kind, null);
