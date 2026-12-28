@@ -83,7 +83,8 @@ const CARE_CYCLE = {'Threading':21, 'Face Waxing':25, 'Body Waxing':28, 'Bleach'
 // 'day' = tyohaar ki date. Har saal badalne wali dates India ki 2027 holiday list se hain (Teej, Navratri panchang se);
 // Eid chaand par hai. 2028 ki dates yahan jodni hongi. Isme koi discount nahi likha hai. FEST_ON=false se sajawat band.
 const FEST_ON = true;
-// kuch bhi tap karne par gulaab ki pankhudiyan, party, snow, phool (Holi par rang, Diwali par patakhe). false se band.
+// sirf tyohaar ke dino mein (FESTS): kuch bhi tap karne par New Year par gulaab ki pankhudiyan, party, snow, phool,
+// Holi par rang, Diwali par patakhe. Baaki dino mein kuch nahi. false se poora band.
 const TAP_FX = true;
 // wishFrom: us din se app khulte hi badhai wali screen (till tak). Na likha ho to 'from' se.
 // tyohaar wale page par dikhne wali services, sab rate list se

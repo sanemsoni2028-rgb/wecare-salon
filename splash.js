@@ -1,7 +1,7 @@
 'use strict';
 /* The opening screen, like the big apps have: the salon's name, and on a festival its wish with a picture.
-   Also what flies out when something is tapped: petals, party poppers, snow and flowers; colours on Holi,
-   crackers on Diwali. Everything is drawn here or in img/fest. */
+   Also what flies out when something is tapped on festival days: petals, party poppers, snow and flowers around
+   New Year, colours on Holi, crackers on Diwali. Everything is drawn here or in img/fest. */
 
 const between = (a, b) => a + Math.random() * (b - a);
 const calmPhone = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -122,10 +122,9 @@ function openSplash(done = () => {}, preview = false) {
 }
 
 /* ---------- taps ---------- */
-// what flies out: the festival's own, or petals, party, snow and flowers on every other day
-const EVERYDAY = ['petals', 'party', 'snow', 'flowers'];
-const TAP_KINDS = {newyear:EVERYDAY, holi:['colors'], diwali:['crackers'], dussehra:['crackers', 'flowers'], christmas:['snow', 'party'], valentine:['petals', 'hearts']};
-const tapKinds = f => !f ? EVERYDAY : TAP_KINDS[f.key] || ['own'];
+// what flies out on festival days: these, or else the festival's own shapes; on other days nothing does
+const TAP_KINDS = {newyear:['petals', 'party', 'snow', 'flowers'], holi:['colors'], diwali:['crackers'], dussehra:['crackers', 'flowers'], christmas:['snow', 'party'], valentine:['petals', 'hearts']};
+const tapKinds = f => TAP_KINDS[f.key] || ['own'];
 const HOLI_INKS = ['#ff2e88', '#ffc61a', '#1aa7ec', '#38b000', '#ff6b1a', '#8e2de2'];
 const FIRE_INKS = ['#ffb703', '#ff5d00', '#ff2e88', '#10b981', '#38bdf8', '#f4b400'];
 
@@ -217,13 +216,14 @@ function festCelebrate() {
 let tappedAt = -1000;
 // runs before the page changes, while what was tapped is still there
 document.addEventListener('click', e => {
-  if (!TAP_FX || route() === 'admin') return;
+  const f = festNow();
+  if (!TAP_FX || !f || route() === 'admin') return;
   const el = e.target.closest('a[href], button');
   if (!el || el.matches('[data-qty], [data-sound], [data-shut], [data-close], [data-go]') || el.closest('#splash')) return;
   const now = performance.now();
   if (now - tappedAt < 350) return;
   tappedAt = now;
-  const box = el.getBoundingClientRect(), kinds = tapKinds(festNow()), nav = el.closest('#nav');
+  const box = el.getBoundingClientRect(), kinds = tapKinds(f), nav = el.closest('#nav');
   // the same button always lets out the same thing
   const seed = nav ? [...nav.children].indexOf(el) : [...(el.getAttribute('href') || el.textContent.trim())].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7);
   tapFx(e.clientX || box.left + box.width / 2, e.clientY || box.top + box.height / 2, kinds[seed % kinds.length]);
