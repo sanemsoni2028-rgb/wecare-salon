@@ -1,10 +1,10 @@
 'use strict';
-/* Mini walking along the bottom of the screen. Between walks she waves, blow-dries, snips, dances, spins or dozes off;
+/* Chiku walking along the bottom of the screen. Between walks she waves, blow-dries, snips, dances, spins or dozes off;
    her eyes follow a finger, she can be picked up and dropped, and a tap opens quick help (the same free answers as the
    Help page). Her drawing and face are in doll.js. */
 
 (() => {
-  const RESTS_ON = ['help', 'admin', 'book', 'pass-new', 'pass-visit', 'privacy'];   // pages where she would be in the way
+  const RESTS_ON = ['help', 'admin', 'book', 'pass-new', 'pass-visit', 'privacy', 'loyalty'];   // pages where she would be in the way
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const asleep = () => { try { return sessionStorage.getItem('wc_buddy') === 'off'; } catch { return false; } };
   const WIDE = 74;          // how much of the screen she takes, in px
@@ -12,29 +12,53 @@
   const any = list => list[Math.floor(Math.random() * list.length)];
   const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
-  // what she says on each page, and the face she says it with
-  const LINES = {
-    home:['wink', ['Namaste! Main Mini. Koi sawal ho to mujhe tap karein.', 'Aaj kya karwana hai? Main madad kar doon?', 'Mujhe pakad kar idhar-udhar bhi le ja sakte hain!']],
-    treatments:['think', ['Kaunsa treatment sahi rahega? Mujhse poochiye.', 'Kisi treatment par tap karke poori jaankari dekhein.']],
-    cart:['happy', ['Booking mein madad chahiye?', 'Din aur time chun lijiye, slot salon confirm karega.']],
-    bridal:['love', ['Dulhan look plan karna hai? Main bataungi.']],
-    offers:['wow', ['Koi offer samajhna ho to mujhe tap karein.']],
-    calendar:['happy', ['Apna birthday save karna mat bhooliye.']],
-    reviews:['love', ['Aapka experience kaisa raha?']],
-    other:['smile', ['Rate ya time poochna ho to mujhe tap karein.', 'Main yahin hoon, kuch bhi poochiye.']]
+  // what she says for a page or a happening: the face, and the same words as in snd/c-<name>.mp3
+  const SAY = {
+    hello:['wink', 'Namaste! Main Chiku hoon. Aapko kya chahiye?'],
+    home:['happy', 'Namaste! Main Chiku hoon. Aapka swagat hai!'],
+    reviews:['love', 'Apna review dijiye! Service kaisi lagi?'],
+    treatments:['happy', 'Kisi bhi treatment ko touch karke poori jaankari lijiye.'],
+    details:['think', 'Iski poori jaankari yahan padhiye.'],
+    help:['happy', 'Koi bhi sawal ho, yahan poochiye. Main madad karoongi!'],
+    offers:['wow', 'Yeh rahe aaj ke offers! Jo pasand aaye, touch kijiye.'],
+    bookings:['smile', 'Aapki saari bookings yahan hain.'],
+    account:['smile', 'Yahan apna naam aur number save kijiye.'],
+    services:['happy', 'Apni service chuniye aur Add dabaiye!'],
+    bridal:['love', 'Waah! Dulhan ke packages yahan dekhiye.'],
+    pay:['smile', 'QR code scan karke payment kijiye.'],
+    loyalty:['love', 'Aapka loyalty card! 2 stamp salon ki taraf se gift.'],
+    cart:['happy', 'Yeh rahi aapki list. Ab time chun lijiye.'],
+    book:['smile', 'Apna din aur time chuniye.'],
+    calendar:['happy', 'Apna birthday yahan save kijiye!'],
+    pass:['wow', 'Saal bhar free threading wala offer dekhiye!'],
+    quiz:['think', 'Chaliye, aapke liye sahi treatment dhoondhte hain!'],
+    refer:['happy', 'Apne doston ko bhi bulaiye!'],
+    glow:['happy', 'Chaliye, Glow Challenge shuru karein!'],
+    dulhan:['love', 'Shaadi ki taiyari ka plan yahan dekhiye.'],
+    festive:['happy', 'Tyohaar ke liye taiyar ho jaiye!'],
+    added:['happy', 'Waah! Badhiya pasand!'],
+    send:['love', 'Apni booking WhatsApp par bhej dijiye.'],
+    sent:['love', 'Aapki request salon ko mil gayi hai.'],
+    stamp:['happy', 'Waah! Aapka stamp lag gaya!'],
+    full:['love', 'Badhai ho! Aapki free service taiyar hai!'],
+    thanks:['happy', 'Thank you! Aapka review mil gaya.']
   };
-  // the little things she does between walks: move, face, how long
-  const TRICKS = [['wave', 'happy', 2200], ['dry', 'smile', 2600], ['snip', 'wink', 2000], ['tilt', 'think', 2200], ['dance', 'happy', 2800], ['spin', 'wow', 1000], ['jump', 'happy', 1100], ['', 'love', 2200], ['', 'wink', 1200]];
+  const pageKey = page => page.startsWith('cat-') || page === 'combos' ? 'services' : page === 'pay' || page.startsWith('pay-') ? 'pay'
+    : page.startsWith('pass') ? 'pass' : page === 'birthday' ? 'calendar' : page === 'done' ? 'bookings' : page;
+  const TIPS = ['Koi sawal ho to mujhe tap karein.', 'Aaj kya karwana hai?', 'Mujhe pakad kar idhar-udhar bhi le ja sakte hain!'];
+  // the little things she does between walks: move, face, how long, and the sound that goes with it
+  const TRICKS = [['wave', 'happy', 2200, 'giggle'], ['dry', 'smile', 2600], ['snip', 'wink', 2000, 'giggle'], ['tilt', 'think', 2200, 'hmm'], ['dance', 'happy', 2800, 'laugh'],
+    ['spin', 'wow', 1000, 'whee'], ['jump', 'happy', 1100, 'yay'], ['', 'love', 2200, 'aww'], ['', 'wink', 1200, 'giggle']];
 
   const el = document.createElement('div');
   el.id = 'buddy';
   el.hidden = true;
-  el.innerHTML = `<p class="bsay" role="status"></p><button type="button" class="bgirl" aria-label="Mini se poochein. Madad chahiye?">${miniRig()}</button>`;
+  el.innerHTML = `<p class="bsay" role="status"></p><button type="button" class="bgirl" aria-label="Chiku se poochein. Madad chahiye?">${miniRig()}</button>`;
   const say = el.querySelector('.bsay'), girl = el.querySelector('.bgirl'), mn = el.querySelector('.mn');
 
   // the app is at most 480px wide, also on a big screen
   const ends = () => { const left = Math.max(0, (innerWidth - 480) / 2) + 6; return [left, left + Math.min(innerWidth, 480) - WIDE - 12]; };
-  let x = null, sayTimer, talkTimer, actTimer, lookTimer, scrolled = 0, touched = performance.now(), dozing = false, drag = null, dragged = -1000, turn = 0, trick = 0, waiting = '', cheered = -1e5;
+  let x = null, echo, sayTimer, talkTimer, actTimer, lookTimer, scrolled = 0, touched = performance.now(), dozing = false, drag = null, dragged = -1000, turn = 0, trick = 0, waiting = '', cheered = -1e5;
   const said = new Set();
 
   function place(to, ms) {
@@ -72,8 +96,9 @@
     if (!free() || document.hidden) return;
     if (turn++ % 2 === 0) return walk();
     const f = festNow();
-    const [move, face, ms] = f && turn % 4 === 0 ? ['dance', 'happy', 2800] : TRICKS[trick++ % TRICKS.length];
+    const [move, face, ms, sound] = f && turn % 4 === 0 ? ['dance', 'happy', 2800, 'laugh'] : TRICKS[trick++ % TRICKS.length];
     act(move, face, ms);
+    murmur(sound);
   }
 
   function speak(text, face) {
@@ -88,18 +113,18 @@
     sayTimer = setTimeout(() => { el.classList.remove('talking'); if (!mn.dataset.act) mn.dataset.face = 'smile'; }, 4200);
   }
   const hush = () => { el.classList.remove('talking'); mn.classList.remove('talking'); };
-  const lineFor = page => { const [face, list] = LINES[page] || LINES.other; return [any(list), face]; };
+  const lineFor = key => { const [face, text] = SAY[key] || ['smile', 'Main yahin hoon, kuch bhi poochiye.']; return [text, face]; };
   // once for each page in a visit, a moment after it opens
   function greet() {
-    const page = route();
-    if (said.has(page)) return;
+    const page = route(), key = pageKey(page);
+    if (said.has(key)) return;
     setTimeout(() => {
-      if (route() !== page || el.hidden || drag) return;
-      said.add(page);
+      if (route() !== page || el.hidden || drag || said.has(key)) return;
+      said.add(key);
       const f = festNow();
       if (page === 'home') act(f ? 'dance' : 'wave', 'happy', 2600);
       if (page === 'home' && f) speak(`${festWish(f)} Taiyari mein madad chahiye?`, 'happy');
-      else speak(...lineFor(page));
+      else speak(...lineFor(key));
     }, 1100);
   }
 
@@ -107,13 +132,15 @@
   const DONE = {
     added:() => {
       act('jump', 'happy', 1100);
-      if (performance.now() - cheered > 25000) { if (cheered < 0) voice('added'); cheered = performance.now(); speak('Badhiya choice!', 'happy'); }   // aloud only the first time
+      if (performance.now() - cheered > 8000) { cheered = performance.now(); voice('added'); speak(...lineFor('added')); }
+      else voice('giggle');
     },
+    removed:() => { act('', 'sad', 1800); voice('sad'); },
     booked:() => {
-      const sent = bookings[0]?.synced;   // without the salon's sheet the booking still has to go on WhatsApp
+      const key = bookings[0]?.synced ? 'sent' : 'send';   // without the salon's sheet the booking still has to go on WhatsApp
       act('dance', 'love', 3200);
-      speak(sent ? 'Yay! Request salon ko mil gayi.' : 'Bas ek kadam aur! Booking WhatsApp par bhej dijiye.', 'love');
-      setTimeout(() => voice(sent ? 'sent' : 'send'), 900);   // after the booking chime
+      speak(...lineFor(key));
+      setTimeout(() => voice(key), 900);   // after the booking chime
     }
   };
   function react(kind) {
@@ -126,6 +153,7 @@
     if (!dozing) return;
     dozing = false;
     act('jump', 'wow', 1100);
+    voice('wow');
     speak('Arre! Aap aa gaye? Boliye.', 'wow');
   }
   // her eyes turn to the finger
@@ -160,30 +188,52 @@
       dozing = true;
       hush();
       act('sleep', 'sleep', 1e8);
+      voice('yawn');
     }
   }
 
-  /* ---------- her voice ---------- */
-  // recorded clips in snd/, so she sounds the same on every phone, also one with no Hindi voice of its own
-  const CLIPS = ['hello', 'welcome', 'dance', 'dry', 'spin', 'drop', 'added', 'send', 'sent'];
-  const clip = name => `snd/mini-${name}.mp3`;
+  /* ---------- her voice and sounds ---------- */
+  // snd/c-*.mp3 are her lines (SAY), snd/s-*.mp3 the little noises that go with her face
+  const CLIPS = [...Object.keys(SAY), 'giggle', 'laugh', 'whee', 'yay', 'wow', 'sad', 'aww', 'hmm', 'yawn'];
+  const clip = name => `snd/${SAY[name] ? 'c' : 's'}-${name}.mp3`;
   const ready = {}, speaker = new Audio();
   CLIPS.forEach(name => fetch(clip(name)).then(r => r.ok ? r.blob() : null).then(b => { if (b) ready[name] = URL.createObjectURL(b); }).catch(() => {}));
   const mouths = () => document.querySelectorAll('#buddy .mn, #sheet .mn');
   const quiet = () => speaker.pause();
   // called straight from a tap: iPhones only start sound that way
   function voice(name) {
-    if (!soundOn) return;
+    if (!soundOn || !name) return;
+    sounded = performance.now();
     speaker.dataset.clip = name;
     speaker.src = ready[name] || clip(name);
     speaker.play()?.catch(() => { /* she still shows the words */ });
   }
-  // her mouth moves for as long as she is heard
-  speaker.addEventListener('playing', () => mouths().forEach(m => m.classList.add('talking')));
+  // on her own she is heard only now and then, and never before the screen has been touched
+  let sounded = -1e5;
+  const murmur = name => { if (performance.now() - sounded > 14000 && navigator.userActivation?.hasBeenActive !== false) voice(name); };
+  window.mini.sound = voice;
+  // her mouth moves for as long as a happy sound is heard
+  speaker.addEventListener('playing', () => mouths().forEach(m => m.classList.toggle('talking', ['smile', 'happy', 'wink', 'love'].includes(m.dataset.face))));
   ['pause', 'ended', 'error'].forEach(t => speaker.addEventListener(t, () => { if (speaker.paused) mouths().forEach(m => m.classList.remove('talking')); }));
   document.addEventListener('visibilitychange', () => { if (document.hidden) quiet(); });
 
-  /* ---------- the quick help, with Mini herself ---------- */
+  // her words for a page or a thing touched: heard at once, and shown in her bubble when the page is up
+  function talk(key) {
+    if (!SAY[key] || asleep()) return;
+    said.add(key);
+    voice(key);
+    clearTimeout(echo);
+    echo = setTimeout(() => speak(...lineFor(key)), 450);
+  }
+  // whatever tab, tile or card is touched, she says something about it (not for the arrow that goes back)
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-treat], [data-info]')) return talk('details');
+    if (e.target.closest('[data-go=""]')) return talk('home');   // "Shuru karein" on the welcome card
+    const a = e.target.closest('a[href^="#"]');
+    if (a && !a.closest('.bar')) talk(pageKey(a.getAttribute('href').slice(1) || 'home'));
+  }, true);
+
+  /* ---------- the quick help, with Chiku herself ---------- */
   let showTimer;
   // one of her moves, in the help sheet
   function show(move, face, ms) {
@@ -199,16 +249,17 @@
   }
   function helpSheet() {
     const opt = (q, label, icon) => `<button type="button" data-bask="${esc(q)}">${li(icon)}<span>${label}</span></button>`;
-    const fun = (move, face, ms, label) => `<button type="button" data-bshow="${move} ${face} ${ms}">${label}</button>`;
+    const fun = (move, face, ms, sound, label) => `<button type="button" data-bshow="${move} ${face} ${ms} ${sound}">${label}</button>`;
     openSheet(`<div class="shbody bhelp">
-      <div class="bhead">${miniRig('happy', 'wave')}<div><h2>Namaste! Main Mini hoon. Aapki kya madad karoon?</h2><p>Turant jawab, 24 ghante</p></div></div>
-      <div class="bfun">${fun('dance', 'happy', 3000, 'Dance karo')}${fun('wave', 'wink', 2200, 'Hello bolo')}${fun('dry', 'smile', 2600, 'Hair dry')}${fun('spin', 'love', 1100, 'Ghoom jao')}</div>
+      <div class="bhead">${miniRig('happy', 'wave')}<div><h2>Namaste! Main Chiku hoon. Aapki kya madad karoon?</h2><p>Turant jawab, 24 ghante</p></div></div>
+      <div class="bfun">${fun('', 'happy', 2400, 'laugh', 'Hasao')}${fun('dance', 'happy', 3000, 'yay', 'Dance')}${fun('spin', 'love', 1100, 'whee', 'Ghoomo')}
+      ${fun('', 'wow', 1800, 'wow', 'Waah!')}${fun('dry', 'smile', 2600, 'giggle', 'Hair dry')}${fun('', 'sad', 2200, 'sad', 'Udaas')}</div>
       ${soundOn ? '' : '<button type="button" class="linkbtn bmute" data-bsound>App ki awaaz band hai. Yahan dabakar chalu karein</button>'}
       <div class="bopts">${opt('Rate list', 'Rate jaanna hai', 'tag')}${opt('Booking kaise karein', 'Booking kaise karein?', 'calendar')}
         <a href="#quiz">${li('search')}<span>Mere liye kaunsa treatment?</span></a>${opt('Salon ka timing aur address', 'Timing aur rasta', 'pin')}
         ${opt('Offers', 'Aaj ke offers', 'gift')}<a href="#help">${li('chat')}<span>Apna sawal likhein</span></a></div>
       <a class="btn" href="${wa(SALON.whatsapp, 'Hello We Care Salon, mujhe madad chahiye.')}" ${ext}>Salon se WhatsApp par baat karein</a>
-      <button type="button" class="linkbtn" data-bsleep>Abhi ke liye chhupa dein</button></div>`, 'Mini, We Care Helper');
+      <button type="button" class="linkbtn" data-bsleep>Abhi ke liye chhupa dein</button></div>`, 'Chiku, We Care Helper');
     const m = document.querySelector('#sheet .mn');
     m.classList.add('talking');
     showTimer = setTimeout(() => { if (speaker.paused) m.classList.remove('talking'); m.dataset.act = ''; m.dataset.face = 'smile'; }, 2600);
@@ -237,7 +288,7 @@
       hush();
       el.classList.add('dragging');
       act('drag', 'wow', 1e8);
-      play('bubble');
+      voice('wow');
     }
     const [min, max] = ends();
     place(clamp(drag.from + dx, min, max), 0);
@@ -254,7 +305,7 @@
     const [min, max] = ends();
     place(x > (min + max) / 2 ? max : min, 450);
     rest();
-    voice('drop');
+    voice('whee');
     setTimeout(() => { act('land', 'happy', 1400); speak('Arre waah! Maza aa gaya!', 'happy'); }, 450);
   }
   girl.addEventListener('pointerup', drop);
@@ -262,19 +313,19 @@
   say.addEventListener('click', () => girl.click());
 
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-qty][data-d="1"]')) return react('added');
+    const step = e.target.closest('[data-qty]');
+    if (step) return react(step.dataset.d === '1' ? 'added' : 'removed');
     const b = e.target.closest('[data-bask],[data-bsleep],[data-bshow],[data-bsound]');
     if (!b) return;
     if (b.dataset.bshow) {
-      const [move, face, ms] = b.dataset.bshow.split(' ');
-      play('bubble');
+      const [move, face, ms, sound] = b.dataset.bshow.split(' ');
       show(move, face, Number(ms));
-      return voice({dance:'dance', wave:'welcome', dry:'dry', spin:'spin'}[move]);
+      return voice(sound);
     }
     if (b.dataset.bsound !== undefined) {
       document.querySelector('[data-sound]')?.click();   // the app's own switch, so every speaker button agrees
       b.remove();
-      return voice('hello');
+      return voice('giggle');
     }
     quiet();
     if (b.dataset.bask) {
@@ -283,6 +334,7 @@
       return leaveSheet('#help');
     }
     try { sessionStorage.setItem('wc_buddy', 'off'); } catch { /* private window */ }
+    voice('sad');
     closeSheet();
     check();
   });
@@ -293,9 +345,9 @@
   addEventListener('pointermove', e => { touched = performance.now(); look(e); }, {passive:true});
   addEventListener('keydown', awake);
   addEventListener('scroll', () => { scrolled = touched = performance.now(); el.classList.add('away'); wake(); }, {passive:true});
-  addEventListener('hashchange', () => { hush(); quiet(); touched = performance.now(); check(); wake(); greet(); });
+  addEventListener('hashchange', () => { hush(); if (performance.now() - sounded > 700) quiet(); touched = performance.now(); check(); wake(); greet(); });
   addEventListener('resize', () => { if (x !== null) place(ends()[1], 0); });
   setInterval(check, 350);
   setInterval(live, 4500);
-  setInterval(() => { if (free() && !document.hidden && !el.classList.contains('walking')) speak(...lineFor(route())); }, 31000);
+  setInterval(() => { if (free() && !document.hidden && !el.classList.contains('walking')) speak(any(TIPS)); }, 31000);
 })();

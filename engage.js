@@ -75,6 +75,7 @@ function pickStar(n, button) {
   $('#starsay').textContent = STAR_WORDS[n];
   const [pose, line] = pariFor(n);
   $('#paribox').innerHTML = doll(pose);
+  window.mini?.sound(n >= 4 ? 'giggle' : 'sad');
   pariSays(line);
   const r = button.getBoundingClientRect();
   if (n >= 4) { FX.burst(r.left + r.width / 2, r.top + r.height / 2, n === 5 ? 'heart' : 'star', 6 + n); play(n === 5 ? 'shine' : 'sparkle'); } else play('boop');
@@ -105,6 +106,7 @@ async function submitReview(form) {
 }
 function reviewThanks(r, saved) {
   const low = r.rating <= 3;
+  window.mini?.sound(low ? 'sad' : 'thanks');
   view.innerHTML = bar('Reviews', '#home') + `<div class="done thanks">${doll(low ? 'sorry' : 'happy', 'big')}
     <h1>${low ? 'Aapke feedback ke liye dhanyavaad' : 'Aapke review ke liye dhanyavaad'}</h1>
     <p>${low ? 'Hum sudhaar zaroor karenge. ' : ''}${saved ? 'Aapka review salon ko mil gaya.' : 'Aakhri step: WhatsApp par <b>Send</b> dabayein, tabhi review salon tak pahunchega.'}</p></div>
@@ -245,6 +247,7 @@ function showPrize(prize, result) {
   if (!$('#spinbox')) return;
   $('#spinbox').classList.remove('going');
   const won = prize.type !== 'none';
+  setTimeout(() => window.mini?.sound(won ? 'yay' : 'sad'), won ? 700 : 100);
   spinShell(won ? `${doll('happy', 'mid')}<h2>Badhai ho!</h2><p>Aapko mila</p><p class="prize">${esc(prize.label)}</p>
     <p class="fine">${esc(spinWhen(prize))} · ${esc(niceDate(result.till))} tak</p>
     <p class="code">Code <b>${esc(result.code)}</b></p>

@@ -16,8 +16,11 @@ FONTS OF THE OPENING SCREEN
 HELPER CHARACTER
   img/mini/: a picture supplied for this app by the person who ordered it; the background was removed and it
   was cut into parts that can move. The faces are drawn in the app's own code.
-  snd/: her voice is computer-made with Kokoro-82M (voice hf_alpha), Apache License 2.0,
+  snd/c-*.mp3: her voice is computer-made with Kokoro-82M (voice hf_alpha), Apache License 2.0,
   https://huggingface.co/hexgrad/Kokoro-82M
+  snd/s-*.mp3: little sounds from freesound.org, released into the public domain (CC0), trimmed and levelled:
+  343991, 323702, 232967, 323703, 323707 by Reitanna; 839990 by Bluey1234; 518860 by vahdena; 170768 by esperar;
+  471859 by wintuh.
 
 MIT License
 

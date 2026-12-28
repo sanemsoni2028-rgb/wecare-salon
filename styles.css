@@ -344,7 +344,7 @@ a:active,button:active:not(:disabled){scale:.9;transition-duration:.06s}
 #offline{background:#fdf0d5;color:#6d4c0d;font-size:12px;font-weight:700;text-align:center;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
 :focus-visible{outline:3px solid #d3a53a;outline-offset:2px}
 
-/* ---------- Mini, the salon's helper (doll.js) ---------- */
+/* ---------- Chiku, the salon's helper (doll.js) ---------- */
 .doll{display:block;width:104px;flex:none}
 .doll.big{width:170px;margin:0 auto}
 .doll.mid{width:112px;margin:0 auto}
@@ -476,7 +476,7 @@ a:active,button:active:not(:disabled){scale:.9;transition-duration:.06s}
 .mn[data-act="land"] .m-all{animation:m-land .6s ease-out both}
 @keyframes m-land{25%{scale:1.160 .800}55%{scale:.940 1.080;translate:0 -5%}78%{scale:1.050 .950}}
 
-/* ---------- Mini walking along the bottom (buddy.js) ---------- */
+/* ---------- Chiku walking along the bottom (buddy.js) ---------- */
 #buddy{position:fixed;z-index:15;left:0;bottom:calc(64px + env(safe-area-inset-bottom));width:74px;transform:translate(var(--x,0px),var(--lift,0px));transition:transform var(--walk,0ms) linear,bottom .25s;pointer-events:none}
 body.has-cart #buddy{bottom:calc(134px + env(safe-area-inset-bottom))}
 #buddy[hidden]{display:none}
@@ -491,7 +491,7 @@ body.has-cart #buddy{bottom:calc(134px + env(safe-area-inset-bottom))}
 #buddy.away .bsay{opacity:0;pointer-events:none}
 .bhead{display:flex;align-items:center;gap:12px;margin:0 36px 14px 0}
 .bhead .mn{flex:none;width:92px}
-.bfun{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.bfun{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
 .bfun button{border:1px solid var(--line);border-radius:20px;background:var(--mist);color:var(--sage-d);padding:9px 2px;font-family:inherit;font-size:11.500px;font-weight:800;white-space:nowrap}
 .bhead h2{margin:0;font-size:17px;line-height:1.35}
 .bhead p{margin:3px 0 0;font-size:12px;font-weight:700;color:var(--muted)}
@@ -1249,3 +1249,46 @@ body[data-fest] #nav a.on{color:var(--f2)}
 .frow small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
 .frow button{flex:none;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--sage-d);padding:8px 10px;font-weight:800;font-size:12px}
 .wishbox{white-space:pre-line;overflow-wrap:anywhere;background:var(--soft);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13px}
+
+/* loyalty card: sizes follow the card's own width, so it keeps its shape on every phone */
+.quickrow a{font-size:clamp(9.500px,3vw,11.500px);line-height:1.200;padding:8px 2px;gap:4px}
+.quickrow .li{width:22px;height:22px}
+.quickrow .q-loyal{background:#f6ede0;border-color:#e5d5c0}
+.quickrow .q-loyal .li{color:#583426}
+.lcard{container-type:inline-size;margin-bottom:10px}
+.lc-in{display:grid;grid-template-columns:36% minmax(0,1fr);aspect-ratio:1.660;border-radius:3.500cqw;overflow:hidden;background:#fbf9f6;box-shadow:0 8px 22px #3b221533,0 0 0 1px #58342614}
+.lc-left{display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:0;padding:3.200cqw 1cqw 2.800cqw;background:#583426;color:#fff}
+.lc-brand{font-size:3.400cqw;font-weight:800;letter-spacing:.160em;line-height:1.2}
+.lc-title{font:400 9.600cqw/.820 'GreatVibes',cursive;text-align:center}
+.lc-girl{position:relative;display:block;width:20cqw}
+.lc-girl::before{content:'';position:absolute;left:-12%;right:-12%;top:3%;bottom:-1%;border-radius:50%;background:#f6ede0}
+.lc-girl .lc-spark{position:absolute;left:-32%;top:-6%;width:164%;height:112%;fill:none;stroke:#f6ede0;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lc-tag{border-radius:20px;background:#f6ede0;color:#583426;padding:.400cqw 2.600cqw;font-size:2.800cqw;font-weight:700}
+.lc-right{display:flex;flex-direction:column;justify-content:space-between;min-width:0;padding:3.400cqw 3.600cqw 3.600cqw;color:#3b302b}
+.lc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1.500cqw}
+.lc-head{font-size:4.500cqw;line-height:1.250;font-weight:600}
+.lc-head b{font-weight:800;color:#583426}
+.lc-badge{flex:none;display:grid;place-items:center;width:16.500cqw;height:16.500cqw;border-radius:50%;background:#583426;color:#fff;text-align:center;font-size:2.500cqw;font-weight:800;line-height:1.200}
+.lc-name{display:flex;align-items:baseline;gap:1.800cqw;min-height:7cqw;border-bottom:1.500px dotted #7d6a60}
+.lc-name small{font-size:2.800cqw;font-weight:800;text-transform:uppercase;color:#8a766c}
+.lc-name b{min-width:0;font-size:4.800cqw;line-height:1.350;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-name.long b{font-size:3.600cqw;line-height:1.750}
+.lc-dots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2.200cqw}
+.lc-dots li{display:grid;place-items:center;aspect-ratio:1;border:1.500px solid #3b302b;border-radius:50%;text-align:center;font-size:2.500cqw;font-weight:800;line-height:1.050;color:#583426}
+.lc-dots li.mark{border-style:dashed;background:#f6ede0}
+.lc-dots li.full{border-color:#583426;background:#583426}
+.lc-dots li.gift{border-color:#b9862f;background:#b9862f}
+.lc-dots li.full svg{width:62%;height:62%;fill:none;stroke:#fff;stroke-width:3.200;stroke-linecap:round;stroke-linejoin:round}
+.lc-dots li.full.gift svg{stroke-width:2}
+.lc-dots li.new{animation:lc-stamp .600s cubic-bezier(.3,1.6,.5,1) .250s both}
+@keyframes lc-stamp{from{opacity:0;transform:scale(2.4)}to{opacity:1;transform:scale(1)}}
+.lc-next{margin:2px 0 12px;text-align:center;font-weight:600}
+.lc-only{text-align:center}
+.lc-link{display:block}
+.lc-link>span{display:block;text-align:center;font-size:13px;font-weight:700}
+.lc-link em{font-style:normal;color:var(--sage-d);font-weight:800}
+.card.doc ul.lc-log{list-style:none;margin:0;padding:0}
+.lc-log li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.lc-log li:last-child{border-bottom:0}
+.lc-form .err{margin:0 0 10px}
+.lc-form .btn{width:100%}

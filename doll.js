@@ -1,5 +1,5 @@
 'use strict';
-/* Mini, the salon's helper. Her picture is cut into parts (img/mini/) that move on their own, and her face is drawn
+/* Chiku, the salon's helper. Her picture is cut into parts (img/mini/) that move on their own, and her face is drawn
    here, so she can blink, wink, laugh, look around and talk. miniRig(face, move) gives her; the moves are in styles.css.
    Faces: smile, happy, wink, wow, love, think, sad, sleep. Moves: walk, wave, jump, dance, dry, snip, spin, tilt, sleep,
    drag, land. */
@@ -38,6 +38,6 @@ const miniRig = (() => {
     <mini-x class="m-armr">${part('armr')}${glint}</mini-x>${part('cuff')}</mini-x></mini-x>${extras}</mini-x>`;
 })();
 
-// Mini wherever the app speaks to the client. doll(pose, size): namaste, wave, happy or sorry
+// Chiku wherever the app speaks to the client. doll(pose, size): namaste, wave, happy or sorry
 const POSES = {namaste:['smile', ''], wave:['wink', 'wave'], happy:['happy', 'jump'], sorry:['sad', '']};
-const doll = (pose = 'namaste', cls = '') => `<mini-x class="doll ${cls} ${pose}" role="img" aria-label="Mini, We Care Helper">${miniRig(...(POSES[pose] || POSES.namaste))}</mini-x>`;
+const doll = (pose = 'namaste', cls = '') => `<mini-x class="doll ${cls} ${pose}" role="img" aria-label="Chiku, We Care Helper">${miniRig(...(POSES[pose] || POSES.namaste))}</mini-x>`;

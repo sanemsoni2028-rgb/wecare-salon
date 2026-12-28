@@ -170,6 +170,7 @@ function slots(date) {
 const wa = (num, text) => `https://wa.me/${num}` + (text ? '?text=' + encodeURIComponent(text) : '');
 const ICONS = {
   back:'<path d="M15 5l-7 7 7 7"/>',
+  card:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M6.5 9.5h11"/><circle cx="8" cy="14.5" r="1.3"/><circle cx="12" cy="14.5" r="1.3"/><circle cx="16" cy="14.5" r="1.3"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300"/>',
   home:'<path d="M3 11l9-7.5 9 7.5"/><path d="M5.5 9.5V20h13V9.5"/>',
   cake:'<path d="M3.500 20.500h17M5 20.500V13h14v7.500M5 16c1.200 1 2.300 1 3.500 0s2.300-1 3.500 0 2.300 1 3.500 0 2.300-1 3.500 0M12 9.500V13"/><path d="M12 4c-1.300 1.400-1.300 2.700 0 3.300 1.300-.6 1.300-1.900 0-3.300z"/>',
@@ -215,7 +216,7 @@ const upiOn = () => Boolean(SALON.upi?.id);
 // paying is offered on every booking still to come, and for a week after the visit
 const payable = b => upiOn() && b.total > 0 && b.status !== 'Cancelled' && b.date >= addDays(nowIST().date, -7);
 const payDue = b => b.status !== 'New' || b.date <= nowIST().date;   // highlighted once confirmed, or on the day
-const quickRow = () => `<section><div class="quickrow">${upiOn() ? `<a class="paybanner" href="#pay">${li('qr')}<span>UPI Payment</span></a>` : ''}<a href="tel:+91${SALON.phones[0]}">${li('phone')}<span>Call</span></a><a class="q-wa" href="${wa(SALON.whatsapp)}" ${ext}>${li('wa')}<span>WhatsApp</span></a><a class="q-map" href="${SALON.mapUrl}" ${ext}>${li('pin')}<span>Raasta</span></a></div></section>`;
+const quickRow = () => `<section><div class="quickrow">${upiOn() ? `<a class="paybanner" href="#pay">${li('qr')}<span>UPI Payment</span></a>` : ''}${LOYALTY.on ? `<a class="q-loyal" href="#loyalty">${li('card')}<span>Loyalty Card</span></a>` : ''}<a href="tel:+91${SALON.phones[0]}">${li('phone')}<span>Call</span></a><a class="q-wa" href="${wa(SALON.whatsapp)}" ${ext}>${li('wa')}<span>WhatsApp</span></a><a class="q-map" href="${SALON.mapUrl}" ${ext}>${li('pin')}<span>Raasta</span></a></div></section>`;
 const visitCard = () => `<div class="card"><h3>${esc(SALON.name)}</h3><p>${esc(SALON.address)}<br>${esc(SALON.landmark)}</p><p class="note">Open all 7 days · ${t12(SALON.open)} – ${t12(SALON.close)}</p>
 <div class="quick"><a href="tel:+91${SALON.phones[0]}">${li('phone')}Call</a><a class="q-wa" href="${wa(SALON.whatsapp)}" ${ext}>${li('wa')}WhatsApp</a><a class="q-map" href="${SALON.mapUrl}" ${ext}>${li('pin')}Map</a><a class="q-ig" href="https://www.instagram.com/${SALON.instagram}" ${ext}>${li('insta')}Instagram</a></div>
 <p class="note">${SALON.phones.map(p => `<a href="tel:+91${p}">${p}</a>`).join(' &nbsp;|&nbsp; ')}</p>${upiOn() ? '<a class="btn line" href="#pay">UPI QR se payment</a>' : ''}</div>`;
@@ -340,7 +341,7 @@ function homeBody() {
   <section class="band"><div class="head"><h2>Save with combos</h2><a href="#offers">See all</a></div><div class="hscroll">${savers.map(dealCard).join('')}</div></section>
   <section><h2>Popular services</h2><div class="hscroll">${popular.map(popCard).join('')}</div></section>
   ${pariCard()}
-  <section><a class="askcard" href="#help">${li('chat')}<span><b>Koi sawal? Mini se puchein</b><small>Rate, timing, booking · 24 ghante turant jawab</small></span><em>›</em></a></section>
+  <section><a class="askcard" href="#help">${li('chat')}<span><b>Koi sawal? Chiku se puchein</b><small>Rate, timing, booking · 24 ghante turant jawab</small></span><em>›</em></a></section>
   <section class="band"><h2>Bridal packages</h2><div class="hscroll">${BRIDALS.map((p, n) => packCard(p, ['g3','g2','g5'][n])).join('')}</div></section>
   <section class="band"><h2>How booking works</h2><ol class="how"><li><b>Service chunein</b><span>Services cart mein daalein</span></li><li><b>Time bhejein</b><span>Apni pasand ka din aur time</span></li><li><b>Slot pakka</b><span>Salon khali slot confirm karta hai</span></li></ol></section>
   <section class="band"><h2>Why We Care</h2><div class="trust">${why.map(([k, t, d]) => `<div>${li(k)}<span><b>${t}</b><small>${d}</small></span></div>`).join('')}</div></section>
@@ -736,6 +737,7 @@ function payView(id) {
       <button type="button" class="btn" data-copyupi>UPI ID copy karein</button>
       <a class="btn line" href="${esc(u.qr)}" download="WeCare-Salon-UPI-QR.png">QR phone mein save karein</a>
     </div></section>
+    ${loyaltyPeek()}
     <section><div class="card doc"><h3>Apne phone se payment kaise karein</h3><ol>
       <li>Apna UPI app kholein (Google Pay, PhonePe, Paytm…).</li>
       <li>UPI ID paste karein, ya “Scan QR” mein gallery se save kiya hua QR chunein.</li>
@@ -760,7 +762,7 @@ async function copyUpi() {
 let chat = [];
 const bubble = m => m.me ? `<div class="msg me">${esc(m.text)}</div>`
   : `<div class="msg bot">${esc(m.text)}</div>${m.ids?.length ? `<div class="msgcards">${m.ids.map(id => row(ITEMS[id], true, false)).join('')}</div>` : ''}${m.links?.length ? `<div class="msgacts">${m.links.map(l => `<a href="${esc(l.href)}" ${l.href.startsWith('https') ? ext : ''}>${esc(l.label)}</a>`).join('')}</div>` : ''}`;
-const HELLO = {text:'Namaste! 🙏 Main Mini hoon. Rate, timing, address, booking… kuch bhi puchein.'};
+const HELLO = {text:'Namaste! 🙏 Main Chiku hoon. Rate, timing, address, booking… kuch bhi puchein.'};
 function drawChat(typing) {
   const box = $('#msgs');
   if (!box) return;
@@ -769,7 +771,7 @@ function drawChat(typing) {
   // the newest question goes to the top, so its answer reads from the start
   [...box.querySelectorAll('.msg.me')].pop()?.scrollIntoView({block:'start', behavior:'smooth'});
 }
-// on the chat page Mini thinks while the answer comes, then says it
+// on the chat page Chiku thinks while the answer comes, then says it
 function miniThinks(thinking) {
   const m = $('.chatmini .mn');
   if (!m) return;
@@ -784,7 +786,7 @@ function ask(question) {
   setTimeout(() => { chat.push(helpReply(question)); drawChat(); play('bubble'); }, 500);
 }
 function helpView() {
-  view.innerHTML = bar('Mini · We Care Helper', '#home') + `<section class="chat"><div class="chatmini">${miniRig('smile', 'wave')}</div><p class="chatnote">Main Mini hoon. Turant jawab, 24 ghante. Yeh automatic helper hai, salon ki rate list se.</p><div id="msgs"></div></section>
+  view.innerHTML = bar('Chiku · We Care Helper', '#home') + `<section class="chat"><div class="chatmini">${miniRig('smile', 'wave')}</div><p class="chatnote">Main Chiku hoon. Turant jawab, 24 ghante. Yeh automatic helper hai, salon ki rate list se.</p><div id="msgs"></div></section>
     <form id="hf" class="chatbar"><div class="chips">${HELP_CHIPS.map(c => `<button type="button" data-ask="${c}">${c}</button>`).join('')}</div>
     <div class="askrow"><input name="q" placeholder="Apna sawal likhein…" maxlength="200" autocomplete="off" aria-label="Your question" enterkeyhint="send"><button type="submit" aria-label="Send">${li('send')}</button></div></form>`;
   drawChat();
@@ -826,13 +828,14 @@ function privacy() {
     'Review dene par naam, rating aur review salon ko jaata hai. App mein woh tabhi dikhta hai jab aap haan karein aur salon chune.',
     ...(WHEEL.on ? ['Lucky spin ek hi baar milta hai. Isliye uska record “data hatayein” ke baad bhi is phone mein rehta hai.'] : []),
     'Glow Challenge ki progress sirf isi phone mein rehti hai.',
+    ...(LOYALTY.on ? ['Loyalty card ke stamp (date aur bill) sirf isi phone mein rehte hain.'] : []),
     'Dulhan Countdown ki date aur care reminder sirf isi phone mein rehte hain.',
     ...(SPECIAL.on ? ['Birthday aur anniversary ka sirf din aur mahina save hota hai, isi phone mein. Us hafte ki booking ke saath, ya aap “Salon ko apni date bhejein” dabayein, tabhi salon ko jaata hai.'] : []),
     ...(REFER.on ? ['Dost bulaane wale link mein aapka pehla naam aur number ke aakhri 4 ank jaate hain.', 'Kisi ke link se aane par unka naam aapki booking ke saath salon ko jaata hai.'] : []),
     'App mein koi ads ya tracking nahi, aur aapki jaankari bechi nahi jaati.',
     'App GitHub Pages par chalta hai, jo security ke liye visitor ka IP address record kar sakta hai.',
     'WhatsApp, Instagram, Google Maps aur Calendar apni privacy policy par chalte hain.'
-  ])}<div class="card doc"><h3>Apna data hatayein</h3><p>Is phone se naam, number, booking history aur cart hat jayenge. Salon ko bheji hui booking isse cancel nahi hoti; salon ke record se hatwane ke liye call karein.</p>
+  ])}<div class="card doc"><h3>Apna data hatayein</h3><p>Is phone se naam, number, booking history, cart aur loyalty card ke stamp hat jayenge. Salon ko bheji hui booking isse cancel nahi hoti; salon ke record se hatwane ke liye call karein.</p>
   <button type="button" class="btn line" data-wipe>Is phone se data hatayein</button></div></section>`;
 }
 function wipeData(button) {
@@ -1040,7 +1043,7 @@ function welcome() {
   const w = document.createElement('div');
   w.id = 'welcome';
   w.innerHTML = `<div class="wel" role="dialog" aria-label="Welcome">${doll('wave', 'mid')}
-    <h2>Welcome</h2><p><b>Namaste! Main Mini hoon.</b> <b>We Care Salon</b> mein aapka swagat hai. Kuch hi steps mein appointment book karein.</p>
+    <h2>Welcome</h2><p><b>Namaste! Main Chiku hoon.</b> <b>We Care Salon</b> mein aapka swagat hai. Kuch hi steps mein appointment book karein.</p>
     <button type="button" class="btn" data-go>Shuru karein</button></div>`;
   document.body.appendChild(w);
 }
@@ -1055,13 +1058,13 @@ function closeWelcome(button) {
 
 /* ---------- Routing and events ---------- */
 const route = () => location.hash.slice(1) || 'home';
-const VIEWS = {home, calendar:calendarView, birthday:calendarView, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, treatments:treatmentsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy, glow:glowView, quiz:quizView, refer:referView, dulhan:brideView, festive:festiveView};
+const VIEWS = {home, calendar:calendarView, birthday:calendarView, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, treatments:treatmentsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy, glow:glowView, quiz:quizView, refer:referView, dulhan:brideView, festive:festiveView, loyalty:loyaltyView};
 function chrome() {
   const h = route();
-  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','spin-demo','pay','glow','quiz','refer','dulhan','festive','calendar','birthday'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
+  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','spin-demo','pay','loyalty','glow','quiz','refer','dulhan','festive','calendar','birthday'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + section));
   const cartbar = $('#cartbar'), n = count();
-  cartbar.hidden = !n || h.startsWith('pay') || h.startsWith('pass') || ['cart','book','done','admin','account','privacy','reviews','spin-demo'].includes(h);
+  cartbar.hidden = !n || h.startsWith('pay') || h.startsWith('pass') || ['cart','book','done','admin','account','privacy','reviews','spin-demo','loyalty'].includes(h);
   document.body.classList.toggle('has-cart', !cartbar.hidden);
   $('#menufab').hidden = !(h.startsWith('cat-') || h === 'bridal' || h === 'combos');
   const B = bill();
@@ -1137,7 +1140,7 @@ document.addEventListener('click', e => {
     const b = bookings.find(x => x.id === d.sent);
     if (b) { b.sent = true; store.set('bookings', bookings); setTimeout(() => { if (route() === 'bookings') myBookings(); }, 600); }
   }
-  if (engageClick(el, d)) return;
+  if (engageClick(el, d) || loyaltyClick(el, d)) return;
   if (d.ask) { play('tick'); ask(d.ask); return; }
   if (d.go === '') return closeWelcome(el);
   if (d.zoom) {
@@ -1242,7 +1245,8 @@ document.addEventListener('submit', async e => {
   e.preventDefault();
   const form = e.target, values = Object.fromEntries(new FormData(form));
   const button = form.querySelector('[type=submit]');
-  if (form.id === 'bf') submitBooking(form);
+  if (form.id === 'stf' || form.id === 'lcn') loyaltySubmit(form);
+  else if (form.id === 'bf') submitBooking(form);
   else if (form.id === 'rf') submitReview(form);
   else if (form.id === 'jf') submitJoin(form);
   else if (form.id === 'mf') submitReferral(values);
@@ -1319,7 +1323,7 @@ if (SALON.apiUrl) api().then(r => {
 if ('serviceWorker' in navigator && window.top === window.self && location.protocol === 'https:') {
   const sw = navigator.serviceWorker, hadVersion = Boolean(sw.controller);   // none on the very first visit
   let stale = false;
-  const apply = () => { if (stale && !spinning && !alarm.on && !$('#sheet') && !['book','pass-new','pass-visit','help','account','reviews','admin','quiz','refer','dulhan','calendar','birthday'].includes(route())) location.reload(); };
+  const apply = () => { if (stale && !spinning && !alarm.on && !$('#sheet') && !['book','loyalty','pass-new','pass-visit','help','account','reviews','admin','quiz','refer','dulhan','calendar','birthday'].includes(route())) location.reload(); };
   sw.addEventListener('controllerchange', () => { if (hadVersion) { stale = true; if (document.hidden) apply(); } });
   sw.register('sw.js').then(reg => document.addEventListener('visibilitychange', () => {
     if (document.hidden) apply(); else reg.update().catch(() => {});

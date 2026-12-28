@@ -60,6 +60,11 @@ const GLOW = {reward: ''};
 // Dost bulaayein (referral): 'need' naye dost, har ek ka bill 'min' se zyada ho, to 'reward' tak ki service free.
 // Salon ki haan ke saath rakhein. on: false se offer poori app se chhup jayega.
 const REFER = {on: true, need: 5, min: 500, reward: 1500};
+// Loyalty card (salon ke niyam): 'gift' gole salon ki taraf se pehle se bhare; har 'min' ya zyada ke bill par ek stamp; 'offAt' visit par 'off'% kam;
+// 'visits' poori hone par Facial ya Hair Spa ('worth' wali) free. on: false karein to card app se chhup jayega.
+// 'code' salon ke 4 ank wale stamp code ka chhupa roop (SHA-256) hai, code khud yahan nahi likha jata.
+const LOYALTY = {on: true, visits: 10, gift: 2, min: 500, offAt: 5, off: 10, worth: 1500,
+  code: '7e68a05cc0f316993cb542b5d4258814529fa525295325bca3ca2e2deaa7640e'};
 // Dulhan Countdown: shaadi se kitne din pehle kya karwana hai. Yeh aam salah hai, salon apne hisaab se badal sakta hai.
 // 'from' se 'to' = shaadi se kitne din pehle tak. 'pick' = rate list ki category aur service ka naam.
 const BRIDE_PLAN = [

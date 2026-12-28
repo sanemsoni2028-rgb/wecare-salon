@@ -100,7 +100,7 @@ function helpReply(question) {
   const reply = () => ({text:out.text.join('\n\n'), ids:[...new Set(out.ids)].slice(0, 6), links:out.links.slice(0, 4)});
 
   if (is('complaint')) { say('Aapko pareshani hui, iske liye maafi. Salon se seedha baat karein, turant dekha jayega.'); askSalon(); call(); return reply(); }
-  if (is('bot')) { say('Main Mini hoon, We Care ka automatic helper, insaan nahi. Jawab salon ki rate list aur details se aate hain. Insaan se baat karni ho to WhatsApp ya call karein.'); askSalon(); call(); return reply(); }
+  if (is('bot')) { say('Main Chiku hoon, We Care ka automatic helper, insaan nahi. Jawab salon ki rate list aur details se aate hain. Insaan se baat karni ho to WhatsApp ya call karein.'); askSalon(); call(); return reply(); }
 
   if (is('safety')) { say('Pregnancy, allergy ya koi skin problem ho to service se pehle salon ko zaroor batayein. Naya product lagwane se pehle patch test karwayein, aur medical baat ke liye doctor se salah lein.'); askSalon(); }
 
