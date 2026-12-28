@@ -485,14 +485,17 @@ function infoSheet(id) {
     const time = FACIAL_TIME[i.row] || facialOf(i).time;
     return openSheet(facialPage(i, head + buy.replace('</div>', `${time ? `<small class="mins">• ${esc(time)}</small>` : ''}</div>`)), title);
   }
+  const trust = `<div class="trust">${[['calendar', 'Send your time, the salon confirms the slot'], ...(PASS.on && id === PASS.item
+      ? [['wallet', `Pay ${inr(i.price)} once, free threading for ${PASS.months} months`], ['home', 'This offer is at the salon']]
+      : [['wallet', 'Pay after the service, by cash or UPI'], SALON.homeService && ['home', 'For home service, the salon will confirm']])].filter(Boolean).map(([k, x]) => `<div>${li(k)}<span><b>${x}</b></span></div>`).join('')}</div>`;
+  const care = !pack && !(PASS.on && id === PASS.item) && carePage(i, options ? t.rows[line][0] : i.row, buy + (c?.note ? `<p class="note">${esc(c.note)}</p>` : ''), trust);   // care.js
+  if (care) return openSheet(care.html, care.title);
   openSheet(`<img class="shimg" src="${photoFor(i)}" alt="">
     <div class="shbody">${head}${buy}
     ${ABOUT[i.cat] ? `<p>${esc(ABOUT[i.cat])}</p>` : ''}
     ${pack ? `<h3>Included in this package</h3><ul class="ticks">${pack.includes.split(', ').map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${c?.note ? `<p class="note">${esc(c.note)}</p>` : ''}
-    <div class="trust">${[['calendar', 'Send your time, the salon confirms the slot'], ...(PASS.on && id === PASS.item
-      ? [['wallet', `Pay ${inr(i.price)} once, free threading for ${PASS.months} months`], ['home', 'This offer is at the salon']]
-      : [['wallet', 'Pay after the service, by cash or UPI'], SALON.homeService && ['home', 'For home service, the salon will confirm']])].filter(Boolean).map(([k, x]) => `<div>${li(k)}<span><b>${x}</b></span></div>`).join('')}</div></div>`, title);
+    ${trust}</div>`, title);
 }
 function menuSheet() {
   const here = route().replace('cat-', '');

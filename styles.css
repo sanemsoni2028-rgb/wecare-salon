@@ -1292,3 +1292,22 @@ body[data-fest] #nav a.on{color:var(--f2)}
 .lc-log li:last-child{border-bottom:0}
 .lc-form .err{margin:0 0 10px}
 .lc-form .btn{width:100%}
+
+/* details of the other services (care.js): product cards and key ingredients */
+.fpage .prods .prod{border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.prods .prod:last-child{margin-bottom:0}
+.prod .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.prod .shots.n1{display:block}
+.prod .shots img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:10px;background:#fff}
+.prod .shots.n1 img{max-width:210px;margin:0 auto}
+.prod small{display:block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.prod>b{display:block;font-size:16px;line-height:1.35;margin:3px 0 4px}
+.prod ul,.ings{list-style:none;margin:0;padding:0}
+.prod li,.ings li{padding:8px 0;border-bottom:1px solid var(--line)}
+.prod li:last-child,.ings li:last-child{border-bottom:0}
+.prod li strong,.ings b{display:block;font-size:13.5px;color:var(--deep)}
+.prod li span,.ings span{display:block;font-size:12.5px;line-height:1.5;color:#55584f}
+.fsec .prod .claims{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.claims em{font-style:normal;font-size:11.5px;font-weight:800;background:var(--mist);border-radius:20px;padding:5px 10px}
+.fsec .prod .by{font-size:11.5px;color:var(--muted);margin:10px 0 0}
+.fsec .trust{margin-bottom:12px}

@@ -67,6 +67,8 @@ SERVICE PHOTOS
 img/kit/ - Kanpeki facial kit product photos, (c) the Kanpeki brand, from kanpekicare.com (cropped).
 img/kit/box-o3s.webp - O3+ Shine & Glow kit photo, (c) the O3+ brand, from o3plus.com (cropped).
 img/kit/a1-a4.webp, box-o3a.webp - O3+ Anti Ageing kit photos, (c) the O3+ brand, from o3plus.com (cropped).
+img/kit/s-*.webp - product photos of the other services, each (c) its brand, cropped: VLCC (vlccproducts.com),
+Raaga Professional (raagaprofessional.com), O3+ (o3plus.com), Ozone (ozoneayurvedics.com) and RICA (ricawax.in).
 img/s/ and img/f/ - free photos from Pexels (pexels.com/license), cropped, cut out and laid together; they show the
 kind of step, ingredient or tool, not We Care Salon, its staff or its clients. The mirror, blackhead tool, petri
 dishes and stone blocks are drawn. Kit boxes in img/f/kit-*.webp belong to Kanpeki and O3+.
