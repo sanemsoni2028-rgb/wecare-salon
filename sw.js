@@ -1,6 +1,6 @@
 // Everything is saved on the first visit, so the app then opens without internet.
-// Pages and code: newest first, so updates show at once. Photos, stickers and fonts: the saved copy at once.
-const CACHE = 'wecare-v42';
+// Pages and code: newest first, so updates show at once. Photos, fonts and Mini's voice: the saved copy at once.
+const CACHE = 'wecare-v43';
 const FILES = [
   './', 'index.html', 'styles.css', 'data.js', 'facials.js', 'treat.js', 'glow.js', 'refer.js', 'plan.js', 'fest.js', 'scene.js', 'splash.js',
   'cal.js', 'fonts/greatvibes.woff2', 'fx.js', 'help.js', 'doll.js', 'engage.js', 'app.js', 'buddy.js', 'manifest.webmanifest', 'sheet-setup.html',
@@ -38,7 +38,8 @@ const FILES = [
   'img/p/steam.webp', 'img/p/straight.webp', 'img/p/strip.webp', 'img/p/styling.webp', 'img/p/towelmask.webp', 'img/p/tummy.webp',
   'img/p/turban.webp', 'img/p/underarm.webp', 'img/p/vampire.webp', 'img/p/wash.webp', 'img/p/wax.webp', 'img/p/waxstrip.webp',
   'img/p/whitemask.webp', 'img/mini/arml.webp', 'img/mini/armr.webp', 'img/mini/body.webp', 'img/mini/cuff.webp', 'img/mini/head.webp',
-  'img/mini/legl.webp', 'img/mini/legr.webp', 'img/3d/party.webp'
+  'img/mini/legl.webp', 'img/mini/legr.webp', 'img/3d/party.webp', 'snd/mini-added.mp3', 'snd/mini-dance.mp3', 'snd/mini-drop.mp3',
+  'snd/mini-dry.mp3', 'snd/mini-hello.mp3', 'snd/mini-send.mp3', 'snd/mini-sent.mp3', 'snd/mini-spin.mp3', 'snd/mini-welcome.mp3'
 ];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
@@ -51,9 +52,10 @@ self.addEventListener('notificationclick', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  if (e.request.headers.has('range')) return;   // a player asking for part of a sound file: the browser does that itself
   // photos and fonts hardly change. Pages, code and the payment QR are always checked with the server,
   // which would otherwise let the phone reuse an old copy for 10 minutes
-  const media = /\.(jpg|png|webp|woff2|svg)$/.test(url.pathname) && !url.pathname.endsWith('upi-qr.png');
+  const media = /\.(jpg|png|webp|woff2|svg|mp3)$/.test(url.pathname) && !url.pathname.endsWith('upi-qr.png');
   const net = (media ? fetch(e.request) : fetch(e.request.url, {cache: 'no-cache', redirect: e.request.redirect})).then(res => {
     if (res.ok) { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy))); }
     return res;

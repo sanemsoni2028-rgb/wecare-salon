@@ -84,7 +84,7 @@
     if (face) mn.dataset.face = face;
     clearTimeout(sayTimer);
     clearTimeout(talkTimer);
-    talkTimer = setTimeout(() => mn.classList.remove('talking'), Math.min(2800, text.length * 55));
+    talkTimer = setTimeout(() => { if (speaker.paused) mn.classList.remove('talking'); }, Math.min(2800, text.length * 55));
     sayTimer = setTimeout(() => { el.classList.remove('talking'); if (!mn.dataset.act) mn.dataset.face = 'smile'; }, 4200);
   }
   const hush = () => { el.classList.remove('talking'); mn.classList.remove('talking'); };
@@ -105,8 +105,16 @@
 
   /* ---------- what she does about what happens ---------- */
   const DONE = {
-    added:() => { act('jump', 'happy', 1100); if (performance.now() - cheered > 25000) { cheered = performance.now(); speak('Badhiya choice!', 'happy'); } },
-    booked:() => { act('dance', 'love', 3200); speak('Yay! Booking ho gayi. Salon mein milte hain!', 'love'); }
+    added:() => {
+      act('jump', 'happy', 1100);
+      if (performance.now() - cheered > 25000) { if (cheered < 0) voice('added'); cheered = performance.now(); speak('Badhiya choice!', 'happy'); }   // aloud only the first time
+    },
+    booked:() => {
+      const sent = bookings[0]?.synced;   // without the salon's sheet the booking still has to go on WhatsApp
+      act('dance', 'love', 3200);
+      speak(sent ? 'Yay! Request salon ko mil gayi.' : 'Bas ek kadam aur! Booking WhatsApp par bhej dijiye.', 'love');
+      setTimeout(() => voice(sent ? 'sent' : 'send'), 900);   // after the booking chime
+    }
   };
   function react(kind) {
     if (el.hidden) { waiting = kind; return; }   // she does it as soon as she is back
@@ -135,6 +143,7 @@
   const busy = () => asleep() || RESTS_ON.includes(route()) || document.querySelector('#sheet, #splash, .wel, #spinbox, #zoom, #alarmbox:not(:empty)')
     || document.activeElement?.matches('input, textarea, select');
   function check() {
+    if (!soundOn && !speaker.paused) quiet();
     const hide = Boolean(busy());
     if (hide !== el.hidden) {
       el.hidden = hide;
@@ -154,22 +163,28 @@
     }
   }
 
+  /* ---------- her voice ---------- */
+  // recorded clips in snd/, so she sounds the same on every phone, also one with no Hindi voice of its own
+  const CLIPS = ['hello', 'welcome', 'dance', 'dry', 'spin', 'drop', 'added', 'send', 'sent'];
+  const clip = name => `snd/mini-${name}.mp3`;
+  const ready = {}, speaker = new Audio();
+  CLIPS.forEach(name => fetch(clip(name)).then(r => r.ok ? r.blob() : null).then(b => { if (b) ready[name] = URL.createObjectURL(b); }).catch(() => {}));
+  const mouths = () => document.querySelectorAll('#buddy .mn, #sheet .mn');
+  const quiet = () => speaker.pause();
+  // called straight from a tap: iPhones only start sound that way
+  function voice(name) {
+    if (!soundOn) return;
+    speaker.dataset.clip = name;
+    speaker.src = ready[name] || clip(name);
+    speaker.play()?.catch(() => { /* she still shows the words */ });
+  }
+  // her mouth moves for as long as she is heard
+  speaker.addEventListener('playing', () => mouths().forEach(m => m.classList.add('talking')));
+  ['pause', 'ended', 'error'].forEach(t => speaker.addEventListener(t, () => { if (speaker.paused) mouths().forEach(m => m.classList.remove('talking')); }));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) quiet(); });
+
   /* ---------- the quick help, with Mini herself ---------- */
   let showTimer;
-  // she says hello aloud in the phone's own voice, unless the app's sound is off
-  function voice() {
-    if (!soundOn || !window.speechSynthesis) return;
-    try {
-      speechSynthesis.cancel();
-      const words = new SpeechSynthesisUtterance('नमस्ते! मैं मिनी हूँ। बताइए, आपकी क्या मदद करूँ?');
-      words.lang = 'hi-IN';
-      words.pitch = 1.35;
-      words.rate = 1.05;
-      const hindi = speechSynthesis.getVoices().find(v => v.lang.replace('_', '-') === 'hi-IN');
-      if (hindi) words.voice = hindi;
-      speechSynthesis.speak(words);
-    } catch { /* a phone without a voice just shows her talking */ }
-  }
   // one of her moves, in the help sheet
   function show(move, face, ms) {
     const m = document.querySelector('#sheet .mn');
@@ -188,6 +203,7 @@
     openSheet(`<div class="shbody bhelp">
       <div class="bhead">${miniRig('happy', 'wave')}<div><h2>Namaste! Main Mini hoon. Aapki kya madad karoon?</h2><p>Turant jawab, 24 ghante</p></div></div>
       <div class="bfun">${fun('dance', 'happy', 3000, 'Dance karo')}${fun('wave', 'wink', 2200, 'Hello bolo')}${fun('dry', 'smile', 2600, 'Hair dry')}${fun('spin', 'love', 1100, 'Ghoom jao')}</div>
+      ${soundOn ? '' : '<button type="button" class="linkbtn bmute" data-bsound>App ki awaaz band hai. Yahan dabakar chalu karein</button>'}
       <div class="bopts">${opt('Rate list', 'Rate jaanna hai', 'tag')}${opt('Booking kaise karein', 'Booking kaise karein?', 'calendar')}
         <a href="#quiz">${li('search')}<span>Mere liye kaunsa treatment?</span></a>${opt('Salon ka timing aur address', 'Timing aur rasta', 'pin')}
         ${opt('Offers', 'Aaj ke offers', 'gift')}<a href="#help">${li('chat')}<span>Apna sawal likhein</span></a></div>
@@ -195,8 +211,7 @@
       <button type="button" class="linkbtn" data-bsleep>Abhi ke liye chhupa dein</button></div>`, 'Mini, We Care Helper');
     const m = document.querySelector('#sheet .mn');
     m.classList.add('talking');
-    showTimer = setTimeout(() => { m.classList.remove('talking'); m.dataset.act = ''; m.dataset.face = 'smile'; }, 2600);
-    voice();
+    showTimer = setTimeout(() => { if (speaker.paused) m.classList.remove('talking'); m.dataset.act = ''; m.dataset.face = 'smile'; }, 2600);
   }
 
   /* ---------- tap, or pick her up ---------- */
@@ -208,6 +223,7 @@
     play('bubble');
     hush();
     act('jump', 'wink', 900);
+    voice('hello');
     setTimeout(() => { opening = false; if (!el.hidden) helpSheet(); }, 280);
   });
   girl.addEventListener('pointerdown', e => { drag = {from:x, at:[e.clientX, e.clientY], moved:false}; girl.setPointerCapture?.(e.pointerId); });
@@ -238,7 +254,8 @@
     const [min, max] = ends();
     place(x > (min + max) / 2 ? max : min, 450);
     rest();
-    setTimeout(() => { act('land', 'happy', 1400); speak('Wheee! Maza aa gaya.', 'happy'); }, 450);
+    voice('drop');
+    setTimeout(() => { act('land', 'happy', 1400); speak('Arre waah! Maza aa gaya!', 'happy'); }, 450);
   }
   girl.addEventListener('pointerup', drop);
   girl.addEventListener('pointercancel', drop);
@@ -246,10 +263,20 @@
 
   document.addEventListener('click', e => {
     if (e.target.closest('[data-qty][data-d="1"]')) return react('added');
-    const b = e.target.closest('[data-bask],[data-bsleep],[data-bshow]');
+    const b = e.target.closest('[data-bask],[data-bsleep],[data-bshow],[data-bsound]');
     if (!b) return;
-    if (b.dataset.bshow) { const [move, face, ms] = b.dataset.bshow.split(' '); play('bubble'); return show(move, face, Number(ms)); }
-    window.speechSynthesis?.cancel();
+    if (b.dataset.bshow) {
+      const [move, face, ms] = b.dataset.bshow.split(' ');
+      play('bubble');
+      show(move, face, Number(ms));
+      return voice({dance:'dance', wave:'welcome', dry:'dry', spin:'spin'}[move]);
+    }
+    if (b.dataset.bsound !== undefined) {
+      document.querySelector('[data-sound]')?.click();   // the app's own switch, so every speaker button agrees
+      b.remove();
+      return voice('hello');
+    }
+    quiet();
     if (b.dataset.bask) {
       const q = b.dataset.bask;
       chat = [...chat, {me:true, text:q}, helpReply(q)].slice(-30);
@@ -266,7 +293,7 @@
   addEventListener('pointermove', e => { touched = performance.now(); look(e); }, {passive:true});
   addEventListener('keydown', awake);
   addEventListener('scroll', () => { scrolled = touched = performance.now(); el.classList.add('away'); wake(); }, {passive:true});
-  addEventListener('hashchange', () => { hush(); window.speechSynthesis?.cancel(); touched = performance.now(); check(); wake(); greet(); });
+  addEventListener('hashchange', () => { hush(); quiet(); touched = performance.now(); check(); wake(); greet(); });
   addEventListener('resize', () => { if (x !== null) place(ends()[1], 0); });
   setInterval(check, 350);
   setInterval(live, 4500);
