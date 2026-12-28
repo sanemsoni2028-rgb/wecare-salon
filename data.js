@@ -13,7 +13,7 @@ const SALON = {
   homeService: true, // false karein agar ghar par service nahi dete
   clientsServed: '', // ab tak kitni clients aa chuki hain, sahi number likhein jaise '500+'. Khali ho to number nahi dikhta
   offer: {off: 0, min: 1500}, // app booking offer: off rupaye kam, jab bill min ya zyada ho. off: 0 = band
-  apiUrl: '',        // Google Apps Script web app ka /exec link
+  apiUrl: 'https://script.google.com/macros/s/AKfycbx5P5sT3WFNX55U9ev7cCWKErT16wt5zOxw6zuWVHvji6D1Fb3sF72wcSVGZtPGGN-z/exec',   // Google Apps Script web app ka /exec link
   reviewUrl: '',     // Google par review dene ka link (Google Business Profile ho to)
   // UPI payment: salon ka QR img/upi-qr.png hai. id khali ('') karein to payment page band
   upi: {id: 'shraddha29111-1@okicici', name: 'Shraddha Soni', qr: 'img/upi-qr.png'}
