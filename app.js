@@ -333,6 +333,7 @@ function homeBody() {
     ['calendar', 'Har din khula', `${t12(SALON.open)} se ${t12(SALON.close)} tak`], ['wallet', 'Payment baad mein', 'Service ke baad, cash ya UPI se']].filter(Boolean);
   return `${nextVisit()}${specialCards()}${brideCard()}${invitedCard()}${careCard()}${againCard()}${spinCard()}
   ${quickRow()}
+  ${festShowcase()}
   <section class="band"><h2>Services</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"></span>${esc(t.label)}</a>`).join('')}</div></section>
   ${playTiles()}
   <div id="install">${installCard()}</div>

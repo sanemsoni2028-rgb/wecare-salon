@@ -1,7 +1,7 @@
 'use strict';
 /* The opening screen, like the big apps have: the salon's name, and on a festival its wish with a picture.
    Also what flies out when something is tapped on festival days: petals, party poppers, snow and flowers around
-   New Year, colours on Holi, crackers on Diwali. Everything is drawn here or in img/fest. */
+   New Year, colours on Holi, crackers on Diwali. Everything is drawn in the code. */
 
 const between = (a, b) => a + Math.random() * (b - a);
 const calmPhone = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -9,7 +9,7 @@ const calmPhone = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- the pictures of the opening screen ---------- */
 const BRAND_SPLASH = '<div class="splogo"><b>We Care</b><i>SALON</i></div><p class="sp-foot">SALON &amp; COSMETOLOGY CENTRE · LUCKNOW</p>';
 
-// the two big words of a festival's picture: "Happy / Holi", "Shubh / Navratri", "Eid / Mubarak"
+// the two big words of a festival's picture: "Happy / Holi", "Shubh / Navratri", "Merry / Christmas"
 const bigWords = f => {
   const m = f.wish.replace('!', '').match(/^(Happy|Shubh|Merry) (.+)$/);
   return m ? [m[1], m[2]] : [f.name, 'Mubarak'];
@@ -18,57 +18,23 @@ const greeting = f => f.key === 'newyear' ? `a very happy new year ${f.day.slice
   : f.key === 'christmas' ? 'a very merry Christmas' : `a very happy ${f.name}`;
 const splashLine = (f, preview) => `${SALON.name} wishing you ${greeting(f)}${!preview && nowIST().date < f.day ? ' in advance' : ''}`;
 
-// a bowl heaped with colour powder
-const bowl = (powder, light, cls = '') => `<svg class="sp-bowl ${cls}" viewBox="0 0 100 86" aria-hidden="true">
-  <ellipse cx="50" cy="79" rx="42" ry="5" fill="#00000017"/>
-  <path d="M7 42C9 66 26 80 50 80s41-14 43-38z" fill="#fff" stroke="#d8d2c8" stroke-width="1.5"/>
-  <path d="M12 56c8 10 22 17 38 17s30-7 38-17" fill="none" stroke="#e8e3da" stroke-width="3"/>
-  <ellipse cx="50" cy="42" rx="43" ry="10.5" fill="#f1ede6" stroke="#d8d2c8"/>
-  <path d="M12 42C18 40 24 34 29 27C36 14 43 5 50 5s14 9 21 22c5 7 11 13 17 15C76 49 63 51 50 51S24 49 12 42z" fill="${powder}"/>
-  <path d="M50 8c-6 2-11 11-15 19-3 5-7 9-11 11 10 1 16-4 21-12 3-6 5-12 11-15-2-2-4-3-6-3z" fill="${light}" opacity=".85"/>
-  <g fill="${powder}"><circle cx="5" cy="66" r="2.6"/><circle cx="14" cy="80" r="1.8"/><circle cx="91" cy="70" r="2.2"/><circle cx="82" cy="83" r="2.8"/><circle cx="96" cy="53" r="1.4"/></g>
-</svg>`;
-
-// a splash of colour thrown on the wall
-const splat = (cls, colors) => `<svg class="sp-splat ${cls}" viewBox="0 0 200 200" aria-hidden="true">${
-  [[20, 16, 4.8, 0], [74, -8, 3.4, 40], [-6, 74, 3.6, 75], [58, 54, 2.1, 20]].map(([x, y, s, turn], i) =>
-    `<g transform="translate(${x} ${y}) scale(${s}) rotate(${turn} 12 12)" fill="${colors[i]}" opacity=".9">${SHAPES.blob}</g>`).join('')}${
-  [[150, 34, 7, 0], [166, 62, 3.5, 1], [128, 8, 4, 3], [120, 112, 6, 2], [96, 148, 3, 0], [46, 160, 7.5, 1], [22, 184, 3, 2], [182, 16, 2.6, 2], [140, 76, 2.4, 3], [70, 138, 2.2, 1], [176, 104, 2, 0]].map(([x, y, r, c]) =>
-    `<circle cx="${x}" cy="${y}" r="${r}" fill="${colors[c]}"/>`).join('')}</svg>`;
-
-const firework = (color, cls) => `<svg class="sp-fw ${cls}" viewBox="-50 -50 100 100" aria-hidden="true">${Array.from({length:14}, (_, i) => {
-  const a = i / 14 * 6.2832, at = r => `${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`;
-  return `<path d="M${at(13)}L${at(36)}" stroke="${color}" stroke-width="2.200" stroke-linecap="round"/><circle cx="${at(44).split(' ')[0]}" cy="${at(44).split(' ')[1]}" r="2.300" fill="${color}"/>`;
-}).join('')}</svg>`;
-
-const bigDiya = () => `<svg class="sp-diya" viewBox="0 0 60 56" aria-hidden="true">
-  <g class="flame"><path d="M30 0c9 10 10 19 0 27-10-8-9-17 0-27z" fill="#ffb703"/><path d="M30 11c4 6 5 11 0 15-5-4-4-9 0-15z" fill="#fff3b0"/></g>
-  <path d="M4 29h52c-3 15-13 25-26 25S7 44 4 29z" fill="#b5471b"/><path d="M4 29h52l-1 5H5z" fill="#ffb703"/>
-  <path d="M13 41q17 9 34 0" fill="none" stroke="#ffd166" stroke-width="2"/><circle cx="30" cy="48" r="1.600" fill="#ffd166"/></svg>`;
-
-const bigHeart = cls => `<svg class="sp-heart ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 16 2.500 12.500 2.500 8.500a4.800 4.800 0 014.800-4.800c2 0 3.700 1.100 4.700 2.800c1-1.700 2.700-2.800 4.700-2.800a4.800 4.800 0 014.800 4.800c0 4-2.500 7.500-9.500 12.500z" fill="#cf1240"/><path d="M5.300 8.600c0-1.800 1.100-3 2.600-3.200" fill="none" stroke="#ffc2d1" stroke-width="1.300" stroke-linecap="round"/></svg>`;
-
-const words = (script, big, small = '') => `<div class="sp-words"><p class="sp-script">${esc(script)}</p><p class="sp-big">${esc(big)}</p>${small && `<p class="sp-small">${esc(small)}</p>`}</div>`;
-const typeBox = '<p class="sp-type" aria-hidden="true"></p>';
-
-// each entry: the picture, what falls over it, and the colour of the phone's top bar
-const PICTURES = {
-  newyear:f => ({top:'#f4ecdd', fall:['snow', 'spark'], inks:['#8db4d6', '#c9a24a', '#a9c8e4'],
-    html:`<img class="sp-pine" src="img/fest/pine.svg" alt="">${words('happy', 'NEW YEAR', `WELCOME ${f.day.slice(0, 4)}`)}<div class="sp-paper">${typeBox}</div><div class="sp-roll"></div><img class="sp-pine two" src="img/fest/pine.svg" alt="">`}),
-  holi:() => ({top:'#fbf8f3', fall:['blob'], inks:['#ff2e88', '#ffc61a', '#1aa7ec', '#38b000'],
-    html:`${splat('one', ['#ff2e88', '#ffc61a', '#1aa7ec', '#38b000'])}${splat('two', ['#8e2de2', '#ff6b1a', '#ff2e88', '#1aa7ec'])}
-      <div class="sp-words"><p class="sp-script">Happy</p><p class="sp-big">H${bowl('#1791d6', '#7fd0fa', 'o')}li</p>
-      <div class="sp-bowls">${bowl('#ff2e88', '#ff9cc6')}${bowl('#ffc61a', '#ffe58a')}${bowl('#38b000', '#97e356')}</div></div>${typeBox}`}),
-  diwali:f => ({top:'#5a1530', fall:['spark'], inks:['#ffd166', '#ffb703'],
-    html:`${garland(LOOKS.diwali)}${firework('#ffd166', 'one')}${firework('#ff5d8f', 'two')}${firework('#5eead4', 'three')}
-      ${words(...bigWords(f))}<div class="sp-diyas">${bigDiya().repeat(5)}</div>${typeBox}`}),
-  valentine:f => ({top:'#f3e9db', fall:['petal', 'heart'], inks:['#c8102e', '#e02b4a', '#ef5366'],
-    html:`<img class="sp-vines" src="img/fest/blossoms.svg" alt=""><div class="sp-hearts">${bigHeart('left')}${bigHeart('right')}</div>${words('Happy', 'VALENTINE’S DAY')}${typeBox}`})
+// the background of each festival's poster: middle, outside and edge
+const LUX = {
+  newyear:['#1f5a43', '#0b2a1e', '#040f0a'], christmas:['#8e1d29', '#47090f', '#1c0206'], diwali:['#8a2b1c', '#440d2d', '#170411'],
+  valentine:['#a01d4a', '#54092b', '#240310'], women:['#7d4292', '#3f1855', '#1c0928'], mother:['#9c3d72', '#511a3d', '#24091b'],
+  holi:['#ffffff', '#fcf5ec', '#f2e5d6']
 };
-// every other festival: what hangs in its garland, shown big between two of its falling shapes
-const plainArt = ({hang, fall, inks}) => `<div class="festart">${[fall[0], hang[0], fall[1] || fall[0]].map((name, i) => `<i${i === 1 ? ' class="big"' : ''}>${shape(name, inks[i % inks.length])}</i>`).join('')}</div>`;
-const plainPicture = f => ({top:LOOKS[f.key].bg[0], fall:null, inks:null,
-  html:`${garland(LOOKS[f.key])}<div class="sp-mid">${plainArt(LOOKS[f.key])}${words(...bigWords(f))}</div>${typeBox}`});
+const typeBox = '<p class="sp-type" aria-hidden="true"></p>';
+// one poster for all: the hangings on top, a fine gold frame and the wish in gold lettering
+const poster = f => {
+  const look = LOOKS[f.key], [a, b, c] = LUX[f.key] || [look.bg[1], look.bg[0], '#07090b'];
+  const [script, big] = f.key === 'newyear' ? ['Happy', 'New Year'] : bigWords(f);
+  const bokeh = Array.from({length:14}, (_, i) => `<i style="left:${(i * 37 + 9) % 97}%;top:${(i * 53 + 17) % 93}%;--z:${8 + (i * 7) % 22}px;--d:${(i % 6) * .7}s"></i>`).join('');
+  return {top:c, html:`<div class="lux${f.key === 'holi' ? ' day' : ''}" style="--l1:${a};--l2:${b};--l3:${c}">
+    <div class="lux-bokeh" aria-hidden="true">${bokeh}</div>${f.key === 'holi' ? '' : curtain()}<div class="lux-hang">${decor(f.key, {h:200, long:true, seed:5})}</div><i class="lux-frame"></i>
+    <div class="sp-words"><p class="lux-brand">We Care Salon</p><p class="sp-script">${esc(script)}</p><p class="sp-big${big.length > 12 ? ' long' : ''}">${esc(big)}</p>${
+      f.key === 'newyear' ? foilNumber(f.day.slice(0, 4)) : ''}<p class="lux-rule"><i></i></p></div>${typeBox}<div class="lux-scene">${festScene(f.key)}</div></div>`};
+};
 
 // the wish appears letter by letter, like on a typewriter; the space for it is kept from the start
 function typeIn(box, text, wait, step) {
@@ -107,15 +73,16 @@ function openSplash(done = () => {}, preview = false) {
   let stay = 1300;
   if (wish) {
     festDress();   // the plain pictures use the festival's colours
-    const pic = (PICTURES[f.key] || plainPicture)(f), line = splashLine(f, preview);
-    el.className = `sp live wish sp-${f.key}${PICTURES[f.key] ? '' : ' sp-plain'}`;
+    const pic = poster(f), line = splashLine(f, preview);
+    el.className = `sp live wish sp-${f.key}`;
     el.setAttribute('role', 'img');
     el.setAttribute('aria-label', line);
     el.innerHTML = `${pic.html}<p class="sp-skip">Tap karke app kholein</p>`;
     typeIn(el.querySelector('.sp-type'), line, 600, 28);
-    festShower(el, pic.fall, pic.inks, 14);
+    festShower(el.querySelector('.lux'), 30);
+    fireworks(el.querySelector('.lux'), f.key);
     theme.content = pic.top;
-    stay = 600 + line.length * 28 + 2200;
+    stay = 600 + line.length * 28 + 3000;
   } else theme.content = '#0f1712';
   timer = setTimeout(close, stay);
   el.addEventListener('click', close);
@@ -158,12 +125,12 @@ function tapFx(x, y, kind, quiet = false) {
     }
   };
   if (kind === 'petals') toss(20, i => piece('petal', ['#c2185b', '#e0435b', '#f06292', '#b0123f', '#f48fb1'][i % 5], between(15, 25)), {aim:up, spread:4, near:35, far:115, fall:110, spin:320, ms:1400});
-  else if (kind === 'flowers') toss(15, i => piece(i % 3 ? 'flower' : 'marigold', ['#f06292', '#ff8a00', '#ffc300', '#ab47bc', '#ff6f61'][i % 5], between(17, 28)), {near:35, far:90, fall:45, spin:220});
+  else if (kind === 'flowers') toss(15, i => piece(i % 3 ? 'flower' : 'marigold', ['#f06292', '#ff8a00', '#ffc300', '#ab47bc', '#ff6f61'][i % 5], between(14, 22)), {near:35, far:90, fall:45, spin:220});
   else if (kind === 'party') toss(36, i => {
     const c = HOLI_INKS[i % 6];
-    return i % 6 === 0 ? piece('streamer', c, 26) : i % 7 === 0 ? piece('star', c, 16) : i % 3 ? ['bit', '', `background:${c}`] : dot(c, 8);
+    return i % 3 ? ['bit', '', `background:${['#f7d774', '#e2ac3d', '#fff0bd', '#ff8fab', '#8ecdf5', '#f7d774'][i % 6]}`] : dot(i % 2 ? '#f3c75a' : c, 6);
   }, {aim:up, spread:2.8, near:60, far:150, fall:150, spin:600, ms:1300});
-  else if (kind === 'snow') toss(22, i => i % 4 ? piece('snow', any(['#3f97d6', '#6cb8ee', '#8ecbf5']), between(15, 27)) : dot('#a9d8fa', 8), {near:30, far:110, fall:120, spin:180, ms:1600});
+  else if (kind === 'snow') toss(24, i => i % 4 ? dot(any(['#9fd0f5', '#cfe9fd', '#7fbdee']), between(4, 9)) : piece('snow', any(['#4a9fdc', '#86c5f2']), between(13, 19)), {near:30, far:110, fall:120, spin:180, ms:1600});
   else if (kind === 'hearts') toss(11, i => piece('heart', ['#d1123f', '#ff5d8f', '#ff8fa3'][i % 3], between(15, 26)), {aim:up, spread:2.2, near:50, far:120, fall:-45, spin:40, ms:1200});
   else if (kind === 'colors') {
     // clouds of powder around the finger (above it, on the bottom bar); the brightest colours go on top

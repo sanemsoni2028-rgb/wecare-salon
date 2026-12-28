@@ -111,11 +111,15 @@ function sendDates() {
   api({action:'dates', name:profile.name.trim(), phone, birthday:code(special('birthday')), anniversary:code(special('anniversary'))}).catch(() => {});
 }
 
+// every festival of the coming year, month by month
 function festRows() {
   const today = nowIST().date;
-  return FESTS.filter(f => f.day >= today).slice(0, 6).map(f => {
-    const days = daysBetween(today, f.day);
-    return `<div class="frow"><b>${fmt(f.day, {day:'numeric', month:'short'})}</b><span>${esc(f.name)}<small>${days ? `${days} din baaki` : 'Aaj!'}</small></span><button type="button" data-preview="${f.key}">Sajawat dekhein</button></div>`;
+  let month = '';
+  return FESTS.filter(f => f.day >= today && daysBetween(today, f.day) <= 365).map(f => {
+    const days = daysBetween(today, f.day), m = f.day.slice(0, 7);
+    const head = m === month ? '' : `<h3 class="fmonth">${MONTHS[Number(m.slice(5)) - 1]} ${m.slice(0, 4)}</h3>`;
+    month = m;
+    return `${head}<div class="frow"><b>${fmt(f.day, {day:'numeric', month:'short'})}</b><span>${esc(f.name)}<small>${days ? `${days} din baaki` : 'Aaj!'}</small></span><button type="button" data-preview="${f.key}">Sajawat dekhein</button></div>`;
   }).join('');
 }
 
@@ -126,7 +130,7 @@ function calendarView() {
     <section><h2>Mere khaas din</h2>${specialForm('birthday')}${specialForm('anniversary')}${giftCard()}
       ${special('birthday') || special('anniversary') ? `<a class="btn" data-senddates href="${wa(SALON.whatsapp, datesMessage())}" ${ext}>Salon ko apni date bhejein</a>` : ''}
       <p class="note">Saal nahi poochte, sirf din aur mahina. Yeh isi phone mein rehte hain. Salon ko tabhi jaate hain jab aap khaas hafte mein booking karein ya upar wala button dabayein. Special saal mein ek baar.</p></section>
-    <section><h2>Aane wale tyohaar</h2><div class="card">${festRows()}</div></section>`;
+    <section><h2>Saal bhar ke tyohaar</h2><div class="card">${festRows()}</div></section>`;
 }
 // draw the page again without jumping to the top
 function calRedraw() { const y = window.scrollY; calendarView(); window.scrollTo(0, y); }

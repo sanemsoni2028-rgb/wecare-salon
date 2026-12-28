@@ -35,10 +35,8 @@ const LOOKS = {
   basant:look(['#6b4e00', '#9a7000'], '#ffe766', ['#ffe766', '#fff3b0', '#ffc300'], ['flower', 'leaf'], ['flower']),
   valentine:look(['#6d1436', '#b0185a'], '#ffc2d1', ['#ff6b8b', '#ffc2d1', '#ffffff'], ['heart'], ['heart']),
   women:look(['#4b206f', '#8e3b8c'], '#ffd6e8', ['#ffd6e8', '#f9a8d4', '#fde68a'], ['flower', 'heart'], ['flower', 'heart']),
-  eid:look(['#08302f', '#13615c'], '#f4d58d', ['#f4d58d', '#ffffff'], ['moon', 'star', 'lantern', 'star'], ['star', 'moon']),
   holi:look(['#57148a', '#c2185b'], '#ffe08a', ['#ffca3a', '#8ac926', '#4cc9f0', '#ff595e', '#ff7ac6'], ['blob'], ['blob']),
   mother:look(['#5a2148', '#9c3d72'], '#ffd6e8', ['#ffb3cd', '#fde68a', '#ffffff'], ['flower', 'heart'], ['flower']),
-  bakrid:look(['#08302f', '#13615c'], '#f4d58d', ['#f4d58d', '#ffffff'], ['moon', 'star', 'lantern', 'star'], ['star']),
   teej:look(['#0f3d1f', '#2e7d32'], '#ffe27a', ['#ffd54f', '#f48fb1', '#ffffff'], ['leaf', 'flower'], ['leaf', 'flower']),
   freedom:look(['#0b3b2c', '#17603f'], '#ffd9a8', ['#ff9933', '#ffffff', '#3cc04a'], ['flag'], ['flag', 'spark']),
   rakhi:look(['#6e2409', '#c2410c'], '#ffe08a', ['#ffd166', '#ff8fab', '#ffffff'], ['rakhi', 'flower'], ['flower', 'spark']),
@@ -59,24 +57,140 @@ function festNow(date = nowIST().date) {
 // before the day the wish says it is early
 const festWish = (f, date = nowIST().date) => !festPreview && date < f.day ? `Advance mein ${f.wish}` : f.wish;
 
-// the garland: a thread in small swags with a shape hanging from it every 30 points
-function garland(l) {
-  let out = `<path d="M0 2${Array.from({length:6}, (_, i) => ` Q${i * 65 + 32.5} 9 ${i * 65 + 65} 2`).join('')}" fill="none" stroke="#f3e3b3" stroke-width="1.2" opacity=".7"/>`;
-  for (let i = 0; i < 13; i++) {
-    const x = 15 + i * 30, t = (x % 65) / 65, y = 2 + 14 * t * (1 - t);
-    out += `<g transform="translate(${x - 7.5} ${(y - 0.5).toFixed(1)}) scale(.62)" fill="currentColor" style="color:${l.inks[i % l.inks.length]}"${i % 2 ? ` class="tw${i % 4 === 1 ? ' tw2' : ''}"` : ''}>${SHAPES[l.hang[i % l.hang.length]]}</g>`;
+/* ---------- the decorations, drawn like the hangings in a mall: pine and marigold garlands, glass baubles, fairy lights ---------- */
+// glass and metal colours: light, body, shade
+const TONES = {
+  gold:['#fff6cf', '#d9a93a', '#6f470b'], champagne:['#fffaf0', '#dcc39a', '#7d6343'], red:['#ffc2b6', '#b3202e', '#4d0811'],
+  emerald:['#c8f0d8', '#1f7a4f', '#05291a'], silver:['#ffffff', '#c6d0da', '#5f6b78'], rose:['#ffe4e0', '#d9818a', '#6e2b39'],
+  saffron:['#ffe0b0', '#f5820d', '#8a3c00'], white:['#ffffff', '#eef0f2', '#9aa3ab'], green:['#c9f2b8', '#2e9b3d', '#0c4a17'],
+  blue:['#cfe8ff', '#2b7bd0', '#0a2f63']
+};
+// which hangings each festival gets
+const DECOR = {
+  newyear:['pine', ['gold', 'champagne', 'gold', 'silver']], christmas:['pine', ['red', 'gold', 'red', 'champagne']],
+  diwali:['toran'], dussehra:['toran'], ganesh:['toran'], navratri:['toran'], rakhi:['toran'], janmashtami:['toran'], basant:['toran'], teej:['toran'],
+  karwa:['lantern'],
+  valentine:['hearts', ['rose', 'red', 'rose', 'champagne']], women:['hearts', ['rose', 'champagne', 'rose', 'gold']], mother:['hearts', ['rose', 'gold', 'rose', 'champagne']],
+  holi:['colour'], freedom:['drape'], republic:['drape'], sankranti:['kites']
+};
+let artNo = 0;
+// h is the height of the picture in a 390-wide box; 'long' hangs everything lower, for the opening screen
+function decor(key, {h = 46, long = false, seed = 7} = {}) {
+  const [kind, tones = ['gold', 'champagne']] = DECOR[key] || DECOR.newyear, id = `d${++artNo}`;
+  let n = seed;
+  const rnd = (a = 0, b = 1) => a + (n = n * 16807 % 2147483647) / 2147483647 * (b - a);
+  const used = new Set();
+  const paint = t => { used.add(t); return `url(#${id}${t})`; };
+  const f = v => v.toFixed(1);
+  // the line the garland follows: three soft swags
+  const rope = x => (long ? 14 : 3) + (long ? 16 : 6) * Math.sin(Math.PI * ((x % 130) / 130));
+  let out = '';
+
+  const thread = (x, y1, y2) => `<path d="M${f(x)} ${f(y1)}V${f(y2)}" stroke="#e6cd86" stroke-width=".8" opacity=".85"/>`;
+  const bauble = (x, y, r, tone) => thread(x, rope(x), y - r) +
+    `<rect x="${f(x - r * .3)}" y="${f(y - r * 1.3)}" width="${f(r * .6)}" height="${f(r * .42)}" rx="1" fill="${paint('gold')}"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${paint(tone)}"/>` +
+    `<path d="M${f(x - r * .72)} ${f(y + r * .05)}Q${f(x)} ${f(y + r * .42)} ${f(x + r * .72)} ${f(y + r * .05)}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="${f(r * .12)}"/>` +
+    `<ellipse cx="${f(x - r * .36)}" cy="${f(y - r * .4)}" rx="${f(r * .26)}" ry="${f(r * .17)}" fill="#fff" opacity=".85" transform="rotate(-38 ${f(x - r * .36)} ${f(y - r * .4)})"/>`;
+  const lights = (every, dy = 3) => {
+    let l = '';
+    for (let x = 9; x < 390; x += every) {
+      const y = rope(x) + dy + rnd(-2.5, 2.5);
+      l += `<g${rnd() > .5 ? ` class="tw${rnd() > .5 ? ' tw2' : ''}"` : ''}><circle cx="${f(x)}" cy="${f(y)}" r="5.5" fill="url(#${id}glow)"/><circle cx="${f(x)}" cy="${f(y)}" r="1.5" fill="#fff6d2"/></g>`;
+    }
+    return l;
+  };
+  const pine = () => {
+    const needles = {'#12321f':'', '#1d4a30':'', '#2b6a44':'', '#48895d':''}, shades = Object.keys(needles);
+    for (let x = -4; x <= 394; x += long ? 1.6 : 2.1) for (let k = 0; k < (long ? 5 : 4); k++) {
+      const a = rnd(0, Math.PI * 2), len = rnd(5, long ? 17 : 10);
+      needles[shades[k]] += `M${f(x + rnd(-2, 2))} ${f(rope(x) + rnd(-2, 2))}l${f(Math.cos(a) * len)} ${f(Math.abs(Math.sin(a)) * len * .75 - 1.5)}`;
+    }
+    return shades.map(c => `<path d="${needles[c]}" stroke="${c}" stroke-width="${long ? 1.3 : 1.1}" stroke-linecap="round"/>`).join('');
+  };
+  const marigold = (x, y, r, deep) => {
+    const layers = deep ? ['#b8470a', '#e06a10', '#f7931e'] : ['#d98200', '#f5a80c', '#ffcb2e'];
+    let m = '';
+    layers.forEach((c, i) => {
+      const ring = r * (1 - i * .27), petals = 11 - i * 2;
+      for (let p = 0; p < petals; p++) {
+        const a = p / petals * 6.2832 + i * .35;
+        m += `<circle cx="${f(x + Math.cos(a) * ring * .66)}" cy="${f(y + Math.sin(a) * ring * .66)}" r="${f(ring * .38)}" fill="${c}" stroke="#8a3c0055" stroke-width=".5"/>`;
+      }
+    });
+    return m + `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * .24)}" fill="${layers[0]}"/>`;
+  };
+  const leaf = (x, y, len, tilt) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(tilt)})"><path d="M0 0C${f(len * .3)} ${f(len * .25)} ${f(len * .26)} ${f(len * .72)} 0 ${f(len)}C${f(-len * .26)} ${f(len * .72)} ${f(-len * .3)} ${f(len * .25)} 0 0z" fill="${paint('green')}"/><path d="M0 2V${f(len * .86)}" stroke="#d9f2b0" stroke-opacity=".55" stroke-width=".7"/></g>`;
+  const bell = (x, y, s) => `<path d="M${f(x - s)} ${f(y + s)}q0 ${f(-s * 2)} ${f(s)} ${f(-s * 2)}t${f(s)} ${f(s * 2)}z" fill="${paint('gold')}"/><circle cx="${f(x)}" cy="${f(y + s * 1.35)}" r="${f(s * .34)}" fill="${paint('gold')}"/>`;
+  const heart = (x, y, s, tone) => `<path transform="translate(${f(x - 12 * s)} ${f(y - 11 * s)}) scale(${f(s)})" d="M12 21C5 16 2.500 12.500 2.500 8.500a4.800 4.800 0 014.800-4.800c2 0 3.700 1.100 4.700 2.800 1-1.700 2.700-2.800 4.700-2.800a4.800 4.800 0 014.800 4.800c0 4-2.500 7.500-9.500 12.500z" fill="${paint(tone)}"/><ellipse cx="${f(x - 4.5 * s)}" cy="${f(y - 4 * s)}" rx="${f(2.2 * s)}" ry="${f(1.3 * s)}" fill="#fff" opacity=".6" transform="rotate(-35 ${f(x - 4.5 * s)} ${f(y - 4 * s)})"/>`;
+  const lamp = (x, y, s) => thread(x, rope(x), y) +
+    `<circle cx="${f(x)}" cy="${f(y + s * 11)}" r="${f(s * 14)}" fill="url(#${id}glow)"/><g transform="translate(${f(x - s * 8)} ${f(y)}) scale(${f(s)})"><path d="M5 4h6l4 6-3 11H4L1 10z" fill="#ffd97a" opacity=".9"/><path d="M5 4h6l4 6-3 11H4L1 10zM1 10h14M8 4v17M5 4l-1 6 0 11M11 4l1 6 0 11" fill="none" stroke="${paint('gold')}" stroke-width="1.2"/><path d="M4 4q4-6 8 0zM5 21h6l1 3H4z" fill="${paint('gold')}"/></g>`;
+
+  // where the big pieces hang: left, right and a few between, never in a straight line
+  const spots = long ? [[24, .62], [58, .34], [96, .2], [294, .2], [332, .4], [366, .66]] : [[22, .66], [66, .46], [112, .56], [278, .56], [324, .44], [368, .68]];
+
+  if (kind === 'pine') {
+    spots.forEach(([x, deep], i) => { out += bauble(x, h * deep + rnd(-2, 4), long ? rnd(12, 18) : rnd(4.5, 7), tones[i % tones.length]); });
+    out += pine() + lights(long ? 23 : 21);
+    if (!long) for (const x of [170, 195, 220]) out += bauble(x, rope(x) + 9 + rnd(0, 4), 3.6, tones[x % tones.length]);
+  } else if (kind === 'toran') {
+    const yellow = key === 'basant';
+    for (let x = 2; x < 392; x += 26) out += leaf(x + 13, rope(x + 13) + 2, rnd(long ? 26 : 15, long ? 34 : 19), rnd(-12, 12));
+    spots.forEach(([x, deep], i) => {
+      const end = h * deep + rnd(0, 6), r = long ? 8 : 4.6;
+      out += thread(x, rope(x), end);
+      for (let y = rope(x) + r * 2; y < end; y += r * 1.75) out += marigold(x, y, r * .9, !yellow && i % 2 === 0);
+      out += bell(x, end + 1, long ? 5 : 3);
+    });
+    for (let x = 0; x <= 394; x += long ? 17 : 13) out += marigold(x, rope(x), long ? 10 : 6.8, !yellow && x % 2 === 0);
+    if (key === 'janmashtami') for (const x of [130, 195, 260]) out += `<g transform="translate(${x - 11} ${f(rope(x) + 4)}) scale(${long ? 1.5 : .95})">${SHAPES.feather}</g>`;
+  } else if (kind === 'lantern') {
+    spots.forEach(([x, deep], i) => {
+      if (i % 3 === 1) out += thread(x, rope(x), h * deep) + `<path transform="translate(${f(x - (long ? 17 : 9))} ${f(h * deep - 3)}) scale(${long ? 1.5 : .8})" d="M15 2.500a10 10 0 106.500 14.500A8.200 8.200 0 0115 2.500z" fill="${paint('gold')}"/>`;
+      else out += lamp(x, h * deep * (long ? .8 : .55), long ? rnd(1.5, 1.9) : .85);
+    });
+    out += `<path d="M0 ${f(rope(0))}${Array.from({length:40}, (_, i) => `L${i * 10} ${f(rope(i * 10))}`).join('')}L390 ${f(rope(390))}" fill="none" stroke="#c9a54f" stroke-width="1"/>` + lights(17, 1);
+  } else if (kind === 'hearts') {
+    spots.forEach(([x, deep], i) => { const y = h * deep + rnd(-2, 6); out += thread(x, rope(x), y) + heart(x, y, long ? rnd(.95, 1.5) : rnd(.42, .62), tones[i % tones.length]); });
+    out += `<path d="M0 2Q65 ${long ? 30 : 17} 130 2T260 2T390 2" fill="none" stroke="${paint('rose')}" stroke-width="${long ? 7 : 4.5}" stroke-linecap="round"/><path d="M0 2Q65 ${long ? 22 : 12} 130 2T260 2T390 2" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>`;
+    out += lights(long ? 31 : 29, 6);
+  } else if (kind === 'colour') {
+    const inks = ['#ff2e88', '#ffc61a', '#1aa7ec', '#38b000', '#8e2de2', '#ff6b1a'];
+    inks.forEach((c, i) => { out += `<radialGradient id="${id}c${i}"><stop offset="0" stop-color="${c}" stop-opacity=".95"/><stop offset=".55" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`; });
+    for (let i = 0; i < 16; i++) out += `<ellipse cx="${f(i * 26 + rnd(-12, 12))}" cy="${f(rnd(-4, h * .16))}" rx="${f(rnd(26, long ? 66 : 38))}" ry="${f(rnd(h * .24, h * .5))}" fill="url(#${id}c${i % 6})"/>`;
+    for (let i = 0; i < (long ? 110 : 60); i++) out += `<circle cx="${f(rnd(0, 390))}" cy="${f(rnd(0, h) * rnd(.2, 1))}" r="${f(rnd(.5, long ? 2.6 : 1.7))}" fill="${inks[i % 6]}"/>`;
+  } else if (kind === 'drape') {
+    const fold = (y, a, b) => `<path d="M-5 ${y}Q92 ${y + h * .34} 195 ${y + h * .06}T395 ${y}" fill="none" stroke="${a}" stroke-width="${f(h * .17)}" stroke-linecap="round"/><path d="M-5 ${f(y - h * .045)}Q92 ${f(y + h * .29)} 195 ${f(y + h * .015)}T395 ${f(y - h * .045)}" fill="none" stroke="${b}" stroke-width="1.6" stroke-opacity=".7"/>`;
+    out += fold(h * .07, '#f5820d', '#ffd3a3') + fold(h * .22, '#f4f5f6', '#ffffff') + fold(h * .37, '#1f8a3a', '#9fe0ad');
+    spots.forEach(([x, deep], i) => { out += bauble(x, h * deep + 8, long ? 10 : 4.5, ['saffron', 'white', 'green'][i % 3]); });
+  } else {
+    spots.forEach(([x, deep], i) => {
+      const y = h * deep, s = long ? rnd(1.5, 2.1) : .75, tone = ['saffron', 'blue', 'green', 'red', 'gold'][i % 5];
+      out += thread(x, rope(x), y - 9 * s) + `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rnd(-16, 16))}) scale(${f(s)})"><path d="M0-12L10 0 0 13-10 0z" fill="${paint(tone)}"/><path d="M0-12V13M-10 0Q0-6 10 0" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width=".9"/></g>`;
+    });
+    out += lights(19);
   }
-  return `<svg class="garland" viewBox="0 0 390 22" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${out}</svg>`;
+
+  const defs = [...used].map(t => `<radialGradient id="${id}${t}" cx=".34" cy=".3" r=".85"><stop offset="0" stop-color="${TONES[t][0]}"/><stop offset=".42" stop-color="${TONES[t][1]}"/><stop offset="1" stop-color="${TONES[t][2]}"/></radialGradient>`).join('') +
+    `<radialGradient id="${id}glow"><stop offset="0" stop-color="#fff0b0" stop-opacity=".85"/><stop offset=".45" stop-color="#ffd86b" stop-opacity=".28"/><stop offset="1" stop-color="#ffd86b" stop-opacity="0"/></radialGradient>`;
+  return `<svg class="garland" viewBox="0 0 390 ${h}" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs>${defs}</defs>${out}</svg>`;
 }
 // on top of Home
 function festStrip() {
   const f = festNow();
   if (!f) return '';
-  return `<a class="feststrip" href="#calendar">${garland(LOOKS[f.key])}<b>${esc(festWish(f))}</b></a>` +
+  return `<a class="feststrip" href="#calendar">${decor(f.key, {h:34})}<b>${esc(festWish(f))}</b></a>` +
     (festPreview ? `<button type="button" class="previewoff" data-previewoff>Yeh preview hai · band karein</button>` : '');
 }
-// three big shapes, for the festival page
-const festArt = f => { const l = LOOKS[f.key]; return `<div class="festart">${[0, 1, 2].map(i => `<i${i === 1 ? ' class="big"' : ''}>${shape(l.fall[i % l.fall.length], l.inks[i % l.inks.length])}</i>`).join('')}</div>`; };
+// the hangings and the display, for the top of the festival page
+const festArt = f => `<div class="festart">${decor(f.key, {h:92, long:true, seed:11})}${festScene(f.key)}</div>`;
+// on Home: the festival's display window, like the one at a mall's entrance
+function festShowcase() {
+  const f = festNow();
+  if (!f) return '';
+  const l = LOOKS[f.key];
+  return `<section><a class="showcase" href="${f.sets.length ? '#festive' : '#calendar'}" style="--l1:${l.bg[1]};--l2:${l.bg[0]}">${curtain(13)}${festScene(f.key)}` +
+    `<span><small>We Care Salon</small><b>${esc(festWish(f))}</b>${f.sets.length ? '<em>Taiyari ke liye time book karein ›</em>' : ''}</span></a></section>`;
+}
 
 // the colours of the whole app follow the festival
 function festDress() {
@@ -86,17 +200,26 @@ function festDress() {
   document.querySelector('meta[name="theme-color"]').content = l ? l.bg[0] : '#ffffff';
 }
 
-// a short fall of shapes; it never blocks a tap
-function festShower(host = document.body, fall, inks, many = 22) {
+// what drifts down: fine gold dust and sparkles, snow, petals or soft colour; never a big cartoon shape
+const DRIFT = {
+  holi:['puff', ['#ff2e88', '#ffc61a', '#1aa7ec', '#38b000', '#8e2de2']], christmas:['snow', ['#ffffff', '#dbeeff']],
+  valentine:['petal', ['#e0435b', '#f48fb1', '#b0123f']], women:['petal', ['#f48fb1', '#fbcfe8']], mother:['petal', ['#f48fb1', '#fbcfe8']],
+  basant:['petal', ['#ffcb2e', '#ffe58a']], diwali:['dust', ['#ffd166', '#ffa41b']], republic:['dust', ['#ff9933', '#ffffff', '#3cc04a']], freedom:['dust', ['#ff9933', '#ffffff', '#3cc04a']]
+};
+// a short fall; it never blocks a tap
+function festShower(host = document.body, many = 46) {
   const f = festNow();
   if (!f || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const l = {fall:fall || LOOKS[f.key].fall, inks:inks || LOOKS[f.key].inks}, box = document.createElement('div');
+  const [kind, inks] = DRIFT[f.key] || ['dust', ['#f7dc8e', '#e2b64e', '#fff3c9']], box = document.createElement('div');
   document.querySelector('.shower')?.remove();
   box.className = 'shower';
   box.setAttribute('aria-hidden', 'true');
-  box.innerHTML = Array.from({length:many}, (_, i) => `<i style="left:${(i * 96 / many + Math.random() * 4).toFixed(1)}%;--d:${(Math.random() * 2.4).toFixed(2)}s;--t:${(3.6 + Math.random() * 2.4).toFixed(2)}s;--z:${13 + Math.round(Math.random() * 13)}px">${shape(l.fall[i % l.fall.length], l.inks[i % l.inks.length])}</i>`).join('');
+  box.innerHTML = Array.from({length:many}, (_, i) => {
+    const size = kind === 'petal' ? 9 + Math.random() * 7 : kind === 'puff' ? 6 + Math.random() * 10 : 2.5 + Math.random() * (i % 7 ? 3.5 : 9);
+    return `<i class="${kind}${kind === 'dust' && !(i % 7) ? ' star' : ''}" style="left:${(Math.random() * 99).toFixed(1)}%;--c:${inks[i % inks.length]};--z:${size.toFixed(1)}px;--d:${(Math.random() * 2.6).toFixed(2)}s;--t:${(4.5 + Math.random() * 3.5).toFixed(2)}s;--x:${Math.round(Math.random() * 70 - 35)}px"></i>`;
+  }).join('');
   host.prepend(box);
-  setTimeout(() => box.remove(), 9000);
+  setTimeout(() => box.remove(), 11000);
 }
 
 // a link like #preview-holi opens the app in that festival's look

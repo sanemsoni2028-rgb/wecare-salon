@@ -81,7 +81,7 @@ const CARE_CYCLE = {'Threading':21, 'Face Waxing':25, 'Body Waxing':28, 'Bleach'
   'Hair Cut & Spa':35, 'Hair Colour':35, 'Manicure & Pedicure':25, 'Body Massage & Polishing':30};
 // Tyohaar ki sajawat: 'from' se 'till' tak app apne aap us tyohaar ke rang mein aa jata hai aur wish dikhata hai.
 // 'day' = tyohaar ki date. Har saal badalne wali dates India ki 2027 holiday list se hain (Teej, Navratri panchang se);
-// Eid chaand par hai. 2028 ki dates yahan jodni hongi. Isme koi discount nahi likha hai. FEST_ON=false se sajawat band.
+// 2028 ki dates yahan jodni hongi. Isme koi discount nahi likha hai. FEST_ON=false se sajawat band.
 const FEST_ON = true;
 // sirf tyohaar ke dino mein (FESTS): kuch bhi tap karne par New Year par gulaab ki pankhudiyan, party, snow, phool,
 // Holi par rang, Diwali par patakhe. Baaki dino mein kuch nahi. false se poora band.
@@ -105,10 +105,8 @@ const FESTS = [
   {key:'basant', name:'Basant Panchami', day:'2027-02-11', from:'2027-02-10', till:'2027-02-11', wish:'Happy Basant Panchami!', line:'Peele rang si khushiyan aapke ghar aayein.', sets:['face', 'hands']},
   {key:'valentine', name:'Valentine’s Day', day:'2027-02-14', from:'2027-02-07', till:'2027-02-14', wish:'Happy Valentine’s Day!', line:'Khud se pyaar bhi zaroori hai.', sets:['makeup', 'face', 'hands']},
   {key:'women', name:'Women’s Day', day:'2027-03-08', from:'2027-03-06', till:'2027-03-08', wish:'Happy Women’s Day!', line:'Aaj ka din aapke naam.', sets:['relax', 'face', 'hands']},
-  {key:'eid', name:'Eid', day:'2027-03-10', from:'2027-03-09', till:'2027-03-11', wish:'Eid Mubarak!', line:'Eid ki khushiyan aapke ghar aayein.', sets:['makeup', 'face', 'hands']},
   {key:'holi', name:'Holi', day:'2027-03-23', from:'2027-03-18', till:'2027-03-23', wish:'Happy Holi!', line:'Rang khelein, skin aur baalon ka dhyaan bhi rakhein.', sets:['color', 'face']},
   {key:'mother', name:'Mother’s Day', day:'2027-05-09', from:'2027-05-07', till:'2027-05-09', wish:'Happy Mother’s Day!', line:'Maa ke liye ek pyara sa din.', sets:['relax', 'face', 'hands']},
-  {key:'bakrid', name:'Eid al-Adha', day:'2027-05-17', from:'2027-05-15', till:'2027-05-17', wish:'Eid al-Adha Mubarak!', line:'Khushiyan aur barkat aapke saath hon.', sets:['face', 'hands']},
   {key:'teej', name:'Hariyali Teej', day:'2027-08-04', from:'2027-08-01', till:'2027-08-04', wish:'Happy Hariyali Teej!', line:'Hariyali, jhoole aur solah shringaar ka tyohaar.', sets:['makeup', 'hands', 'face']},
   {key:'freedom', name:'Independence Day', day:'2027-08-15', from:'2027-08-13', till:'2027-08-15', wish:'Happy Independence Day!', line:'Jai Hind!', sets:[]},
   {key:'rakhi', name:'Raksha Bandhan', day:'2027-08-17', from:'2027-08-09', till:'2027-08-17', wish:'Happy Raksha Bandhan!', line:'Bhai-behen ke pyaar ka tyohaar.', sets:['face', 'hands', 'hair']},

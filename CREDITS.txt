@@ -11,8 +11,11 @@ APP ICONS
 
 FONTS OF THE OPENING SCREEN
   Great Vibes, SIL Open Font License 1.1 (fonts/OFL-GreatVibes.txt).
-  Special Elite, Apache License 2.0 (fonts/LICENSE-SpecialElite.txt).
-  The pine branch, blossoms, bowls of colour, diyas and fireworks were drawn for this app.
+  The festival hangings (pine, marigold, baubles, lanterns, kites) are drawn in the app's own code.
+
+HELPER CHARACTER
+  img/p/helper.webp and helper-blink.webp: a picture supplied for this app by the person who ordered it;
+  the background was removed and a closed-eyes copy was made.
 
 MIT License
 

@@ -343,19 +343,47 @@ a:active,button:active:not(:disabled){scale:.9;transition-duration:.06s}
 #offline{background:#fdf0d5;color:#6d4c0d;font-size:12px;font-weight:700;text-align:center;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
 :focus-visible{outline:3px solid #d3a53a;outline-offset:2px}
 
-/* ---------- Pari the doll (drawn in doll.js) ---------- */
-.doll{display:block;width:120px;height:auto;stroke:none;fill:initial;overflow:visible;flex:none}
-.doll.big{width:200px;margin:0 auto}
-.doll.mid{width:122px;margin:0 auto}
-.doll.mini{width:82px}
-.d-bob{animation:dbob 3.2s ease-in-out infinite;transform-origin:100px 232px}
-@keyframes dbob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-1.2deg)}}
-.d-eye{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
-@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
-.d-wave{transform-origin:128px 162px;animation:dwave 1.1s ease-in-out infinite}
-@keyframes dwave{0%,100%{transform:rotate(0)}50%{transform:rotate(-13deg)}}
-.d-spark{transform-box:fill-box;transform-origin:center;animation:twinkle 1.8s ease-in-out infinite}
+/* ---------- The salon girl (doll.js) ---------- */
+.doll{display:block;width:104px;flex:none;animation:dbob 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.doll img{display:block;width:100%;height:auto}
+.doll.big{width:170px;margin:0 auto}
+.doll.mid{width:112px;margin:0 auto}
+.doll.mini{width:66px}
+@keyframes dbob{50%{transform:translateY(-4px) rotate(-1.2deg)}}
 @keyframes twinkle{0%,100%{opacity:.3;transform:scale(.6)}50%{opacity:1;transform:scale(1.1)}}
+
+/* ---------- The same girl walking along the bottom (buddy.js) ---------- */
+#buddy{position:fixed;z-index:15;left:0;bottom:calc(64px + env(safe-area-inset-bottom));width:66px;transform:translateX(var(--x,0px));transition:transform var(--walk,0ms) linear,bottom .25s;pointer-events:none}
+body.has-cart #buddy{bottom:calc(134px + env(safe-area-inset-bottom))}
+#buddy[hidden]{display:none}
+.bgirl{display:block;width:66px;border:0;background:none;padding:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 4px 6px rgba(20,35,25,.25));transition:translate .3s,opacity .3s}
+.bbody{display:block;position:relative;transform-origin:50% 100%;animation:bbreath 3s ease-in-out infinite}
+.bbody img{display:block;width:100%;height:auto}
+.bbody .beyes{position:absolute;inset:0;opacity:0;animation:bblink 4.3s steps(1) infinite}
+@keyframes bblink{0%{opacity:0}93%{opacity:1}97%{opacity:0}}
+@keyframes bbreath{50%{transform:translateY(-3px) rotate(-1.2deg)}}
+.bwind{position:absolute;left:-19px;top:23%;width:23px;height:20px;fill:none;stroke:#7fbfe6;stroke-width:2;stroke-linecap:round;opacity:0;animation:bwind 6s ease-out infinite}
+.bwind path{stroke-dasharray:11 9;animation:bair .6s linear infinite}
+@keyframes bwind{0%,55%,92%,100%{opacity:0}62%,84%{opacity:1}}
+@keyframes bair{to{stroke-dashoffset:-20}}
+#buddy.walking .bbody{animation:bstep .36s ease-in-out infinite alternate}
+#buddy.walking .bwind{animation:none}
+@keyframes bstep{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-6px) rotate(4deg)}}
+#buddy.turned .bgirl{scale:-1 1}
+#buddy.away .bgirl{translate:0 34px;opacity:0;pointer-events:none}
+.bsay{position:absolute;right:0;bottom:100%;margin:0 0 8px;width:max-content;max-width:min(206px,58vw);background:#fff;color:#1d2b22;border:1px solid #e1e7df;border-radius:14px;padding:9px 12px;font-size:12.5px;font-weight:700;line-height:1.4;box-shadow:0 8px 22px rgba(20,35,25,.18);opacity:0;translate:0 6px;transition:opacity .25s,translate .25s;pointer-events:none}
+#buddy.lefty .bsay{right:auto;left:0}
+#buddy.talking .bsay{opacity:1;translate:0 0;pointer-events:auto;cursor:pointer}
+#buddy.away .bsay{opacity:0;pointer-events:none}
+.bhead{display:flex;align-items:center;gap:12px;margin:0 36px 14px 0}
+.bhead img{flex:none;width:62px;height:auto}
+.bhead h2{margin:0;font-size:17px;line-height:1.35}
+.bhead p{margin:3px 0 0;font-size:12px;font-weight:700;color:var(--muted)}
+.bopts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.bopts>*{display:flex;align-items:center;gap:9px;min-height:54px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);padding:9px 11px;font-family:inherit;font-size:13px;font-weight:700;line-height:1.35;text-align:left;text-decoration:none}
+.bopts .li{flex:none;width:21px;height:21px;color:var(--sage-d)}
+.bhelp .linkbtn{display:block;margin:8px auto 0}
+@media (prefers-reduced-motion:reduce){.doll,.bbody,.beyes,.bwind,.bwind path{animation:none!important}#buddy{transition:none}}
 
 /* ---------- reviews ---------- */
 .paricard{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 14px 8px 8px}
@@ -415,7 +443,7 @@ a:active,button:active:not(:disabled){scale:.9;transition-duration:.06s}
 @keyframes popper{0%{transform:translateY(70px) scale(.2) rotate(-25deg);opacity:0}14%{transform:translateY(0) scale(1.4) rotate(8deg);opacity:1}30%{transform:scale(1) rotate(-4deg)}80%{opacity:1}100%{transform:translateY(30px) scale(.8);opacity:0}}
 
 .wel .doll{margin-bottom:4px}
-@media (prefers-reduced-motion:reduce){.d-bob,.d-eye,.d-wave,.d-spark,.spinbtn,#spinfab,.bulb{animation:none}}
+@media (prefers-reduced-motion:reduce){.spinbtn,#spinfab,.bulb{animation:none}}
 .spinhint{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .card small.won{display:block;margin-top:4px;color:#8c2546}
 
@@ -916,20 +944,12 @@ body:has(#sheet){overflow:hidden}
 .careacts button{flex:1;border:1px solid var(--sage-d);border-radius:9px;padding:10px;font-weight:800;font-size:13px;background:var(--sage-d);color:#fff}
 .careacts button+button{flex:none;background:#fff;color:var(--sage-d);border-color:#d5dbd3}
 /* New Year banner and page: the salon's green with gold sparkles */
-.hbslide.festive,.fhero{background-image:radial-gradient(circle at 8% 14%,#f1c45270 0 2.500px,transparent 3px),radial-gradient(circle at 47% 10%,#ffffff55 0 2px,transparent 2.500px),
-  radial-gradient(circle at 56% 44%,#f1c452 0 1.500px,transparent 2px),radial-gradient(circle at 50% 80%,#f1c45288 0 3px,transparent 3.500px),radial-gradient(circle at 36% 93%,#ffffff44 0 2px,transparent 2.500px),
-  radial-gradient(ellipse at 80% 0,#f1c4523a,transparent 62%)}
-/* on the banner the sparkles sit clear of the words */
-.hbslide.festive{background-image:radial-gradient(circle at 8% 13%,#f1c45270 0 2.500px,transparent 3px),radial-gradient(circle at 94% 36%,#f1c452 0 1.500px,transparent 2px),
-  radial-gradient(circle at 90% 82%,#f1c45288 0 3px,transparent 3.500px),radial-gradient(circle at 62% 81%,#ffffff44 0 2px,transparent 2.500px),radial-gradient(ellipse at 80% 0,#f1c4523a,transparent 62%)}
+.hbslide.festive,.fhero{background-image:radial-gradient(ellipse at 80% 0,#f1c45233,transparent 62%)}
 .festive .hbchip{background:var(--fa,#e9c46a);border-color:var(--fa,#e9c46a);color:var(--f1,#2f3626)}
 .festive .hbtext b{color:var(--fa,#f6d98b)}
 .festive .hbtext em{background:var(--fa,#e9c46a);color:var(--f1,#2f3626)}
 .fhero{text-align:center;background-color:var(--f1,#24402f);color:#fff;border:0}
 /* on the page the sparkles stay at the edges, clear of the words */
-.card.fhero{background-image:radial-gradient(circle at 8% 18%,#f1c45270 0 2.500px,transparent 3px),radial-gradient(circle at 30% 9%,#ffffff55 0 2px,transparent 2.500px),
-  radial-gradient(circle at 73% 14%,#f1c452 0 2px,transparent 2.500px),radial-gradient(circle at 92% 40%,#f1c45288 0 3px,transparent 3.500px),radial-gradient(circle at 5% 86%,#ffffff44 0 2px,transparent 2.500px),
-  radial-gradient(ellipse at 80% 0,#f1c4523a,transparent 62%)}
 .fhero .li{width:36px;height:36px;color:#f6d98b}
 .fhero h2{font-size:22px;margin:6px 0;color:var(--fa,#f6d98b)}
 .fhero p{font-size:13px;color:#dfe9e0}
@@ -952,12 +972,15 @@ body:has(#sheet){overflow:hidden}
 .bdrow select{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:16px;color:var(--deep)}
 /* ---------- Festival looks: the colours come from fest.js ---------- */
 .shp{width:100%;height:100%;stroke:none;fill:currentColor}
-.feststrip{display:block;padding-top:env(safe-area-inset-top);background:linear-gradient(120deg,var(--f1),var(--f2));text-align:center;text-decoration:none}
-.garland{display:block;width:100%;height:22px;stroke:none;fill:none}
+.feststrip{display:block;padding-top:env(safe-area-inset-top);background:radial-gradient(140% 100% at 50% 0,var(--f2),var(--f1));text-align:center;text-decoration:none;overflow:hidden}
+.garland{display:block;width:100%;height:44px;stroke:none;fill:none}
+.feststrip .garland{height:32px}
 .garland .tw{animation:tw 1.3s ease-in-out infinite alternate}
 .garland .tw2{animation-delay:.65s}
 @keyframes tw{to{opacity:.4}}
-.feststrip b{display:block;padding:0 12px 5px;line-height:17px;font-size:13.500px;letter-spacing:.02em;color:var(--fa)}
+.feststrip b{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:-9px;padding:0 8px 2px;font-family:'Playfair',serif;font-weight:500;font-size:14px;line-height:19px;letter-spacing:.04em;color:#f6dc92}
+.feststrip b::before,.feststrip b::after{content:'';flex:0 0 22px;height:1px;background:linear-gradient(90deg,transparent,#e2b857)}
+.feststrip b::after{transform:scaleX(-1)}
 .previewoff{display:block;width:100%;border:0;background:#fff7df;color:#6d4c0d;padding:8px;font-weight:800;font-size:12px}
 body[data-fest] .hb{background:linear-gradient(150deg,var(--f1),var(--f2));padding-top:0}
 body[data-fest] .hbtools{top:8px}
@@ -966,16 +989,18 @@ body[data-fest] .hero{padding-top:8px;background:linear-gradient(180deg,color-mi
 body[data-fest] .bar{border-bottom:3px solid var(--fa)}
 body[data-fest] #nav{border-top:2px solid var(--fa)}
 body[data-fest] #nav a.on{color:var(--f2)}
-.festart{display:flex;justify-content:center;align-items:flex-end;gap:12px}
-.festart i{display:block;width:34px;height:34px}
-.festart i.big{width:62px;height:62px}
+.festart{margin:-16px -16px 6px}
+.festart .garland{height:auto}
 .shower{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
-.shower i{position:absolute;top:-40px;width:var(--z);height:var(--z);animation:festfall var(--t) var(--d) linear both}
-@keyframes festfall{to{transform:translateY(110vh) rotate(300deg)}}
+.shower i{position:absolute;top:-16px;width:var(--z);height:var(--z);border-radius:50%;background:var(--c);box-shadow:0 0 6px var(--c);opacity:0;animation:festfall var(--t) var(--d) linear both}
+.shower i.star{box-shadow:none;border-radius:0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+.shower i.snow{box-shadow:0 0 4px #fff}
+.shower i.petal{border-radius:80% 0 55% 50%/55% 0 80% 50%;box-shadow:none;background:linear-gradient(135deg,#fff5,#fff0 55%),var(--c)}
+.shower i.puff{filter:blur(2px);box-shadow:none}
+@keyframes festfall{0%{opacity:0;transform:translate(0,0) rotate(0)}8%{opacity:.95}85%{opacity:.85}100%{opacity:0;transform:translate(var(--x),104vh) rotate(320deg)}}
 @media (prefers-reduced-motion:reduce){.garland .tw{animation:none}}
 /* ---------- The opening screen (splash.js) ---------- */
 @font-face{font-family:'GreatVibes';src:url(fonts/greatvibes.woff2) format('woff2');font-display:block}
-@font-face{font-family:'SpecialElite';src:url(fonts/specialelite.woff2) format('woff2');font-display:block}
 .sp{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:#0f1712;color:#fff;text-align:center;cursor:pointer;transition:opacity .38s;animation:spgone .4s ease 9s forwards}
 .sp.live{animation:none}
 .sp.out{opacity:0;pointer-events:none}
@@ -986,76 +1011,77 @@ body[data-fest] #nav a.on{color:var(--f2)}
 .splogo i{font-style:normal;font-weight:800;font-size:12px;letter-spacing:.45em;margin:7px -.45em 0 0;color:#3f6a4b}
 .sp-foot{position:absolute;left:0;right:0;bottom:calc(30px + env(safe-area-inset-bottom));font-size:10px;font-weight:700;letter-spacing:.18em;color:#9db8a2}
 .sp svg:not(.shp){stroke:none;fill:none}
-.sp .shower{z-index:0;opacity:.85}
-.sp-words,.sp-mid{position:relative;z-index:1;width:100%;padding:0 14px}
-.sp-words{animation:spup .7s .12s cubic-bezier(.2,.9,.3,1) both}
-.sp-mid .sp-words{padding:0}
+.sp .shower{position:absolute;z-index:0;opacity:.9}
+.sp-words{position:relative;z-index:1;width:100%;padding:0 22px;animation:spup .7s .12s cubic-bezier(.2,.9,.3,1) both}
 @keyframes spup{from{opacity:0;transform:translateY(24px)}}
-.sp-script{font-family:'GreatVibes',cursive;font-size:clamp(56px,19vw,86px);line-height:1.05}
-.sp-big{font-family:'Playfair',serif;font-weight:500;font-size:clamp(40px,12.6vw,62px);line-height:1.15}
-.sp-small{margin:10px -.42em 0 0!important;font-size:13px;font-weight:800;letter-spacing:.42em}
-.sp-type{position:relative;z-index:1;width:100%;max-width:440px;padding:0 26px;font-family:'SpecialElite','Courier New',monospace;font-size:clamp(17px,5.1vw,21px);line-height:1.6}
+.sp-script{font-family:'GreatVibes',cursive;font-size:clamp(54px,18vw,80px);line-height:1.05}
+.sp-big{font-family:'Playfair',serif;font-weight:500;font-size:clamp(34px,10.4vw,52px);line-height:1.15;letter-spacing:.08em;text-transform:uppercase}
+.sp-big.long{font-size:clamp(26px,7.800vw,38px);letter-spacing:.03em}
+.sp-type{position:relative;z-index:1;width:100%;max-width:400px;padding:0 34px;font-family:'Playfair',serif;font-style:italic;font-size:clamp(15px,4.4vw,18px);line-height:1.65}
 .sp-type .unseen{visibility:hidden}
 .sp-type span:first-child{border-right:2px solid currentColor;animation:caret .8s steps(1) infinite}
 @keyframes caret{50%{border-color:transparent}}
 .sp-skip{position:absolute;z-index:2;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom));font-size:11.500px;font-weight:700;opacity:.62}
-/* New Year: pine, "happy NEW YEAR", and the wish on a torn paper */
-.sp-newyear{background:radial-gradient(130% 85% at 50% 32%,#fcf7ed,#efe4ce);color:#1d3122}
-.sp-pine{position:absolute;top:calc(env(safe-area-inset-top) - 6px);left:-16px;width:min(94vw,420px);height:auto}
-.sp-pine.two{top:auto;left:auto;right:-58px;bottom:-30px;width:min(58vw,260px);transform:rotate(196deg);opacity:.92}
-.sp-newyear .sp-words{margin-top:52px}
-.sp-newyear .sp-script{color:#3f5e3c;margin-bottom:-6px}
-.sp-newyear .sp-small{color:#8a6a2f}
-.sp-paper{position:relative;z-index:1;width:108%;display:flex;justify-content:center;margin-top:30px;padding:6px 0;background:#fffdf7;clip-path:polygon(0% 5px,3% 2px,6% 6px,9% 0px,12% 1px,15% 8px,18% 1px,21% 5px,24% 9px,27% 0px,30% 8px,33% 3px,36% 0px,39% 1px,42% 6px,45% 6px,48% 1px,51% 3px,54% 1px,57% 8px,60% 6px,63% 0px,66% 9px,69% 1px,72% 3px,75% 9px,78% 0px,81% 9px,84% 9px,87% 6px,90% 0px,93% 3px,96% 0px,99% 8px,100% 2px,100% calc(100% - 4px),97% calc(100% - 6px),94% calc(100% - 2px),91% calc(100% - 8px),88% calc(100% - 1px),85% calc(100% - 9px),82% calc(100% - 4px),79% calc(100% - 8px),76% calc(100% - 2px),73% calc(100% - 1px),70% calc(100% - 9px),67% calc(100% - 9px),64% calc(100% - 3px),61% calc(100% - 5px),58% calc(100% - 1px),55% calc(100% - 8px),52% calc(100% - 1px),49% calc(100% - 9px),46% calc(100% - 0px),43% calc(100% - 9px),40% calc(100% - 3px),37% calc(100% - 7px),34% calc(100% - 8px),31% calc(100% - 6px),28% calc(100% - 5px),25% calc(100% - 7px),22% calc(100% - 9px),19% calc(100% - 7px),16% calc(100% - 5px),13% calc(100% - 4px),10% calc(100% - 3px),7% calc(100% - 2px),4% calc(100% - 3px),1% calc(100% - 1px),0% calc(100% - 9px));transform:rotate(-1.800deg)}
-.sp-paper .sp-type{max-width:none;padding:30px 12%;background:#4a1420;color:#f8ecd8;clip-path:polygon(0% 4px,3% 8px,6% 7px,9% 5px,12% 7px,15% 4px,18% 1px,21% 1px,24% 8px,27% 6px,30% 2px,33% 5px,36% 2px,39% 7px,42% 6px,45% 0px,48% 1px,51% 8px,54% 5px,57% 5px,60% 5px,63% 7px,66% 7px,69% 1px,72% 1px,75% 4px,78% 7px,81% 1px,84% 0px,87% 4px,90% 7px,93% 4px,96% 6px,99% 5px,100% 0px,100% calc(100% - 7px),97% calc(100% - 5px),94% calc(100% - 2px),91% calc(100% - 1px),88% calc(100% - 7px),85% calc(100% - 0px),82% calc(100% - 3px),79% calc(100% - 4px),76% calc(100% - 2px),73% calc(100% - 3px),70% calc(100% - 6px),67% calc(100% - 6px),64% calc(100% - 7px),61% calc(100% - 1px),58% calc(100% - 2px),55% calc(100% - 7px),52% calc(100% - 6px),49% calc(100% - 8px),46% calc(100% - 4px),43% calc(100% - 2px),40% calc(100% - 6px),37% calc(100% - 8px),34% calc(100% - 4px),31% calc(100% - 6px),28% calc(100% - 5px),25% calc(100% - 6px),22% calc(100% - 3px),19% calc(100% - 2px),16% calc(100% - 1px),13% calc(100% - 2px),10% calc(100% - 2px),7% calc(100% - 3px),4% calc(100% - 3px),1% calc(100% - 0px),0% calc(100% - 7px))}
-.sp-newyear .sp-paper+.sp-roll{position:relative;z-index:2;width:112%;height:20px;margin-top:-9px;border-radius:50%/100%;background:linear-gradient(#fffef9,#e9dec6 55%,#b9a783);box-shadow:0 9px 14px #3a2a1030;transform:rotate(.900deg)}
-/* Holi: bowls of colour */
-.sp-holi{background:radial-gradient(#0000000a 1px,transparent 1.600px) 0 0/7px 7px,#fbf8f3;color:#1f2a44}
-.sp-splat{position:absolute;width:min(66vw,280px);height:auto;aspect-ratio:1}
-.sp-splat.one{top:-36px;left:-44px}
-.sp-splat.two{bottom:-36px;right:-44px;transform:rotate(180deg)}
-.sp-holi .sp-script{color:#c2185b;margin-bottom:-4px}
-.sp-holi .sp-big{display:flex;justify-content:center;align-items:baseline;font-size:clamp(80px,28vw,124px);line-height:1}
-.sp-bowl.o{width:.72em;height:.62em;margin:0 .015em}
-.sp-bowls{display:flex;justify-content:center;align-items:flex-end;margin-top:20px}
-.sp-bowls .sp-bowl{width:31%;max-width:118px;height:auto;margin:0 -3px}
-.sp-bowls .sp-bowl:nth-child(2){margin-bottom:20px}
-.sp-holi .sp-type{margin-top:28px}
-/* Diwali: fireworks and diyas */
-.sp-diwali{background:radial-gradient(115% 78% at 50% 36%,#8d2c14,#44102b 56%,#17040f);color:#ffe9b8}
-.sp-diwali .garland,.sp-plain .garland{position:absolute;top:env(safe-area-inset-top);left:0;height:auto}
-.sp-fw{position:absolute;width:150px;height:150px;animation:spfw 1.700s ease-out infinite both}
-.sp-fw.one{top:9%;left:2%}
-.sp-fw.two{top:13%;right:1%;width:122px;height:122px;animation-delay:.55s}
-.sp-fw.three{top:4%;left:41%;width:86px;height:86px;animation-delay:1.050s}
-@keyframes spfw{0%{scale:.15;opacity:0}22%{opacity:1}72%{scale:1;opacity:.95}100%{scale:1.120;opacity:0}}
-.sp-diwali .sp-words{margin-top:40px}
-.sp-diwali .sp-script{color:#ffd166}
-.sp-diwali .sp-big{color:#fff3d2;text-transform:uppercase;font-size:clamp(36px,11.500vw,56px);text-shadow:0 0 22px #ffb70380}
-.sp-diyas{position:relative;z-index:1;display:flex;justify-content:center;gap:7px;margin:26px 0 24px}
-.sp-diya{width:56px;height:52px;overflow:visible}
-.sp-diya .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .42s ease-in-out infinite alternate}
-.sp-diya:nth-child(even) .flame{animation-delay:.21s}
+/* the festival poster */
+.lux{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden;
+  background:radial-gradient(120% 80% at 50% 40%,var(--l1),var(--l2) 55%,var(--l3));color:#f3e7c6}
+.lux-hang{position:absolute;z-index:1;top:env(safe-area-inset-top);left:0;right:0;max-width:520px;margin:0 auto;animation:drop 1.100s cubic-bezier(.2,.9,.3,1.150) both,sway 6s 1.100s ease-in-out infinite;transform-origin:50% 0}
+@keyframes drop{from{translate:0 -100%}}
+.lux-hang .garland{height:auto;filter:drop-shadow(0 8px 10px #00000055)}
+@keyframes sway{50%{transform:rotate(.45deg)}}
+.lux-frame{position:absolute;inset:12px;border:1px solid #d9b45a70;border-radius:4px;pointer-events:none}
+.lux-frame::before{content:'';position:absolute;inset:5px;border:1px solid #d9b45a33;border-radius:2px}
+.lux-bokeh{position:absolute;inset:0;overflow:hidden}
+.lux-bokeh i{position:absolute;width:var(--z);height:var(--z);border-radius:50%;background:radial-gradient(circle,#ffe9a8cc,#ffd76b40 45%,#ffd76b00 70%);animation:bokeh 4.5s var(--d) ease-in-out infinite alternate;opacity:.25}
+@keyframes bokeh{to{opacity:.8;transform:translateY(-14px) scale(1.25)}}
+.lux .sp-words{flex:none;margin-top:clamp(56px,11vh,120px)}
+.lux .sp-type{flex:none;margin-top:12px}
+.lux-scene{flex:1 1 0;min-height:0;display:flex;align-items:flex-end;justify-content:center;width:100%;margin-bottom:38px;animation:fsrise 1s .2s cubic-bezier(.2,.9,.3,1) both}
+.lux-scene .fscene{width:100%;max-width:460px;height:100%;max-height:270px}
+@keyframes fsrise{from{opacity:0;transform:translateY(60px)}}
+.fscene,.foil{display:block;stroke:none;fill:none;overflow:visible}
+.fscene .tw{animation:fstwinkle 1.600s ease-in-out infinite alternate}
+.fscene .tw2{animation-delay:-.8s}
+.fscene .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .42s ease-in-out infinite alternate}
+.fscene .spin{animation:turn 40s linear infinite}
+.fscene .float,.foil .float{animation:bob 3.400s ease-in-out infinite alternate}
 @keyframes flick{to{transform:scale(1.140,.9) rotate(3deg)}}
-/* Valentine: hanging blossoms and two hearts */
-.sp-valentine{background:linear-gradient(180deg,#f7efe3,#efe0ce);color:#6d0c29}
-.sp-vines{position:absolute;top:0;left:50%;translate:-50% 0;width:max(100%,390px);max-width:560px;height:auto}
-.sp-hearts{position:relative;z-index:1;display:flex;justify-content:center;margin-top:70px}
-.sp-heart{width:96px;height:96px;rotate:-13deg;animation:beat 1.100s ease-in-out infinite}
-.sp-heart.right{width:78px;height:78px;rotate:15deg;margin:30px 0 0 -18px;animation-delay:.28s}
-@keyframes beat{50%{scale:1.100}}
-.sp-valentine .sp-script{color:#b0123f;margin-bottom:-2px}
-.sp-valentine .sp-big{font-size:clamp(28px,8.600vw,42px)}
-.sp-valentine .sp-type{margin-top:24px}
-/* every other festival: its own colours, garland and shapes */
-.sp-plain{background:linear-gradient(165deg,var(--f1),var(--f2));color:#fff}
-.sp-plain .festart{margin-bottom:16px}
-.sp-plain .festart i{width:54px;height:54px}
-.sp-plain .festart i.big{width:100px;height:100px}
-.sp-plain .sp-script{color:var(--fa)}
-.sp-plain .sp-big{font-size:clamp(30px,9.600vw,48px)}
-.sp-plain .sp-type{margin-top:28px}
-@media (max-height:640px){.sp-script{font-size:50px}.sp-newyear .sp-words{margin-top:40px}.sp-paper{margin-top:18px}.sp-paper .sp-type{padding:22px 12%}.sp-diyas{margin:16px 0}.sp-hearts{margin-top:40px}.sp-plain .festart i.big{width:76px;height:76px}}
+@keyframes turn{to{rotate:360deg}}
+@keyframes bob{to{translate:0 -7px}}
+@keyframes fstwinkle{to{opacity:.25}}
+.foil{width:min(70vw,278px);height:auto;margin:2px auto -6px;filter:drop-shadow(0 9px 10px #00000066)}
+.curtain{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.curtain i{position:absolute;top:0;width:8px;margin-left:-4px;opacity:.75;animation:fstwinkle 1.900s ease-in-out infinite alternate;
+  background:radial-gradient(circle,#fff8dc 0 1.300px,#ffd76b66 2.200px,transparent 4px) 0 100%/8px 19px,linear-gradient(#e9c86a40,#e9c86a26) 50% 0/1px 100% no-repeat}
+.fworks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sp .shower{z-index:2}
+.lux .sp-script,.lux .sp-big{background-size:240% 100%;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:-240% 0}}
+/* the display window on Home */
+.showcase{position:relative;display:block;overflow:hidden;border-radius:18px;padding:22px 0 16px;background:radial-gradient(110% 80% at 50% 30%,var(--l1),var(--l2));text-align:center;text-decoration:none;box-shadow:0 12px 26px #0000002b,inset 0 0 0 1px #d9b45a66}
+.showcase .fscene{position:relative;width:100%;height:auto;max-height:260px}
+.showcase>span{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 16px 0}
+.showcase small{font-size:10px;font-weight:800;letter-spacing:.46em;margin-right:-.46em;text-transform:uppercase;color:#e9d193}
+.showcase b{font-family:'Playfair',serif;font-weight:500;font-size:23px;line-height:1.25;color:#ffe7a6}
+.showcase em{margin-top:4px;font-style:normal;font-weight:800;font-size:12.500px;background:linear-gradient(#ffe7a6,#e2b857);color:#2b1d05;border-radius:9px;padding:9px 14px}
+.festart .fscene{width:100%;height:auto;margin-top:-34px}
+.lux-brand{margin:0 -.5em 8px 0;font-size:11px;font-weight:800;letter-spacing:.5em;text-transform:uppercase;color:#e9d193}
+.lux .sp-script,.lux .sp-big,.lux-year{background:linear-gradient(100deg,#f0d17a 0,#fff9e0 12%,#f0d17a 25%,#c29232 38%,#f7e19a 50%,#f0d17a 50%,#fff9e0 62%,#f0d17a 75%,#c29232 88%,#f7e19a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lux .sp-script{padding:6px 10px 2px;margin-bottom:-4px}
+.lux-year{font-family:'Playfair',serif;font-weight:500;font-size:clamp(70px,24vw,108px);line-height:1.08;letter-spacing:.04em;filter:drop-shadow(0 6px 12px #00000059)}
+.lux-rule{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px}
+.lux-rule::before,.lux-rule::after{content:'';width:72px;height:1px;background:linear-gradient(90deg,transparent,#d9b45a)}
+.lux-rule::after{transform:scaleX(-1)}
+.lux-rule i{width:7px;height:7px;background:#e6c46a;transform:rotate(45deg)}
+.sp-skip{color:#f3e7c6}
+.lux.day{color:#3b1d4e}
+.lux.day .sp-script,.lux.day .sp-big{background:linear-gradient(176deg,#e5197c,#8a2bd8);-webkit-background-clip:text;background-clip:text}
+.lux.day .lux-brand{color:#8a2b6e}
+.lux.day .lux-bokeh{display:none}
+.sp-holi .sp-skip{color:#3b1d4e}
+@media (max-height:700px){.lux .sp-words{margin-top:44px}.sp-script{font-size:46px}.sp-big{font-size:30px}.lux-brand{margin-bottom:2px}.foil{width:190px}.sp-type{font-size:13.500px;line-height:1.5}.lux-rule{margin-top:2px}.lux .sp-type{margin-top:8px}.lux-scene{margin-bottom:34px}}
+@media (prefers-reduced-motion:reduce){.curtain i,.fscene *,.foil .float,.lux-hang,.lux-scene,.lux .sp-script,.lux .sp-big{animation:none!important}}
+
 /* ---------- What flies out when something is tapped ---------- */
 .tp{position:absolute;display:block;translate:-50% -50%;line-height:0;opacity:0}
 .tp .shp{filter:drop-shadow(0 1px 1px #3c28143d)}
@@ -1099,6 +1125,9 @@ body[data-fest] #nav a.on{color:var(--f2)}
 .giftbox small{display:block;font-size:12.500px;font-weight:700;color:#5a3e86}
 .frow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .frow:first-child{border-top:0;padding-top:0}
+.fmonth{margin:14px -15px 0;padding:7px 15px;background:var(--mist);font-size:11.500px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--sage-d)}
+.fmonth:first-child{margin-top:-15px;border-radius:12px 12px 0 0}
+.fmonth+.frow{border-top:0}
 .frow>b{flex:none;width:52px;font-size:13px}
 .frow>span{flex:1;min-width:0;font-size:13.500px;font-weight:800}
 .frow small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
