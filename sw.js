@@ -1,9 +1,9 @@
 // Everything is saved on the first visit, so the app then opens without internet.
 // Pages and code: newest first, so updates show at once. Photos, fonts and Chiku's voice: the saved copy at once.
-const CACHE = 'wecare-v47';
+const CACHE = 'wecare-v48';
 const FILES = [
-  './', 'index.html', 'styles.css', 'data.js', 'facials.js', 'treat.js', 'care.js', 'glow.js', 'refer.js', 'plan.js', 'fest.js', 'scene.js',
-  'splash.js', 'cal.js', 'loyalty.js', 'fonts/greatvibes.woff2', 'fx.js', 'help.js', 'doll.js', 'engage.js', 'app.js', 'buddy.js',
+  './', 'index.html', 'styles.css', 'data.js', 'facials.js', 'treat.js', 'care.js', 'mypack.js', 'glow.js', 'refer.js', 'plan.js', 'fest.js',
+  'scene.js', 'splash.js', 'cal.js', 'loyalty.js', 'fonts/greatvibes.woff2', 'fx.js', 'help.js', 'doll.js', 'engage.js', 'app.js', 'buddy.js',
   'manifest.webmanifest', 'sheet-setup.html', 'google-sheet/Code.gs', 'icon-192.png', 'icon-512.png', 'CREDITS.txt', 'fonts/OFL.txt',
   'fonts/jakarta-ext.woff2', 'fonts/jakarta-latin.woff2', 'fonts/playfair-500.woff2', 'fonts/OFL-Playfair.txt', 'img/facewax.jpg', 'img/g1.jpg',
   'img/g2.jpg', 'img/g3.jpg', 'img/g4.jpg', 'img/g5.jpg', 'img/g6.jpg', 'img/g7.jpg', 'img/makeup.jpg', 'img/massage.jpg', 'img/skin.jpg',
@@ -42,8 +42,8 @@ const FILES = [
   'img/p/waxstrip.webp', 'img/p/whitemask.webp', 'img/mini/arml.webp', 'img/mini/armr.webp', 'img/mini/body.webp', 'img/mini/cuff.webp',
   'img/mini/head.webp', 'img/mini/legl.webp', 'img/mini/legr.webp', 'img/3d/party.webp', 'snd/c-account.mp3', 'snd/c-added.mp3', 'snd/c-book.mp3',
   'snd/c-bookings.mp3', 'snd/c-bridal.mp3', 'snd/c-calendar.mp3', 'snd/c-cart.mp3', 'snd/c-details.mp3', 'snd/c-dulhan.mp3', 'snd/c-festive.mp3',
-  'snd/c-full.mp3', 'snd/c-glow.mp3', 'snd/c-hello.mp3', 'snd/c-help.mp3', 'snd/c-home.mp3', 'snd/c-loyalty.mp3', 'snd/c-offers.mp3',
-  'snd/c-pass.mp3', 'snd/c-pay.mp3', 'snd/c-quiz.mp3', 'snd/c-refer.mp3', 'snd/c-reviews.mp3', 'snd/c-send.mp3', 'snd/c-sent.mp3',
+  'snd/c-full.mp3', 'snd/c-glow.mp3', 'snd/c-hello.mp3', 'snd/c-help.mp3', 'snd/c-home.mp3', 'snd/c-loyalty.mp3', 'snd/c-mypack.mp3',
+  'snd/c-offers.mp3', 'snd/c-pass.mp3', 'snd/c-pay.mp3', 'snd/c-quiz.mp3', 'snd/c-refer.mp3', 'snd/c-reviews.mp3', 'snd/c-send.mp3', 'snd/c-sent.mp3',
   'snd/c-services.mp3', 'snd/c-stamp.mp3', 'snd/c-thanks.mp3', 'snd/c-treatments.mp3', 'snd/s-aww.mp3', 'snd/s-giggle.mp3', 'snd/s-hmm.mp3',
   'snd/s-laugh.mp3', 'snd/s-sad.mp3', 'snd/s-whee.mp3', 'snd/s-wow.mp3', 'snd/s-yawn.mp3', 'snd/s-yay.mp3'
 ];

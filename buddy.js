@@ -36,6 +36,7 @@
     glow:['happy', 'Chaliye, Glow Challenge shuru karein!'],
     dulhan:['love', 'Shaadi ki taiyari ka plan yahan dekhiye.'],
     festive:['happy', 'Tyohaar ke liye taiyar ho jaiye!'],
+    mypack:['happy', 'Apni pasand ki services chuniye, aur apna package banaiye!'],
     added:['happy', 'Waah! Badhiya pasand!'],
     send:['love', 'Apni booking WhatsApp par bhej dijiye.'],
     sent:['love', 'Aapki request salon ko mil gayi hai.'],
@@ -81,7 +82,7 @@
 
   // to one side or the other, never parked in the middle where the buttons are
   function walk() {
-    if (!free() || calm.matches) return;
+    if (!free() || calm.matches || el.classList.contains('tucked')) return;
     const [min, max] = ends(), spin = document.querySelector('#spinfab');
     const goLeft = spin ? true : x > (min + max) / 2;
     const to = goLeft ? min + Math.random() * 40 : max - Math.random() * 40;
@@ -167,6 +168,9 @@
     lookTimer = setTimeout(() => { el.style.removeProperty('--lx'); el.style.removeProperty('--ly'); }, 2600);
   }
 
+  // pages with Add buttons, boxes or cards down the right side
+  const TUCKS = /^(cat-.*|combos|bridal|offers|treatments|festive|cart|pay|pay-.*|refer|glow|calendar|mypack)$/;
+
   // is something else on the screen that she must not cover?
   const busy = () => asleep() || RESTS_ON.includes(route()) || document.querySelector('#sheet, #splash, .wel, #spinbox, #zoom, #alarmbox:not(:empty)')
     || document.activeElement?.matches('input, textarea, select');
@@ -183,6 +187,12 @@
       }
     }
     if (hide) return;
+    const tuck = TUCKS.test(route());
+    el.classList.toggle('tucked', tuck);
+    if (tuck && !drag) {   // flush to the nearer side
+      const [min, max] = ends(), side = x + WIDE / 2 < innerWidth / 2 ? min : max;
+      if (Math.abs(x - side) > 1) place(side, 400);
+    }
     el.classList.toggle('away', performance.now() - scrolled < 700);   // she ducks while the page is being scrolled
     if (!dozing && !drag && !calm.matches && performance.now() - touched > DOZE) {
       dozing = true;

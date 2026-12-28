@@ -3,7 +3,7 @@
    It runs on the client's phone: no cost, no key, works offline, and it never makes up a price.
    app.js shows the chat; helpReply() here decides what to say. */
 
-const HELP_CHIPS = ['Threading offer', 'Rate list', 'Timing', 'Address', 'Offers', 'Bridal package', 'Home service', 'Booking kaise karein', 'Review dena hai'];
+const HELP_CHIPS = ['Threading offer', 'Rate list', 'Timing', 'Address', 'Offers', 'Bridal package', 'Apna package', 'Home service', 'Booking kaise karein', 'Review dena hai'];
 
 // the way clients actually type: Hinglish and spelling slips, turned into rate-list words
 const HELP_WORDS = {
@@ -38,6 +38,7 @@ const HELP_INTENTS = {
   home: / (home|ghar|doorstep) /,
   pass: / (pass|membership|member|yearly|saal|annual|पास|साल) /,
   pay: / (pay|payment|upi|cash|card|paytm|gpay|phonepe|advance|online|qr|scan|scanner) /,
+  mypack: / (apna|apni|khud|custom) (.* )?(package|packages|packege|pkg) | (package|packages|packege) (.* )?(banana|banaye|banayein|banao|bana|banaun|banwana) /,
   offer: / (offer|offers|discount|deal|combo|combos|package|packages|saving|savings) /,
   cheap: / (sasta|sasti|saste|cheap|budget|lowest) /,
   insta: / (insta|instagram|photo|photos|work|portfolio|video|reel) /,
@@ -108,6 +109,12 @@ function helpReply(question) {
   if (asked && (is('pass') || (words.includes('threading') && (is('offer') || words.includes('free'))))) {
     say(`पूरे साल थ्रेडिंग फ्री! सिर्फ़ एक बार ${inr(asked.price)} दीजिए, फिर 1 साल तक आइब्रो, फ़ोरहेड, अपर लिप और फुल फेस थ्रेडिंग जितनी बार चाहें करवाइए।`);
     link('ऑफ़र देखें और बुक करें', '#pass');
+    return reply();
+  }
+
+  if (is('mypack')) {
+    say('"Apna Package" page par apni pasand ki services par tick kijiye, total wahin dikhega. Naam dekar save kijiye, phir ek tap mein cart mein daal kar book kar lijiye.');
+    link('Apna Package banayein', '#mypack');
     return reply();
   }
 

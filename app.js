@@ -78,7 +78,7 @@ const PHOTOS = {
   'Clean-up':{'Regular':'cleanup', 'VLCC':'forehead-massage', 'Aroma':'cream-side', 'Herbal Tree':'jar', 'Lotus Radiant Gold':'cream-smile', 'Lotus Hydra-Pura':'moisturizer',
     'L’Oréal Cheryl’s':'clinic-mirror', 'O3':'mask-band', 'Fusion':'towelmask', 'Fusion Diamond':'steam'},
   'Facials & Masks':{'Fruits Regular':'facial', 'VLCC Insta Glow':'clinic-mirror', 'Aroma Mix Fruit':'clay', 'Herbal Tree':'jar', 'Lotus Whitening':'cream-smile', 'Lotus Hydra-Pura':'facial2',
-    'L’Oréal':'turban', 'O3 Youthful':'cream-side', 'O3 Shine & Glow':'cleanup', 'Bridal Glow':'massage-face', 'Lotus O3':'whitemask',
+    'L’Oréal':'turban', 'O3 Youthful':'cream-side', 'O3 Shine & Glow':'cleanup', 'Bridal Glow':'massage-face', 'O3 Professional':'whitemask',
     'Kanpeki Anti-Tan Facial':'kp-tan', 'Kanpeki Bridal Facial':'kp-bridal', 'Kanpeki Glass Glow Korean Facial':'kp-glass',
     'Sheet Mask':'sheet', 'Mud Mask':'mud', 'Mold Mask':'towelmask', 'Thermo Mask':'peeloff', 'LED Mask':'led'},
   'Advanced Skin Treatments':{'Hydra Facial – Basic':'hydra1', 'Hydra Facial – Advance':'hydra2', 'Vampire Facial':'vampire', 'Face PRP Treatment':'prp', 'Meso Therapy':'meso',
@@ -336,6 +336,7 @@ function homeBody() {
   ${quickRow()}
   ${festShowcase()}
   <section class="band"><h2>Services</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"></span>${esc(t.label)}</a>`).join('')}</div></section>
+  <section>${packTile()}</section>
   ${playTiles()}
   <div id="install">${installCard()}</div>
   <section class="band"><div class="head"><h2>Save with combos</h2><a href="#offers">See all</a></div><div class="hscroll">${savers.map(dealCard).join('')}</div></section>
@@ -403,13 +404,14 @@ function bridal() {
   view.innerHTML = tabHead('Bridal Packages', 'bridal') + `<section class="list">${brideTile()}${BRIDALS.map((p, n) => packCard(p, ['g3','g2','g5'][n])).join('')}<a class="btn line" href="#cat-makeup">Bridal, engagement and party makeup rates</a></section>`;
 }
 function combos() {
-  view.innerHTML = tabHead('Combo Offers', 'combos') + `<section class="list">${COMBOPACKS.map(p => packCard(p)).join('')}</section>`;
+  view.innerHTML = tabHead('Combo Offers', 'combos') + `<section>${packTile()}</section><section class="list">${COMBOPACKS.map(p => packCard(p)).join('')}</section>`;
 }
 function offersView() {
   const threading = Object.values(ITEMS).filter(i => i.cat === 'Threading' && /^(Combo|1 Year)/.test(i.label));
   view.innerHTML = bar('Offers', '#home') + (REFER.on ? `<section>${referTile()}</section>` : '') + passCard() +
     (offers.length ? `<section><h2>Latest offers</h2>${offers.map(o => `<article class="card"><div class="top"><h3>${esc(o.title)}</h3><span class="price">${o.price ? (/^\d+$/.test(o.price) ? inr(o.price) : esc(o.price)) : ''}</span></div><p>${esc(o.details)}</p>${o.till ? `<small>Valid till ${esc(niceDate(o.till))}</small>` : ''}<a class="btn line" href="${wa(SALON.whatsapp, 'Hello, I want to book the offer: ' + o.title)}" ${ext}>Book on WhatsApp</a></article>`).join('')}</section>` : '') +
-    `<section class="list"><h2>Combo offers</h2>${COMBOPACKS.map(p => packCard(p)).join('')}</section>
+    `<section>${packTile()}</section>
+    <section class="list"><h2>Combo offers</h2>${COMBOPACKS.map(p => packCard(p)).join('')}</section>
     <section><h2>Threading offers</h2>${threading.map(i => row(i)).join('')}</section>
     <section class="list"><h2>Bridal packages</h2>${BRIDALS.map(p => packCard(p)).join('')}</section>`;
 }
@@ -500,7 +502,7 @@ function infoSheet(id) {
 function menuSheet() {
   const here = route().replace('cat-', '');
   openSheet(`<div class="shbody"><h2>Menu</h2><div class="cats">${TABS.map(t => `<a href="#${t.hash}" class="${t.hash.replace('cat-', '') === here ? 'on' : ''}"><span class="pic"><img src="img/${t.img}.jpg" alt="" loading="lazy"></span>${esc(t.label)}</a>`).join('')}</div>
-    <a class="btn line" href="#offers">Offers aur threading pass</a></div>`, 'Menu');
+    <a class="btn line" href="#mypack">Apna Package banayein</a><a class="btn line" href="#offers">Offers aur threading pass</a></div>`, 'Menu');
 }
 function findService() {
   const go = () => { const q = $('#q'); if (q) { q.focus(); q.scrollIntoView({block:'center'}); } };
@@ -529,7 +531,7 @@ function cartView() {
   const short = OFFER.off > 0 && B.services < OFFER.min ? OFFER.min - B.services : 0;
   const line = (label, value, cls = '') => `<div class="pline ${cls}"><span>${label}</span><span>${value}</span></div>`;
   const extra = ADDONS.map(([c, l]) => findItem(c, l)).filter(i => i && !cart[i.id]).slice(0, 6);
-  view.innerHTML = bar('Your Cart', '#home') + `<section>${L.map(i => row(i, true, false)).join('')}</section>
+  view.innerHTML = bar('Your Cart', '#home') + `<section>${L.map(i => row(i, true, false)).join('')}${L.length > 1 ? '<button type="button" class="btn line" data-packcart>Is list ko Apna Package banayein</button>' : ''}</section>
     ${extra.length ? `<section><h2>Saath mein add karein</h2><div class="hscroll addons">${extra.map(popCard).join('')}</div></section>` : ''}
     ${short ? `<section><div class="nudge">${li('gift')}<div><b>${inr(short)} aur add karein, ${inr(OFFER.off)} bachayein</b><div class="meter"><i style="width:${Math.round(B.services / OFFER.min * 100)}%"></i></div></div></div></section>` : ''}
     ${SALON.homeService ? `<section><h2>Where?</h2><div class="seg">${['Salon','Home'].map(m => `<button type="button" data-mode="${m}" class="${draft.mode === m ? 'on' : ''}">At ${m}</button>`).join('')}</div>${draft.mode === 'Home' ? '<p class="note">The salon will confirm whether your area is covered and any travel charge.</p>' : ''}</section>` : ''}
@@ -595,7 +597,7 @@ async function submitBooking(form) {
   const b = {
     id:'WC' + Date.now().toString(36).slice(-6).toUpperCase(), token:'', synced:false, sent:false, status:'New',
     name, phone, mode:draft.mode, address:draft.mode === 'Home' ? address + (draft.loc ? ' · Map: ' + draft.loc : '') : '', date:draft.date, time:draft.time,
-    services:[...lines().map(i => `${i.cat}: ${i.label} x${i.qty} = ${inr(i.price * i.qty)}${i.from ? '+' : ''}`), ...(B.offer ? [`App booking offer: -${inr(B.offer)}`] : []), ...(B.spin.off || B.spin.gift ? [`Lucky spin ${savedSpin().code}: ${B.spin.label}${B.spin.off ? ` (-${inr(B.spin.off)})` : ''}`] : [])].join('\n'),
+    services:[...packNotes(), ...lines().map(i => `${i.cat}: ${i.label} x${i.qty} = ${inr(i.price * i.qty)}${i.from ? '+' : ''}`), ...(B.offer ? [`App booking offer: -${inr(B.offer)}`] : []), ...(B.spin.off || B.spin.gift ? [`Lucky spin ${savedSpin().code}: ${B.spin.label}${B.spin.off ? ` (-${inr(B.spin.off)})` : ''}`] : [])].join('\n'),
     coupon:B.spin.off || B.spin.gift ? savedSpin().code : '',
     total:B.pay, saved:B.saved, note:v('note'), items:{...cart}
   };
@@ -830,6 +832,7 @@ function privacy() {
     ...(SALON.apiUrl ? ['Booking salon ki private Google Sheet mein bhi save hoti hai.'] : []),
     'Review dene par naam, rating aur review salon ko jaata hai. App mein woh tabhi dikhta hai jab aap haan karein aur salon chune.',
     ...(WHEEL.on ? ['Lucky spin ek hi baar milta hai. Isliye uska record “data hatayein” ke baad bhi is phone mein rehta hai.'] : []),
+    'Apna Package ke naam aur services sirf isi phone mein rehte hain. Booking mein package poora ho to uska naam salon ko jaata hai.',
     'Glow Challenge ki progress sirf isi phone mein rehti hai.',
     ...(LOYALTY.on ? ['Loyalty card ke stamp (date aur bill) sirf isi phone mein rehte hain.'] : []),
     'Dulhan Countdown ki date aur care reminder sirf isi phone mein rehte hain.',
@@ -845,7 +848,7 @@ function wipeData(button) {
   if (!confirmTap(button)) return;
   try { Object.keys(localStorage).filter(k => k.startsWith('wc_') && k !== 'wc_spin').forEach(k => localStorage.removeItem(k)); } catch { /* private mode */ }
   signOut();
-  cart = {}; bookings = []; profile = {name:'', phone:'', address:''}; chat = []; query = '';
+  cart = {}; bookings = []; profile = {name:'', phone:'', address:''}; chat = []; query = ''; packDraft = {id:'', name:'', picked:new Set()};
   draft = {mode:'Salon', date:'', time:'', note:''};
   location.hash = 'account';
   toast('Is phone se aapka data hata diya');
@@ -1061,14 +1064,15 @@ function closeWelcome(button) {
 
 /* ---------- Routing and events ---------- */
 const route = () => location.hash.slice(1) || 'home';
-const VIEWS = {home, calendar:calendarView, birthday:calendarView, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, treatments:treatmentsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy, glow:glowView, quiz:quizView, refer:referView, dulhan:brideView, festive:festiveView, loyalty:loyaltyView};
+const VIEWS = {home, mypack:packView, calendar:calendarView, birthday:calendarView, pass:passView, 'pass-new':() => bookView('new'), 'pass-visit':() => bookView('visit'), reviews:reviewsView, treatments:treatmentsView, 'spin-demo':() => { home(); spinDemo = true; openJoin(); }, offers:offersView, bridal, combos, cart:cartView, book:bookView, done, bookings:myBookings, account, admin:ownerView, help:helpView, privacy, glow:glowView, quiz:quizView, refer:referView, dulhan:brideView, festive:festiveView, loyalty:loyaltyView};
 function chrome() {
   const h = route();
-  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','spin-demo','pay','loyalty','glow','quiz','refer','dulhan','festive','calendar','birthday'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
+  const section = h.startsWith('pay-') ? 'bookings' : h.startsWith('cat-') || h.startsWith('pass') || ['bridal','combos','mypack','spin-demo','pay','loyalty','glow','quiz','refer','dulhan','festive','calendar','birthday'].includes(h) ? 'home' : ['admin','privacy'].includes(h) ? 'account' : h;
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.hash === '#' + section));
   const cartbar = $('#cartbar'), n = count();
-  cartbar.hidden = !n || h.startsWith('pay') || h.startsWith('pass') || ['cart','book','done','admin','account','privacy','reviews','spin-demo','loyalty'].includes(h);
+  cartbar.hidden = !n || h.startsWith('pay') || h.startsWith('pass') || ['cart','book','done','admin','account','mypack','privacy','reviews','spin-demo','loyalty'].includes(h);
   document.body.classList.toggle('has-cart', !cartbar.hidden);
+  document.body.classList.toggle('has-pkbar', h === 'mypack');
   $('#menufab').hidden = !(h.startsWith('cat-') || h === 'bridal' || h === 'combos');
   const B = bill();
   cartbar.innerHTML = `<span class="sum">${li('bag')}<span><span><b>${inr(B.pay)}</b>${B.saved ? `<s>${inr(B.regular)}</s>` : ''}</span><small>${n} service${n === 1 ? '' : 's'}${B.saved ? ` · You save ${inr(B.saved)}` : ''}</small></span></span><span class="go">View cart →</span>`;
@@ -1326,7 +1330,7 @@ if (SALON.apiUrl) api().then(r => {
 if ('serviceWorker' in navigator && window.top === window.self && location.protocol === 'https:') {
   const sw = navigator.serviceWorker, hadVersion = Boolean(sw.controller);   // none on the very first visit
   let stale = false;
-  const apply = () => { if (stale && !spinning && !alarm.on && !$('#sheet') && !['book','loyalty','pass-new','pass-visit','help','account','reviews','admin','quiz','refer','dulhan','calendar','birthday'].includes(route())) location.reload(); };
+  const apply = () => { if (stale && !spinning && !alarm.on && !$('#sheet') && !['book','loyalty','pass-new','pass-visit','help','account','reviews','admin','quiz','refer','dulhan','calendar','birthday','mypack'].includes(route())) location.reload(); };
   sw.addEventListener('controllerchange', () => { if (hadVersion) { stale = true; if (document.hidden) apply(); } });
   sw.register('sw.js').then(reg => document.addEventListener('visibilitychange', () => {
     if (document.hidden) apply(); else reg.update().catch(() => {});
