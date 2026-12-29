@@ -842,7 +842,7 @@ function privacy() {
     'Glow Challenge ki progress sirf isi phone mein rehti hai.',
     ...(LOYALTY.on ? ['Loyalty card ke stamp (date aur bill) sirf isi phone mein rehte hain.'] : []),
     'Dulhan Countdown ki date aur care reminder sirf isi phone mein rehte hain.',
-    ...(SPECIAL.on ? ['Birthday aur anniversary ka sirf din aur mahina save hota hai, isi phone mein. Us hafte ki booking ke saath, ya aap “Salon ko apni date bhejein” dabayein, tabhi salon ko jaata hai.'] : []),
+    ...(SPECIAL.on ? [SALON.apiUrl ? 'Birthday aur anniversary ka sirf din aur mahina save hota hai. Save dabane par aapka naam, number aur date salon ki list (Google Sheet) mein jaati hai. List se hatwane ke liye salon se kahein.' : 'Birthday aur anniversary ka sirf din aur mahina save hota hai, isi phone mein. Us hafte ki booking ke saath, ya aap “Salon ko apni date bhejein” dabayein, tabhi salon ko jaata hai.'] : []),
     ...(REFER.on ? ['Dost bulaane wale link mein aapka pehla naam aur number ke aakhri 4 ank jaate hain.', 'Kisi ke link se aane par unka naam aapki booking ke saath salon ko jaata hai.'] : []),
     'App mein koi ads ya tracking nahi, aur aapki jaankari bechi nahi jaati.',
     'App GitHub Pages par chalta hai, jo security ke liye visitor ka IP address record kar sakta hai.',
@@ -1353,6 +1353,7 @@ const greetings = () => {
 };
 if (window.openSplash) openSplash(greetings, tried); else { $('#splash')?.remove(); greetings(); }
 refreshStatus();
+sendDates();
 if (SALON.apiUrl) api().then(r => {
   setOffers(r.offers);
   reviews = [...(r.reviews || []), ...REVIEWS];

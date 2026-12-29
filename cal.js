@@ -105,13 +105,21 @@ function giftCard() {
 
 const datesMessage = () => `Hello We Care Salon,${profile.name.trim() ? ` main ${profile.name.trim()}.` : ''} ${Object.entries(KINDS).filter(([kind]) => special(kind))
   .map(([kind, k]) => `${k.mine}: ${dayName(special(kind))}`).join('. ')}. Apne calendar mein likh lijiye.`;
-// with the sheet connected the salon also gets them in its list of special days
+// With the sheet connected a saved date goes to the salon's list by itself. It waits, marked 'datesdue', while the
+// name or number is missing or the internet is off. Dates saved before this was so are not sent unless saved again.
+const canSend = () => profile.name.trim() && /^[6-9]\d{9}$/.test(profile.phone.replace(/\D/g, '').slice(-10));
+let sendingDates = false;
 function sendDates() {
-  const phone = profile.phone.replace(/\D/g, '').slice(-10);
-  if (!SALON.apiUrl || !profile.name.trim() || !/^[6-9]\d{9}$/.test(phone)) return;
+  if (!SALON.apiUrl || sendingDates || !store.get('datesdue', false) || !canSend()) return;
   const code = v => v ? `${String(v.m).padStart(2, '0')}-${String(v.d).padStart(2, '0')}` : '';
-  api({action:'dates', name:profile.name.trim(), phone, birthday:code(special('birthday')), anniversary:code(special('anniversary'))}).catch(() => {});
+  const dates = {birthday:code(special('birthday')), anniversary:code(special('anniversary'))};
+  if (!dates.birthday && !dates.anniversary) return store.set('datesdue', false);
+  sendingDates = true;
+  api({action:'dates', name:profile.name.trim(), phone:profile.phone.replace(/\D/g, '').slice(-10), ...dates})
+    .then(r => { if (r.ok) store.set('datesdue', false); }).catch(() => {}).finally(() => { sendingDates = false; });
 }
+window.addEventListener('hashchange', () => sendDates());   // the name or number may just have been saved
+window.addEventListener('online', () => sendDates());
 
 // every festival of the coming year, month by month
 function festRows() {
@@ -130,8 +138,9 @@ function calendarView() {
   calMonth ||= nowIST().date.slice(0, 7);
   view.innerHTML = bar('Mera Calendar', '#home') + `<section>${monthCard(calMonth)}</section>
     <section><h2>Mere khaas din</h2>${specialForm('birthday')}${specialForm('anniversary')}${giftCard()}
-      ${special('birthday') || special('anniversary') ? `<a class="btn" data-senddates href="${wa(SALON.whatsapp, datesMessage())}" ${ext}>Salon ko apni date bhejein</a>` : ''}
-      <p class="note">Saal nahi poochte, sirf din aur mahina. Yeh isi phone mein rehte hain. Salon ko tabhi jaate hain jab aap khaas hafte mein booking karein ya upar wala button dabayein. Special saal mein ek baar.</p></section>
+      ${special('birthday') || special('anniversary') ? `<a class="btn" data-senddates href="${wa(SALON.whatsapp, datesMessage())}" ${ext}>${SALON.apiUrl ? 'WhatsApp par bhi bhejein' : 'Salon ko apni date bhejein'}</a>` : ''}
+      ${SALON.apiUrl && (special('birthday') || special('anniversary')) && !canSend() ? '<a class="btn line" href="#account">Salon tak date pahunchane ke liye naam aur number save karein</a>' : ''}
+      <p class="note">Saal nahi poochte, sirf din aur mahina. ${SALON.apiUrl ? 'Save dabate hi naam, number aur date salon ki list mein chali jaati hai, taaki salon aapko wish kar sake.' : 'Yeh isi phone mein rehte hain. Salon ko tabhi jaate hain jab aap khaas hafte mein booking karein ya upar wala button dabayein.'} Special saal mein ek baar.</p></section>
     <section><h2>Saal bhar ke tyohaar</h2><div class="card">${festRows()}</div></section>`;
 }
 // draw the page again without jumping to the top
@@ -140,6 +149,8 @@ function calRedraw() { const y = window.scrollY; calendarView(); window.scrollTo
 function saveSpecial(kind, d, m) {
   if (!(m >= 1 && m <= 12 && d >= 1 && d <= monthDays(m))) return toast('Sahi din aur mahina chunein');
   store.set(kind, {d, m});
+  store.set('datesdue', true);
+  sendDates();
   calDay = '';
   calRedraw();
   if (specialNear(kind, nowIST().date).away === 0 && specialParty()) return;
@@ -213,7 +224,7 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-calmove],[data-calday],[data-calset],[data-specialclear],[data-senddates]');
   if (!el) return;
   const d = el.dataset;
-  if (d.senddates !== undefined) return sendDates();
+  if (d.senddates !== undefined) { store.set('datesdue', true); return sendDates(); }
   if (d.calmove) {
     const [y, m] = calMonth.split('-').map(Number), next = new Date(Date.UTC(y, m - 1 + Number(d.calmove), 1));
     calMonth = next.toISOString().slice(0, 7);
@@ -221,6 +232,6 @@ document.addEventListener('click', e => {
   } else if (d.calday) calDay = d.calday;
   else if (d.calset) { const [, m, day] = calDay.split('-').map(Number); return saveSpecial(d.calset, day, m); }
   else if (!confirmTap(el)) return;
-  else store.set(d.specialclear, null);
+  else { store.set(d.specialclear, null); store.set('datesdue', true); sendDates(); }
   calRedraw();
 });
