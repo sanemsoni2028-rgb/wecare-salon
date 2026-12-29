@@ -375,8 +375,7 @@ a:active,button:active:not(:disabled){scale:.9;transition-duration:.06s}
 .mf-brow{transform-box:fill-box;transform-origin:50% 50%;transition:translate .2s,rotate .2s}
 .mn[data-face="happy"] .mf-open,.mn[data-face="love"] .mf-open,.mn[data-face="sleep"] .mf-open,.mn[data-face="wink"] .mf-r .mf-open{display:none}
 .mn[data-face="happy"] .mf-arc,.mn[data-face="wink"] .mf-r .mf-arc,.mn[data-face="love"] .mf-heart,.mn[data-face="sleep"] .mf-shut{display:inline}
-.mn:is([data-face="happy"],[data-face="wink"],[data-face="love"],[data-face="wow"],[data-face="sad"],[data-face="sleep"],[data-face="think"]) .mf-smile{display:none}
-.mn:is([data-face="happy"],[data-face="wink"],[data-face="love"]) .mf-laugh{display:inline}
+.mn:is([data-face="wow"],[data-face="sad"],[data-face="sleep"],[data-face="think"]) .mf-smile{display:none}
 .mn:is([data-face="wow"],[data-face="sleep"]) .mf-o{display:inline}
 .mn[data-face="sleep"] .mf-o{transform-box:fill-box;transform-origin:center;scale:.6}
 .mn[data-face="think"] .mf-flat{display:inline}

@@ -212,7 +212,7 @@
   const quiet = () => speaker.pause();
   // called straight from a tap: iPhones only start sound that way
   function voice(name) {
-    if (!soundOn || !name) return;
+    if (!soundOn || !name || name === 'giggle' || name === 'laugh') return;   // she never laughs out loud
     sounded = performance.now();
     speaker.dataset.clip = name;
     speaker.src = ready[name] || clip(name);
@@ -262,7 +262,7 @@
     const fun = (move, face, ms, sound, label) => `<button type="button" data-bshow="${move} ${face} ${ms} ${sound}">${label}</button>`;
     openSheet(`<div class="shbody bhelp">
       <div class="bhead">${miniRig('happy', 'wave')}<div><h2>${esc(withName('Namaste! Main Chiku hoon. Aapki kya madad karoon?'))}</h2><p>Turant jawab, 24 ghante</p></div></div>
-      <div class="bfun">${fun('', 'happy', 2400, 'laugh', 'Hasao')}${fun('dance', 'happy', 3000, 'yay', 'Dance')}${fun('spin', 'love', 1100, 'whee', 'Ghoomo')}
+      <div class="bfun">${fun('wave', 'smile', 2200, 'hello', 'Namaste')}${fun('dance', 'happy', 3000, 'yay', 'Dance')}${fun('spin', 'love', 1100, 'whee', 'Ghoomo')}
       ${fun('', 'wow', 1800, 'wow', 'Waah!')}${fun('dry', 'smile', 2600, 'giggle', 'Hair dry')}${fun('', 'sad', 2200, 'sad', 'Udaas')}</div>
       ${soundOn ? '' : '<button type="button" class="linkbtn bmute" data-bsound>App ki awaaz band hai. Yahan dabakar chalu karein</button>'}
       <div class="bopts">${opt('Rate list', 'Rate jaanna hai', 'tag')}${opt('Booking kaise karein', 'Booking kaise karein?', 'calendar')}

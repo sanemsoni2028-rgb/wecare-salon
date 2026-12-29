@@ -1,6 +1,6 @@
 // Everything is saved on the first visit, so the app then opens without internet.
 // Pages and code: newest first, so updates show at once. Photos, fonts and Chiku's voice: the saved copy at once.
-const CACHE = 'wecare-v55';
+const CACHE = 'wecare-v56';
 const FILES = [
   './', 'index.html', 'styles.css', 'data.js', 'facials.js', 'treat.js', 'care.js', 'mypack.js', 'closed.js', 'glow.js', 'refer.js', 'plan.js',
   'fest.js', 'scene.js', 'splash.js', 'cal.js', 'loyalty.js', 'fonts/greatvibes.woff2', 'fx.js', 'help.js', 'doll.js', 'engage.js', 'app.js',
