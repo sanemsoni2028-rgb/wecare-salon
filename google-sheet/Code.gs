@@ -2,7 +2,7 @@
  * We Care Salon: free booking system (Google Sheet + Apps Script)
  *
  * SETUP: saare steps, code copy button ke saath, is page par hain:
- *   https://sanemsoni2028-rgb.github.io/wecare-salon/sheet-setup.html
+ *   https://sanemsoni2028-rgb.github.io/wecare-salon/setup-google.html
  * 1. Salon wale Gmail se script.new kholein, yeh POORA code paste karein aur Save karein.
  * 2. Run dabayein ("setup" pehle se chuna hai) aur permission Allow karein.
  *    Sheet apne aap ban jayegi aur neeche log mein owner password dikhega.
